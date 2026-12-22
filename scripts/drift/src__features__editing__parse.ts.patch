@@ -1,0 +1,11 @@
+@@ -1,8 +1,8 @@
+-import type { ComponentType } from 'react';
++import type { Component } from 'svelte';
+ import type { CellEditorProps, GridColumnMeta } from '../../types';
+ 
+ export type BuiltInEditor = 'text' | 'number' | 'select' | 'date' | 'checkbox';
+-export type EditorKind = BuiltInEditor | ComponentType<CellEditorProps>;
++export type EditorKind = BuiltInEditor | Component<CellEditorProps>;
+ export type ParseResult = { ok: true; value: unknown } | { ok: false };
+ 
+ /** The column's editor: `meta.editor`, else one derived from `dataType`. */

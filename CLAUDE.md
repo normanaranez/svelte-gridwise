@@ -70,6 +70,8 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 - **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
 - **Where tests go:** `tests/components/<Feature>.test.ts` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `tests/contracts/` for adapter behaviour we rely on, `tests/ssr/` for server rendering and hydration, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout). Add new pages with grids to the `pages` list in `e2e/a11y.spec.ts`.
 - **Snippets in tests:** render through a small test component, or `createRawSnippet` for a one-off.
+- **`.svelte.ts` functions in tests:** `renderHook`/`act`/`waitFor` from `tests/renderHook.svelte.ts`, React Testing Library's shape (props through getters over `$state.raw`, synchronous flushes, `context` in place of `wrapper`), so React's hook tests port with their bodies intact. A test file that uses runes is named `*.svelte.test.ts`.
+- **Copied tests and modules** stay byte-identical except the adapter import; list each in `scripts/core-drift.json`. A React hook file whose Svelte port needs no runes keeps its `.ts` path (D22).
 - **Server data in tests:** fake `fetchPage`/`fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
 - **jsdom gotchas** (inherited; all hit for real in React or Vue):
   - `fireEvent.click` does not focus a cell. Focus it with `fireEvent.mouseDown(cell); fireEvent.mouseUp(cell);`, then send keys to the grid element (`screen.getByRole('grid' | 'treegrid')`).
@@ -98,7 +100,7 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 - Every UI string goes in the locale (`GridLocale` + `en`), never hard-coded. Accessible names use the locale too.
 - New behaviour is opt-in, and disabled features render nothing extra. Built-in columns use ids starting with `__` or `dg-tree`; skip them with `isSystemColumn`.
 - Callbacks stored in column meta or props that users write with narrower types use `BivariantFn`.
-- Development-only warnings go through `core/warnOnce.svelte.ts`, prefixed `[svelte-gridwise]`.
+- Development-only warnings go through `core/warnOnce.ts` (`warnOnce`), prefixed `[svelte-gridwise]`; messages in copied React modules keep `[GridWise]` (D23).
 - Comments explain *why*, not *what*. Keep JSDoc on everything in `types.ts` (the docs tables are generated from it).
 - Commits: Conventional Commits, `type(scope): imperative lower-case summary`. Changesets: `minor` for features, `patch` for fixes, written for users.
 
@@ -117,7 +119,7 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 - **A group row** is either TanStack's (`row.getIsGrouped()`) or a server node. Always test with `grid.isGroupRow(row)`, never `getIsGrouped()` alone.
 - **Expansion state** is shared by grouping, tree data and master-detail. `autoResetExpanded` is off so new data never collapses what the user opened.
 - **Selection** is kept by row id (`useRowSelection`). Group rows stand for their leaf rows (`getRowIdsAt`, `groupLeafIds`).
-- **Keyboard** navigation lives in `DataGrid.svelte` (`navigate`); configurable shortcuts are in `features/hotkeys/useGridHotkeys.svelte.ts`.
+- **Keyboard** navigation lives in `DataGrid.svelte` (`navigate`); configurable shortcuts are in `features/hotkeys/useGridHotkeys.ts`.
 - **TanStack state** is read through `table.atoms.<slice>.get()` / `table.store.get()`; `createTable` syncs options in `$effect.pre`.
 - **The virtualizer** is a Svelte store of a mutated object: derive `getVirtualItems()`, never `$derived($virtualizer)`; call `setOptions` from an effect that doesn't subscribe.
 
@@ -144,6 +146,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-22: Svelte 5.63 repairs hydration mismatches silently, even in dev. Check hydration by comparing the server HTML with the live DOM (`e2e/spikes/hydration.spec.ts`, D21).
 - 2026-12-22: `svelte/server` `render()` is lazy (errors surface when `.body` is read), and a `<svelte:boundary>` renders `failed` on the server only if `render()` gets `transformError`.
 - 2026-12-22: Docker Desktop on this WSL box may be stopped; start it before `pnpm test:e2e:docker`, and run `pnpm install --frozen-lockfile` on the host afterwards.
+- 2026-12-22: zsh doesn't word-split an unquoted `$VAR`, so `for f in $FILES` runs once with the whole list (and `mkdir -p $(dirname $f)` made directories named like files). Loop over a file with `while read -r f`.
+- 2026-12-22: The stylesheet's colours are `@theme inline`, so `--dg-*` references appear in `dist/styles.css` only where a utility uses them. Test the built CSS through rules that always ship (`.dg-root`, `.dg-cell`).
 - 2026-12-22: jsdom lacks `getAnimations` and `IntersectionObserver`, which dnd-kit uses once a drag starts; stub them in dnd tests.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

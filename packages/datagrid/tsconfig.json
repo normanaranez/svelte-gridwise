@@ -33,7 +33,9 @@
         "tests/components/**/*",
         "tests/contracts/**/*",
         "tests/ssr/**/*",
-        "tests/unit/**/*"
+        "tests/unit/**/*",
+        "tests/types/**/*",
+        "tests/*"
       ]
     }
   ],

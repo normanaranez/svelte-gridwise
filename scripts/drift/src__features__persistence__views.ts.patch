@@ -1,0 +1,131 @@
+@@ -1,9 +1,5 @@
+-'use client';
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+-import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
+-import { configsEqual, parseConfig, upgradeSchema } from './config';
+-
+-const VIEWS_KEY = 'views';
++import type { GridConfig, GridView, ViewsState } from '../../types';
++import { configsEqual, upgradeSchema } from './config';
+ 
+ let idCounter = 0;
+ export const createViewId = (): string =>
+@@ -58,32 +54,6 @@ export function isViewModified(state: ViewsState, config: GridConfig, normalize:
+   return !configsEqual(applied, config);
+ }
+ 
+-/** Only user views and the active/default ids are stored; built-ins come from props. */
+-function serializeViews(state: ViewsState): string {
+-  return JSON.stringify({
+-    views: state.views.filter((v) => !v.readOnly),
+-    activeViewId: state.activeViewId,
+-    defaultViewId: state.defaultViewId,
+-  });
+-}
+-
+-function parseViews(json: string | null): Partial<ViewsState> {
+-  const raw = json ? parseConfig(json) : null;
+-  if (typeof raw !== 'object' || raw === null) return {};
+-  const r = raw as Record<string, unknown>;
+-  const views = Array.isArray(r.views)
+-    ? r.views.filter(
+-        (v): v is GridView =>
+-          typeof v === 'object' && v !== null && typeof (v as GridView).id === 'string' && typeof (v as GridView).name === 'string',
+-      )
+-    : [];
+-  return {
+-    views,
+-    activeViewId: typeof r.activeViewId === 'string' ? r.activeViewId : null,
+-    defaultViewId: typeof r.defaultViewId === 'string' ? r.defaultViewId : null,
+-  };
+-}
+-
+ export interface ViewsApi {
+   state: ViewsState;
+   activeView: GridView | undefined;
+@@ -97,85 +67,3 @@ export interface ViewsApi {
+   setDefault: (id: string | null) => void;
+   clearActive: () => void;
+ }
+-
+-export function useViews(options: {
+-  builtIn?: GridView[];
+-  storage?: StorageAdapter;
+-  storageKey?: string;
+-  config: GridConfig;
+-  applyConfig: (config: GridConfigInput) => void;
+-  copySuffix: string;
+-  /** What applying a config does to it beyond merging (sanitizing against the current columns). */
+-  normalize?: (config: GridConfig) => GridConfig;
+-}): ViewsApi {
+-  const { builtIn, storage, storageKey, config, applyConfig, copySuffix, normalize } = options;
+-  const key = storageKey ? `${storageKey}:${VIEWS_KEY}` : VIEWS_KEY;
+-  const builtInViews = useMemo(() => (builtIn ?? []).map((v) => ({ ...v, readOnly: true })), [builtIn]);
+-  const [userState, setUserState] = useState<ViewsState>({ views: [], activeViewId: null, defaultViewId: null });
+-  const loaded = useRef(!storage);
+-  const applyRef = useRef(applyConfig);
+-  applyRef.current = applyConfig;
+-
+-  const state: ViewsState = useMemo(
+-    () => ({ ...userState, views: [...builtInViews, ...userState.views.filter((v) => !v.readOnly)] }),
+-    [builtInViews, userState],
+-  );
+-
+-  useEffect(() => {
+-    if (!storage) return;
+-    let cancelled = false;
+-    const apply = (json: string | null) => {
+-      if (cancelled) return;
+-      const parsed = parseViews(json);
+-      setUserState((s) => ({ ...s, ...parsed, views: parsed.views ?? s.views }));
+-      loaded.current = true;
+-    };
+-    const result = storage.get(key);
+-    if (result instanceof Promise) result.then(apply, () => apply(null));
+-    else apply(result);
+-    return () => {
+-      cancelled = true;
+-    };
+-  }, [storage, key]);
+-
+-  const change = useCallback(
+-    (fn: (s: ViewsState) => ViewsState) => {
+-      setUserState((prev) => {
+-        const next = fn({ ...prev, views: [...builtInViews, ...prev.views] });
+-        if (storage && loaded.current) void storage.set(key, serializeViews(next));
+-        return { ...next, views: next.views.filter((v) => !v.readOnly) };
+-      });
+-    },
+-    [builtInViews, storage, key],
+-  );
+-
+-  const apply = useCallback(
+-    (id: string) => {
+-      const view = state.views.find((v) => v.id === id);
+-      if (!view) return;
+-      applyRef.current(view.config);
+-      change((s) => ({ ...s, activeViewId: id }));
+-    },
+-    [state.views, change],
+-  );
+-
+-  // Sanitizing and comparing configs isn't free: only when the views or the config change, not on every render.
+-  const normalizeRef = useRef(normalize);
+-  normalizeRef.current = normalize;
+-  const modified = useMemo(() => isViewModified(state, config, normalizeRef.current), [state, config]);
+-  return {
+-    state,
+-    activeView: state.views.find((v) => v.id === state.activeViewId),
+-    modified,
+-    apply,
+-    saveAsNew: (name) => change((s) => addView(s, name, config)),
+-    saveActive: () => {
+-      if (state.activeViewId) change((s) => saveView(s, s.activeViewId as string, config));
+-    },
+-    rename: (id, name) => change((s) => renameView(s, id, name)),
+-    duplicate: (id) => change((s) => duplicateView(s, id, copySuffix)),
+-    remove: (id) => change((s) => deleteView(s, id)),
+-    setDefault: (id) => change((s) => setDefaultView(s, id)),
+-    clearActive: () => change((s) => ({ ...s, activeViewId: null })),
+-  };
+-}

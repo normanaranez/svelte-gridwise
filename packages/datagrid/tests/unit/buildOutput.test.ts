@@ -24,6 +24,13 @@ describe('build output', () => {
     expect(existsSync(new URL('dist/src/styles.css', root))).toBe(false);
   });
 
+  it("ships React's grid stylesheet, not only Tailwind's layers", () => {
+    // Colour tokens are `@theme inline`, so they appear only where a utility uses them; these rules always ship.
+    const css = readFileSync(new URL('dist/styles.css', root), 'utf8');
+    expect(css).toMatch(/\.dg-root\[data-dg-mode=["']?dark["']?\]/);
+    for (const cls of ['.dg-cell', '.dg-row', '.dg-editor', '.dg-skeleton', '.dg-sr', '.dg-pinned-start']) expect(css).toContain(cls);
+  });
+
   it('keeps the TData generic in the component declaration', () => {
     const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
     expect(dts).toMatch(/TData extends RowData/);

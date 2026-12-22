@@ -51,20 +51,20 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | `src/core/useDataGrid.ts` | same file | same names (Q4: React's names kept) | ☐ todo |
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` | types | `src/publicTypes.ts` | `src/publicTypes.ts` (byte-identical) | same | ☐ todo |
 | `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☐ todo |
-| `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | `src/theme/presets/*` | same (byte-identical) | same | ☐ todo |
+| `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | `src/theme/presets/*` | same (byte-identical) | same | ☑ done + tested |
 | `ThemeName` | type | `src/theme/presets/index.ts` | same | same | ☐ todo |
-| `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☐ todo |
+| `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☑ done + tested |
 | `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | `src/theme/tokens.ts` | same | same | ☐ todo |
-| `en` | locale | `src/features/i18n/locales/en.ts` | same (byte-identical) | same | ☐ todo |
-| `mergeLocale` | function | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.svelte.ts` | same | ☐ todo |
-| `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ☐ todo |
-| `CONFIG_VERSION`, `configsEqual` | config | `src/features/persistence/config.ts` | same (byte-identical) | same | ☐ todo |
-| `defaultHotkeys` | constant | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | same value | ☐ todo |
-| `aggregations` | constant | `src/features/grouping/aggregations.ts` | same (byte-identical) | same | ☐ todo |
+| `en` | locale | `src/features/i18n/locales/en.ts` | same (byte-identical) | same | ☑ done + tested |
+| `mergeLocale` | function | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` (D22) | same | ☑ done + tested |
+| `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ☑ done + tested |
+| `CONFIG_VERSION`, `configsEqual` | config | `src/features/persistence/config.ts` | same (byte-identical) | same | ☑ done + tested |
+| `defaultHotkeys` | constant | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` (D22) | same value | ☑ done + tested |
+| `aggregations` | constant | `src/features/grouping/aggregations.ts` | same (byte-identical) | same | ☑ done + tested |
 | `TextFilterValue`, `NumberFilterValue`, `DateFilterValue`, `SetFilterValue`, `ColumnFilterValue` | types | `src/features/filter/filterFns.ts` | same (byte-identical) | same | ☐ todo |
-| `matchFilter` | function | `src/features/filter/filterFns.ts` | same | same | ☐ todo |
-| `TREE_COLUMN_ID` | constant `'dg-tree'` | `src/features/tree/treeData.ts` | same (byte-identical) | same | ☐ todo |
-| every type of `types.ts` (`export type *`) | types | `src/types.ts` | `src/types.ts` (drift `patch`) | same names and shapes; only `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent`, TanStack types from `@tanstack/svelte-table` | ☐ todo |
+| `matchFilter` | function | `src/features/filter/filterFns.ts` | same | same | ☑ done + tested |
+| `TREE_COLUMN_ID` | constant `'dg-tree'` | `src/features/tree/treeData.ts` | same (byte-identical) | same | ☑ done + tested |
+| every type of `types.ts` (`export type *`) | types | `src/types.ts` | `src/types.ts` (drift `patch`) | same names and shapes; only `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent`, TanStack types from `@tanstack/svelte-table` | ☑ done + tested |
 
 ### 1.2 Headless entry `./headless` (React `src/headless.ts`, byte-identical copy)
 
@@ -72,7 +72,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | --- | --- | --- | --- |
 | `useDataGrid` (→ `createDataGrid`, D1) + `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` + `publicTypes` | `src/headless.ts` | `src/headless.ts` (patch only if D1 renames) | ☐ todo |
 | `matchFilter`, `matchText`, `matchNumber`, `matchDate`, `matchSet`, `matchGlobal` + every `filterFns` type | `src/features/filter/filterFns.ts` | same | ☐ todo |
-| `isRowSelected`, `toggleRow`, `setRowsSelected`, `selectAllAcrossPages`, `countSelected` | `src/features/selection/useRowSelection.ts` | `useRowSelection.svelte.ts` (pure helpers kept in the same module, as React) | ☐ todo |
+| `isRowSelected`, `toggleRow`, `setRowsSelected`, `selectAllAcrossPages`, `countSelected` | `src/features/selection/useRowSelection.ts` | `useRowSelection.ts` (pure helpers kept in the same module, as React) | ☐ todo |
 | `toTsv`, `parseTsv` | `src/features/range/clipboard.ts` | same | ☐ todo |
 | `toCsv` | `src/features/export/exportCsv.ts` | same | ☐ todo |
 | `configsEqual`, `CONFIG_VERSION`, 4 storage adapters, `en`, `TREE_COLUMN_ID`, `types.ts` | as above | same | ☐ todo |
@@ -456,7 +456,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 | React context | Provides | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
 | `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it; internal `getThemeContext()` reads it; getters keep it reactive (D6) | ☐ todo |
-| `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.svelte.ts` (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
+| `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.ts` (D22) (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
 | `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.svelte.ts` (`setGridUi(ctx)` / `getGridUi()`, throws outside a grid; members are getters) | ☐ todo |
 
 ---
@@ -685,16 +685,16 @@ Each row is ported from the named React source and verified by the tests in §9 
 | React file | Svelte target | How | Status |
 | --- | --- | --- | --- |
 | `src/DataGrid.tsx` | `src/DataGrid.svelte` | rewrite as component | ☐ todo |
-| `src/headless.ts` | `src/headless.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/index.ts` | `src/index.ts` | patch: `.svelte` component exports, `createDataGrid` | ☐ todo |
-| `src/publicTypes.ts` | `src/publicTypes.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/headless.ts` | `src/headless.ts` | patch in Phase 3: re-exports `createDataGrid` (D1) and the hooks; not byte-identical | ☐ todo |
+| `src/index.ts` | `src/index.ts` | rewrite (drift `exempt`): `.svelte` exports, render helpers (Q5); pure exports since Phase 2, `createDataGrid` in Phase 3 | ◐ in progress |
+| `src/publicTypes.ts` | `src/publicTypes.ts` | copy in Phase 3 (re-exports types from hook files; patched if a hook moves to `.svelte.ts`) | ☐ todo |
 | `src/reactQuery.ts` | `src/svelteQuery.svelte.ts` | rewrite on `@tanstack/svelte-query` (`createGridInfiniteQuery`) | ☐ todo |
-| `src/styles.css` | `src/styles.css` | copy; `@source` scans `.svelte` (drift `patch`) | ☐ todo |
-| `src/types.ts` | `src/types.ts` | patch: `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` | ☐ todo |
+| `src/styles.css` | `src/styles.css` | copy; header names the package (drift `patch`; Tailwind v4 `@source` already scans `.svelte`) | ☑ done + tested |
+| `src/types.ts` | `src/types.ts` | patch: `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` | ☑ done + tested |
 | `src/components/Announcer.tsx` | `src/components/Announcer.svelte` | rewrite as component | ☐ todo |
 | `src/components/GridContext.tsx` | `src/components/GridContext.svelte.ts` | `setContext`/`getContext` with getters | ☐ todo |
 | `src/components/Icons.tsx` | `src/components/Icons.svelte` | icons as snippets exported from a module script, or one file each | ☐ todo |
-| `src/components/layout.ts` | `src/components/layout.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/components/layout.ts` | `src/components/layout.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | rewrite as component | ☐ todo |
 | `src/components/Body/CellErrorBoundary.tsx` | `src/components/Body/CellErrorBoundary.svelte` | rewrite as component | ☐ todo |
 | `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | rewrite as component | ☐ todo |
@@ -713,34 +713,34 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/components/Sidebar/RowGroupsSection.tsx` | `src/components/Sidebar/RowGroupsSection.svelte` | rewrite as component | ☐ todo |
 | `src/components/Sidebar/SidebarTree.tsx` | `src/components/Sidebar/SidebarTree.svelte` | rewrite as component | ☐ todo |
 | `src/components/Sidebar/ViewsPanel.tsx` | `src/components/Sidebar/ViewsPanel.svelte` | rewrite as component | ☐ todo |
-| `src/components/Sidebar/sidebarTabs.ts` | `src/components/Sidebar/sidebarTabs.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/components/Sidebar/sidebarTabs.ts` | `src/components/Sidebar/sidebarTabs.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/components/Toolbar/Toolbar.tsx` | `src/components/Toolbar/Toolbar.svelte` | rewrite as component | ☐ todo |
-| `src/core/columnTree.ts` | `src/core/columnTree.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/core/columns.ts` | `src/core/columns.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
-| `src/core/features.ts` | `src/core/features.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
-| `src/core/format.ts` | `src/core/format.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/core/columnTree.ts` | `src/core/columnTree.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/core/columns.ts` | `src/core/columns.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested |
+| `src/core/features.ts` | `src/core/features.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
+| `src/core/format.ts` | `src/core/format.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/core/warnOnce.ts` | `src/core/warnOnce.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/core/warnOnce.ts` | `src/core/warnOnce.ts` | plain `.ts` (path rule, D22): `warnOnce` and `resetWarnings` copied (drift `patch`); components warn from their own effects | ◐ in progress |
 | `src/features/detail/DetailRow.tsx` | `src/features/detail/DetailRow.svelte` | rewrite as component | ☐ todo |
 | `src/features/detail/useMasterDetail.tsx` | `src/features/detail/useMasterDetail.svelte.ts` | rewrite (logic) + expand-column cell component | ☐ todo |
 | `src/features/dnd/HeaderDndContext.tsx` | `src/features/dnd/HeaderDndContext.svelte` | rewrite as component | ☐ todo |
 | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | rewrite as component | ☐ todo |
-| `src/features/editing/editHistory.ts` | `src/features/editing/editHistory.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/editing/overlay.ts` | `src/features/editing/overlay.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/editing/parse.ts` | `src/features/editing/parse.ts` | patch: `EditorKind` uses Svelte `Component` | ☐ todo |
-| `src/features/editing/pastePlan.ts` | `src/features/editing/pastePlan.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/editing/editHistory.ts` | `src/features/editing/editHistory.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
+| `src/features/editing/overlay.ts` | `src/features/editing/overlay.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/editing/parse.ts` | `src/features/editing/parse.ts` | patch: `EditorKind` uses Svelte `Component` | ☑ done + tested |
+| `src/features/editing/pastePlan.ts` | `src/features/editing/pastePlan.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested |
 | `src/features/editing/useCellEditing.ts` | `src/features/editing/useCellEditing.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/features/export/ExportMenu.tsx` | `src/features/export/ExportMenu.svelte` | rewrite as component | ☐ todo |
-| `src/features/export/buildExportTable.ts` | `src/features/export/buildExportTable.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/export/exportCsv.ts` | `src/features/export/exportCsv.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/export/exportExcel.ts` | `src/features/export/exportExcel.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/export/exportModel.ts` | `src/features/export/exportModel.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/fill/planFill.ts` | `src/features/fill/planFill.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/export/buildExportTable.ts` | `src/features/export/buildExportTable.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/export/exportCsv.ts` | `src/features/export/exportCsv.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/export/exportExcel.ts` | `src/features/export/exportExcel.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/export/exportModel.ts` | `src/features/export/exportModel.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/fill/planFill.ts` | `src/features/fill/planFill.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/features/filter/ColumnFilter.tsx` | `src/features/filter/ColumnFilter.svelte` | rewrite as component | ☐ todo |
 | `src/features/filter/FilterChips.tsx` | `src/features/filter/FilterChips.svelte` | rewrite as component | ☐ todo |
 | `src/features/filter/GlobalSearch.tsx` | `src/features/filter/GlobalSearch.svelte` | rewrite as component | ☐ todo |
-| `src/features/filter/filterFns.ts` | `src/features/filter/filterFns.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/filter/filterFns.ts` | `src/features/filter/filterFns.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/filter/filters/DateFilter.tsx` | `src/features/filter/filters/DateFilter.svelte` | rewrite as component | ☐ todo |
 | `src/features/filter/filters/NumberFilter.tsx` | `src/features/filter/filters/NumberFilter.svelte` | rewrite as component | ☐ todo |
 | `src/features/filter/filters/SetFilter.tsx` | `src/features/filter/filters/SetFilter.svelte` | rewrite as component | ☐ todo |
@@ -750,48 +750,48 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/grouping/GroupPanel.tsx` | `src/features/grouping/GroupPanel.svelte` | rewrite as component | ☐ todo |
 | `src/features/grouping/GroupRow.tsx` | `src/features/grouping/GroupRow.svelte` | rewrite as component | ☐ todo |
 | `src/features/grouping/GroupStatusRow.tsx` | `src/features/grouping/GroupStatusRow.svelte` | rewrite as component | ☐ todo |
-| `src/features/grouping/aggregations.ts` | `src/features/grouping/aggregations.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/grouping/groupInsertIndex.ts` | `src/features/grouping/groupInsertIndex.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/grouping/groupSelection.ts` | `src/features/grouping/groupSelection.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
-| `src/features/grouping/serverGroups.ts` | `src/features/grouping/serverGroups.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/grouping/toggleGroup.ts` | `src/features/grouping/toggleGroup.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
-| `src/features/grouping/useRowGrouping.ts` | `src/features/grouping/useRowGrouping.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/grouping/aggregations.ts` | `src/features/grouping/aggregations.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/grouping/groupInsertIndex.ts` | `src/features/grouping/groupInsertIndex.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/grouping/groupSelection.ts` | `src/features/grouping/groupSelection.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
+| `src/features/grouping/serverGroups.ts` | `src/features/grouping/serverGroups.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/grouping/toggleGroup.ts` | `src/features/grouping/toggleGroup.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
+| `src/features/grouping/useRowGrouping.ts` | `src/features/grouping/useRowGrouping.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/grouping/useServerGroups.ts` | `src/features/grouping/useServerGroups.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.svelte.ts` | context helpers (`setLocale`/`getLocale`); `mergeLocale` copied | ☐ todo |
-| `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | plain `.ts` (D22): `defaultHotkeys`, `resolveHotkeys`, types since Phase 2 (drift `patch`); the attachment in Phase 4 | ◐ in progress |
+| `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` | plain `.ts` (D22): `mergeLocale` since Phase 2; context helpers (`setContext`/`getContext`, D6) in Phase 4 | ◐ in progress |
+| `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/infinite/useInfiniteRows.ts` | `src/features/infinite/useInfiniteRows.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/features/menu/CellMenu.tsx` | `src/features/menu/CellMenu.svelte` | rewrite as component | ☐ todo |
 | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | rewrite as component | ☐ todo |
-| `src/features/persistence/config.ts` | `src/features/persistence/config.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/persistence/storageAdapters.ts` | `src/features/persistence/storageAdapters.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/persistence/config.ts` | `src/features/persistence/config.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/persistence/storageAdapters.ts` | `src/features/persistence/storageAdapters.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/persistence/useGridConfig.ts` | `src/features/persistence/useGridConfig.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/features/persistence/views.ts` | `src/features/persistence/views.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/persistence/views.ts` | `src/features/persistence/views.ts` | view helpers and `ViewsApi` since Phase 2 (drift `patch`); the hook in Phase 3 (plain `.ts`, or a `.svelte.ts` sibling if it needs runes, D22) | ◐ in progress |
 | `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | rewrite as component | ☐ todo |
 | `src/features/pinnedRows/useStickyStacks.ts` | `src/features/pinnedRows/useStickyStacks.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/features/range/clipboard.ts` | `src/features/range/clipboard.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/features/range/useCellRange.ts` | `src/features/range/useCellRange.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/range/clipboard.ts` | `src/features/range/clipboard.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/features/range/useCellRange.ts` | `src/features/range/useCellRange.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested |
 | `src/features/resize/ResizeHandle.tsx` | `src/features/resize/ResizeHandle.svelte` | rewrite as component | ☐ todo |
 | `src/features/rowDrag/DragColumn.tsx` | `src/features/rowDrag/DragColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☐ todo |
 | `src/features/rowDrag/RowDragPreview.tsx` | `src/features/rowDrag/RowDragPreview.svelte` | rewrite as component | ☐ todo |
-| `src/features/rowDrag/dropSlots.ts` | `src/features/rowDrag/dropSlots.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/rowDrag/dropSlots.ts` | `src/features/rowDrag/dropSlots.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/rowDrag/useRowDrag.ts` | `src/features/rowDrag/useRowDrag.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/features/selection/SelectionColumn.tsx` | `src/features/selection/SelectionColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☐ todo |
-| `src/features/selection/useRowSelection.ts` | `src/features/selection/useRowSelection.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/selection/useRowSelection.ts` | `src/features/selection/useRowSelection.ts` | helpers and `RowSelectionApi` since Phase 2 (drift `patch`); the hook in Phase 3 (plain `.ts`, or a `.svelte.ts` sibling if it needs runes, D22) | ◐ in progress |
 | `src/features/sort/SortIndicator.tsx` | `src/features/sort/SortIndicator.svelte` | rewrite as component | ☐ todo |
 | `src/features/tree/treeColumns.tsx` | `src/features/tree/treeColumns.svelte.ts` | rewrite (column factory) + `TreeCell.svelte` | ☐ todo |
-| `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
 | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ☐ todo |
-| `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/chakra.ts` | `src/theme/presets/chakra.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/default.ts` | `src/theme/presets/default.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/index.ts` | `src/theme/presets/index.ts` | copy from React, byte-identical (no framework import; drift `same`) | ☐ todo |
-| `src/theme/presets/material.ts` | `src/theme/presets/material.ts` | copy, byte-identical (drift `same`) | ☐ todo |
-| `src/theme/presets/shadcn.ts` | `src/theme/presets/shadcn.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/chakra.ts` | `src/theme/presets/chakra.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/default.ts` | `src/theme/presets/default.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/index.ts` | `src/theme/presets/index.ts` | copy from React, byte-identical (no framework import; drift `same`) | ☑ done + tested |
+| `src/theme/presets/material.ts` | `src/theme/presets/material.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
+| `src/theme/presets/shadcn.ts` | `src/theme/presets/shadcn.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 
 ---
 
@@ -802,28 +802,28 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 
 | React file | Tests (static count) | Svelte target | How | Status |
 | --- | --- | --- | --- | --- |
-| `tests/unit/clipboard.test.ts` | 27 | `tests/unit/clipboard.test.ts` | copy, adapter import only | ☐ todo |
-| `tests/unit/columnTree.test.ts` | 58 | `tests/unit/columnTree.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/columns.test.ts` | 21 | `tests/unit/columns.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/config.test.ts` | 35 | `tests/unit/config.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/clipboard.test.ts` | 27 | `tests/unit/clipboard.test.ts` | copy, adapter import only | ☑ done + tested |
+| `tests/unit/columnTree.test.ts` | 58 | `tests/unit/columnTree.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/columns.test.ts` | 21 | `tests/unit/columns.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/config.test.ts` | 35 | `tests/unit/config.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/describeFilter.test.ts` | 1 | `tests/unit/describeFilter.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
-| `tests/unit/dropSlots.test.ts` | 8 | `tests/unit/dropSlots.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/editOverlay.test.ts` | 3 | `tests/unit/editOverlay.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/editParse.test.ts` | 16 | `tests/unit/editParse.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/editingSurface.test.ts` | 2 | `tests/unit/editingSurface.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/export.test.ts` | 28 | `tests/unit/export.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/filterFns.test.ts` | 42 | `tests/unit/filterFns.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/groupInsertIndex.test.ts` | 6 | `tests/unit/groupInsertIndex.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/locale.test.ts` | 2 | `tests/unit/locale.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/misc.test.ts` | 35 | `tests/unit/misc.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/pastePlan.test.ts` | 4 | `tests/unit/pastePlan.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/planFill.test.ts` | 9 | `tests/unit/planFill.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/dropSlots.test.ts` | 8 | `tests/unit/dropSlots.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/editOverlay.test.ts` | 3 | `tests/unit/editOverlay.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/editParse.test.ts` | 16 | `tests/unit/editParse.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/editingSurface.test.ts` | 2 | `tests/unit/editingSurface.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/export.test.ts` | 28 | `tests/unit/export.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/filterFns.test.ts` | 42 | `tests/unit/filterFns.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/groupInsertIndex.test.ts` | 6 | `tests/unit/groupInsertIndex.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/locale.test.ts` | 2 | `tests/unit/locale.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/misc.test.ts` | 35 | `tests/unit/misc.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/pastePlan.test.ts` | 4 | `tests/unit/pastePlan.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/planFill.test.ts` | 9 | `tests/unit/planFill.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
 | `tests/unit/publicTypes.test.ts` | 9 | `tests/unit/publicTypes.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
 | `tests/unit/selection.test.ts` | 20 | `tests/unit/selection.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
 | `tests/unit/selectionPerf.test.ts` | 1 | `tests/unit/selectionPerf.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
-| `tests/unit/serverGroups.test.ts` | 7 | `tests/unit/serverGroups.test.ts` | copy, byte-identical | ☐ todo |
-| `tests/unit/treeData.test.ts` | 18 | `tests/unit/treeData.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/serverGroups.test.ts` | 7 | `tests/unit/serverGroups.test.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/unit/treeData.test.ts` | 18 | `tests/unit/treeData.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/useGridConfig.test.ts` | 31 | `tests/unit/useGridConfig.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `tests/unit/useInfiniteRows.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
 | `tests/unit/views.test.ts` | 31 | `tests/unit/views.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
@@ -858,8 +858,8 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☐ todo |
-| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ◐ in progress |
+| `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☑ done + tested |
 
 **Svelte-only tests planned:** callback props get React's exact arguments; every snippet and its arguments; `bind:this`
 exposes every `DataGridRef` member; `bind:config` (Q1); `createDataGrid` with a getter and with a plain
