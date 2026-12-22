@@ -15,12 +15,13 @@ describe('package entries', () => {
     expect(typeof root.DataGrid).toBe('function');
   });
 
-  it("exports React's pure runtime API from the main entry (createDataGrid and the theme provider follow)", () => {
-    // React's publicSurface list (tests/unit/publicSurface.test.ts) minus what Phases 3 and 4 add.
+  it("exports React's pure runtime API from the main entry (the theme provider follows in Phase 4)", () => {
+    // React's publicSurface list (tests/unit/publicSurface.test.ts) minus what Phase 4 adds.
     const names = [
       'CONFIG_VERSION', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'chakraTheme', 'configsEqual',
       'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter', 'materialTheme', 'matchFilter',
       'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter', 'shadcnTheme', 'themes',
+      'createDataGrid',
     ];
     for (const name of names) expect(root, name).toHaveProperty(name);
     expect(root.TREE_COLUMN_ID).toBe('dg-tree');

@@ -58,7 +58,7 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 | `pnpm build` | Library, then docs |
 | `pnpm --filter @gridwise/svelte size` | Bundle sizes: one Vite build per entry (`size/build.mjs`), measured by `size-limit` (D19). Limits are placeholders until Phase 6 |
 | `pnpm --filter @gridwise/svelte test:pack` | Packs the tarball and installs it into a fresh Vite app and a fresh SvelteKit app (type-check, build, prerender). Run after `pnpm build`; takes 1–2 min |
-| `pnpm check:drift` | Copied React modules still match React at the pin; `--write` regenerates the recorded patches |
+| `pnpm check:drift` | Copied React modules and twin tests still match React at the pin; `--write` regenerates the recorded patches |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -70,7 +70,7 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 - **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
 - **Where tests go:** `tests/components/<Feature>.test.ts` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `tests/contracts/` for adapter behaviour we rely on, `tests/ssr/` for server rendering and hydration, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout). Add new pages with grids to the `pages` list in `e2e/a11y.spec.ts`.
 - **Snippets in tests:** render through a small test component, or `createRawSnippet` for a one-off.
-- **`.svelte.ts` functions in tests:** `renderHook`/`act`/`waitFor` from `tests/renderHook.svelte.ts`, React Testing Library's shape (synchronous flushes, `context` in place of `wrapper`). The function runs **once** (React re-runs the callback each render), so a twin passes options through a getter: `renderHook((p) => createX(() => ({ query: p.query })))`, and a React test that mutates a closure variable before `rerender()` moves it into `initialProps`. An eager `props.x` read throws (`eagerProps: true` for a deliberate initial value). Assertions stay React's. A test file that uses runes is named `*.svelte.test.ts`.
+- **`.svelte.ts` functions in tests:** `renderHook`/`act`/`waitFor` from `tests/renderHook.svelte.ts`, React Testing Library's shape (synchronous flushes, `context` in place of `wrapper`). The function runs **once** (React re-runs the callback each render), so a twin passes options through a getter: `renderHook((p) => createX(() => ({ query: p.query })))`, and a React test that mutates a closure variable before `rerender()` moves it into `initialProps`. A `props.x` read while the function runs throws unless a getter, `$derived` or `$effect` also reads that prop (`eagerProps: true` for a deliberate initial value). Assertions stay React's. A test file that uses runes is named `*.svelte.test.ts`.
 - **Copied tests and modules** stay byte-identical except the adapter import; list each in `scripts/core-drift.json`. A React hook file whose Svelte port needs no runes keeps its `.ts` path (D22).
 - **Server data in tests:** fake `fetchPage`/`fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
 - **jsdom gotchas** (inherited; all hit for real in React or Vue):
@@ -149,6 +149,10 @@ This file is the project's memory. Keep it true:
 - 2026-12-22: zsh doesn't word-split an unquoted `$VAR`, so `for f in $FILES` runs once with the whole list (and `mkdir -p $(dirname $f)` made directories named like files). Loop over a file with `while read -r f`.
 - 2026-12-22: The stylesheet's colours are `@theme inline`, so `--dg-*` references appear in `dist/styles.css` only where a utility uses them. Test the built CSS through rules that always ship (`.dg-root`, `.dg-cell`).
 - 2026-12-22: jsdom lacks `getAnimations` and `IntersectionObserver`, which dnd-kit uses once a drag starts; stub them in dnd tests.
+- 2026-12-22: `@tanstack/svelte-table` 9.3.5 keeps the table options in a deep `$state`: a plain `data` array reaches TanStack (and `getSubRows`, `row.original`) as proxies of the app's rows, so identity lookups fail silently (tree fillers were editable). Pass `data`/`columns` through `rawArray` and `state` through `rawRecord` (`core/raw.ts`, D26).
+- 2026-12-22: An `$effect` whose synchronous body spreads and writes the same `$state` (`userState = { ...userState, ...loaded }`) loops (`effect_update_depth_exceeded`). Track only the real deps and `untrack` the body.
+- 2026-12-22: An action called from an `$effect` subscribes that effect to everything the action reads (`version++` reads `version`), so it loops; React handlers never subscribe. Wrap mutating actions in `handler` (`core/getter.ts`) and keep read-only helpers tracked (D27).
+- 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)
 

@@ -1,0 +1,15 @@
+@@ -1,4 +1,4 @@
+-import { act, renderHook } from '@testing-library/react';
++import { act, renderHook } from '../renderHook.svelte';
+ import {
+   countSelected,
+   emptySelection,
+@@ -7,7 +7,7 @@ import {
+   setRowsSelected,
+   toggleRow,
+   useRowSelection,
+-} from '../../src/features/selection/useRowSelection';
++} from '../../src/features/selection/useRowSelection.svelte';
+ import type { SelectionMode, SelectionState } from '../../src';
+ 
+ const some = (...ids: string[]): SelectionState => ({ mode: 'some', selectedIds: ids });

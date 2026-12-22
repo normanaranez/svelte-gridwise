@@ -1,0 +1,8 @@
+@@ -1,6 +1,6 @@
+ import { expect, test } from 'vitest';
+ import type { DataGridProps, FetchPage, FetchPageParams, FilterItem, GridActions, GridConfig, GridView, UseDataGridOptions } from '../../src';
+-import type { UseGridInfiniteQueryOptions } from '../../src/reactQuery';
++import type { UseGridInfiniteQueryOptions } from '../../src/svelteQuery.svelte';
+ 
+ interface Item {
+   id: string;

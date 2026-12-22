@@ -212,6 +212,38 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   re-export types from hook files. They land with the hooks, as do the hook tests `publicSurface`, `publicTypes`,
   `describeFilter`, `selection`, `selectionPerf`, `useGridConfig`, `useInfiniteRows` and `views`. Until then
   `tests/unit/entries.test.ts` pins the main entry's pure runtime exports by React's names.
+- **D25 — React's icon components become one `Icon.svelte`** *(Phase 3)*: `components/Icons.tsx` is 25 function
+  components in one file; a Svelte file holds one component, so `<IconChevronDown />` is `<Icon name="chevron-down" />`.
+  Same paths and defaults (14px, 16-unit viewBox, 1.6 stroke, `aria-hidden`); other SVG attributes override them as
+  React's props do. Internal: icons aren't exported.
+- **D26 — The grid hands `@tanstack/svelte-table` raw containers** *(Phase 3)*: `createTable` 9.3.5 keeps its options
+  in a deep `$state`, so a plain data array reaches TanStack, `getSubRows` and every callback as Svelte proxies of the
+  app's rows. That breaks D15 and every identity lookup (tree fillers, server-group `Map`s, `===`), and copies on write.
+  Svelte proxies only values whose prototype is `Object.prototype` or `Array.prototype`, so `createDataGrid` passes
+  `data` and `columns` as `rawArray(...)` and `state` as `rawRecord(...)` (`core/raw.ts`, a shallow O(n) copy per
+  change, which TanStack's own row build already costs). Pinned both ways in `tests/contracts/table.test.ts`. A thin
+  wrapper on the official adapter (rule 10), not a swap.
+- **D27 — How React's hooks become `.svelte.ts` functions** *(Phase 3)*: options are `MaybeGetter` (a getter or a plain
+  object, `core/getter.ts`) read lazily, with one `$derived` per option so a getter that builds a new object each time
+  doesn't rerun anything whose own input didn't change. React's `useState(initial from props)` is taken lazily on first
+  read (reading options while the function runs would be a one-off read no later change reaches). Load effects
+  (storage, first page, server groups) track only React's deps and `untrack` their bodies; none runs on the server
+  (pinned in `tests/ssr/headless.test.ts`). Returned objects are stable: values are getters, methods never change
+  identity (React rebuilt them each render). Internal hooks keep React's names; `useServerGroups` returns a box
+  (`{ current }`), as Vue's returns a ref.
+  Mutating actions are `handler`s (`core/getter.ts`, `untrack` around the body): a React handler never subscribes the
+  component that calls it, while a Svelte action called from an `$effect` would track the state it reads and writes,
+  and loop. Readers (`canMoveColumn`, `getPinSide`, `getAlign`, `selection.selectedRows`) read tracked, so a template
+  that calls them stays current, as React's re-rendered value does. Values passed to TanStack (`columns`,
+  `defaultColumn`) are cached in `$derived` so svelte-table's option sync on every state change keeps their identity
+  (pinned in `tests/unit/createDataGridReactivity.svelte.test.ts`).
+- **D28 — Phase 3 twin adjustments** *(Phase 3)*: `ReactQueryAdapter` replaces React's `wrapper` with
+  `setQueryClientContext(client)` inside the `renderHook` callback (Svelte Query's context key is private; that call is
+  what its provider does). `HeadlessHistory` ports its two headless tests now and the `ref undo state` block with
+  `<DataGrid>` in Phase 4. `publicSurface`'s main-entry list is React's with `createDataGrid` for `useDataGrid` and the
+  TanStack renderers (Q5); `DataGridThemeProvider` joins in Phase 4. `describeFilter` moves to Phase 4: the function
+  lives in `FilterChips`. The tree column's cell gets the locale through a `getLocale` parameter of `createTreeColumn`
+  until Phase 4's grid context replaces it.
 
 ## Phase 1 spike results (2026-12-22)
 

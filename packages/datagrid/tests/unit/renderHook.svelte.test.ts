@@ -84,6 +84,25 @@ test('an options object built from props when the function runs throws, since re
   ).toThrow(/props\.step was read when the function ran/);
 });
 
+test('a setup read is fine when a getter also tracks the prop (createTable reads its initial options)', () => {
+  const create = (o: () => { step: number }) => {
+    const initial = o().step;
+    let current = $state(initial);
+    $effect.pre(() => {
+      current = o().step;
+    });
+    return {
+      initial,
+      get current() {
+        return current;
+      },
+    };
+  };
+  const { result, rerender } = renderHook((p: { step: number }) => create(() => ({ step: p.step })), { initialProps: { step: 1 } });
+  rerender({ step: 4 });
+  expect([result.current.initial, result.current.current]).toEqual([1, 4]);
+});
+
 test('eagerProps allows a deliberate read of an initial value, as React reads useState(initial) once', () => {
   const { result, rerender } = renderHook((p: { start: number }) => p.start, { initialProps: { start: 3 }, eagerProps: true });
   rerender({ start: 9 });

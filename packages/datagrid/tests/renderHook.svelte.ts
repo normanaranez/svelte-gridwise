@@ -7,9 +7,11 @@
  *   `rerender`. So a twin passes options through a getter: React's `renderHook((p) => useX({ query: p.query }))`
  *   becomes `renderHook((p) => createX(() => ({ query: p.query })))`. A React test that mutates a closure variable and
  *   calls `rerender()` moves that value into `initialProps` (or a `$state`).
- * - Reading `props.x` outside any getter while the function runs throws, because no `rerender` could reach that read
- *   and a ported test would pass without testing anything. `eagerProps: true` allows it for a deliberate initial
- *   value (React's `useState(props.initial)` reads once too).
+ * - A `props.x` read outside any getter while the function runs throws (after mount) unless a getter, `$derived` or
+ *   `$effect` also reads that prop: otherwise no `rerender` could reach it and a ported test would pass without testing
+ *   anything. A setup read that a getter also tracks is fine (TanStack's `createTable` builds from its initial options,
+ *   as React's first render does). `eagerProps: true` allows an untracked read for a deliberate initial value (React's
+ *   `useState(props.initial)` reads once too).
  * - `props` is read through getters over `$state.raw`: the values are the caller's own objects, never proxies (D15).
  * - `result.current` is what the function returned; functions return getters, so it reads live state the way React's
  *   re-rendered value does.
@@ -36,14 +38,12 @@ export function renderHook<P extends object, R>(
 ): RenderHookResult<P, R> {
   let current = $state.raw<P>({ ...options.initialProps } as P);
   let running = false;
+  const eagerKeys = new Set<PropertyKey>();
+  const trackedKeys = new Set<PropertyKey>();
   const props = new Proxy({} as P, {
     get: (_, key) => {
-      if (running && !options.eagerProps && !$effect.tracking()) {
-        throw new Error(
-          `renderHook: props.${String(key)} was read when the function ran, outside any getter, so rerender can never ` +
-            'reach it. Pass options through a getter (() => ({ ... })), or set eagerProps for a deliberate initial value.',
-        );
-      }
+      if ($effect.tracking()) trackedKeys.add(key);
+      else if (running && !options.eagerProps) eagerKeys.add(key);
       return (current as Record<PropertyKey, unknown>)[key];
     },
     has: (_, key) => key in current,
@@ -68,6 +68,14 @@ export function renderHook<P extends object, R>(
     ...(options.context ? { context: options.context } : {}),
   });
   flushSync();
+  for (const key of eagerKeys) {
+    if (trackedKeys.has(key)) continue;
+    view.unmount();
+    throw new Error(
+      `renderHook: props.${String(key)} was read when the function ran, outside any getter, so rerender can never ` +
+        'reach it. Pass options through a getter (() => ({ ... })), or set eagerProps for a deliberate initial value.',
+    );
+  }
   return {
     result: {
       get current() {
