@@ -1,0 +1,8 @@
+/*
+ * @gridwise/svelte styles. Ships Tailwind's theme and utilities (no preflight, so the host app's base styles are
+ * untouched). The full stylesheet is copied from React (patched only in its header) in Phase 2.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source './';

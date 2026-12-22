@@ -1,0 +1,15 @@
+{
+  "name": "pack-vite-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "svelte": "workspace"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "workspace",
+    "@sveltejs/vite-plugin-svelte": "workspace",
+    "svelte-check": "workspace",
+    "typescript": "workspace",
+    "vite": "workspace"
+  }
+}

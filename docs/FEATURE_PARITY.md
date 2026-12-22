@@ -85,18 +85,18 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `useGridInfiniteQuery(options)` → `{ dataSource, gridProps, query }` | `src/reactQuery.ts` | `src/svelteQuery.svelte.ts`: **`createGridInfiniteQuery`** (D1) on `@tanstack/svelte-query` 6 (`createInfiniteQuery(() => options)`) | ☐ todo |
 | `UseGridInfiniteQueryOptions` (`queryKey`, `fetchPage`, `pageSize` = 100, `staleTime`), `GridInfiniteQuery` | `src/reactQuery.ts` | same names; `queryKey` may be a getter | ☐ todo |
 | Query key `[...queryKey, query]`; cursor → page map; `fetchNextPage` guarded by `hasNextPage && !isFetchingNextPage`; `retry` refetches; `totalCount` from the last page | `src/reactQuery.ts` | same | ☐ todo |
-| Optional peer `@tanstack/svelte-query` (`>=6.0.0`), needs `QueryClientProvider` | `package.json` | `package.json` | ☐ todo |
+| Optional peer `@tanstack/svelte-query` (`>=6.0.0`), needs `QueryClientProvider` | `package.json` | `package.json` | ☑ done + tested |
 
 ### 1.4 CSS and package metadata
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| `./styles.css` | `@gridwise/react/styles.css` (Tailwind v4 CLI, `src/styles.css`) | `@gridwise/svelte/styles.css`, same source, `@source` scans `.svelte` | ☐ todo |
-| `./package.json` export | yes | yes | ☐ todo |
-| `svelte` export condition and shipped `.svelte` files | n/a | `@sveltejs/package` output: `types`, `svelte`, `default` conditions | ☐ todo |
-| ESM only, `sideEffects: ["**/*.css"]` | yes | same | ☐ todo |
-| `repository` / `bugs` / `homepage` | react-gridwise URLs | `github.com/normanaranez/svelte-gridwise`, `normanaranez.github.io/svelte-gridwise/` | ☐ todo |
-| Peer `svelte` | `react >=18` | `svelte ^5.40.0` (highest runtime minimum: `@tanstack/svelte-hotkeys`) | ☐ todo |
+| `./styles.css` | `@gridwise/react/styles.css` (Tailwind v4 CLI, `src/styles.css`) | `@gridwise/svelte/styles.css`, same source, `@source` scans `.svelte` | ◐ in progress |
+| `./package.json` export | yes | yes | ☑ done + tested |
+| `svelte` export condition and shipped `.svelte` files | n/a | `@sveltejs/package` output: `types`, `svelte`, `default` conditions | ☑ done + tested |
+| ESM only, `sideEffects: ["**/*.css"]` | yes | same | ☑ done + tested |
+| `repository` / `bugs` / `homepage` | react-gridwise URLs | `github.com/normanaranez/svelte-gridwise`, `normanaranez.github.io/svelte-gridwise/` | ☑ done + tested |
+| Peer `svelte` | `react >=18` | `svelte ^5.40.0` (highest runtime minimum: `@tanstack/svelte-hotkeys`) | ☑ done + tested |
 
 ---
 
@@ -859,12 +859,12 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☐ todo |
-| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☐ todo |
+| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ◐ in progress |
 
 **Svelte-only tests planned:** callback props get React's exact arguments; every snippet and its arguments; `bind:this`
-exposes every `DataGridRef` member; `bind:config` (if Q1 is approved); `createDataGrid` with a getter and with a plain
+exposes every `DataGridRef` member; `bind:config` (Q1); `createDataGrid` with a getter and with a plain
 object; theme context through `DataGridThemeProvider`; listener and attachment cleanup on unmount; two grids and a nested grid
-don't answer each other's keys; hydration (`hydrate` after `render` on the server) has no mismatch; `contracts/` tests
+don't answer each other's keys; hydration has no mismatch (server HTML vs the hydrated DOM in Chromium, D21); `contracts/` tests
 that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-kit/svelte` behaviour (as Vue's do).
 
 ---
@@ -1083,16 +1083,16 @@ Each example is a real `.svelte` component running against the local package; th
 | `apps/docs/scripts/make-icons.mjs` | `scripts/make-icons.mjs` | ☐ todo |
 | `apps/docs/scripts/prerender.ts` | `replaced by SvelteKit prerendering (D3)` | ☐ todo |
 | `apps/docs/scripts/seo-pages.ts` | `SvelteKit prerender + `src/routes/sitemap.xml/+server.ts` + `<svelte:head>` (spec decision D3)` | ☐ todo |
-| `apps/docs/src/main.tsx` | `src/routes/+layout.svelte, +layout.ts (prerender, trailingSlash)` | ☐ todo |
+| `apps/docs/src/main.tsx` | `src/routes/+layout.svelte, +layout.ts (prerender, trailingSlash)` | ◐ in progress |
 | `apps/docs/src/nav.ts` | `src/nav.ts` | ☐ todo |
 | `apps/docs/src/index.css` | `src/index.css` | ☐ todo |
-| `apps/docs/index.html` | `src/app.html` | ☐ todo |
-| `apps/docs/vite.config.ts` | `vite.config.ts + svelte.config.js` | ☐ todo |
+| `apps/docs/index.html` | `src/app.html` | ◐ in progress |
+| `apps/docs/vite.config.ts` | `vite.config.ts` (`sveltekit({...})`, D20) | ◐ in progress |
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3) | ☐ todo |
-| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts`, adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ☐ todo |
+| `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3) | ◐ in progress |
+| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts`, adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ◐ in progress |
 | Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `brand/frameworks.ts` with `svelte`, `CURRENT_FRAMEWORK = 'svelte'`; patches for the React, Vue and Angular repos handed to the user | ☐ todo |
 | API tables generated from `types.ts` | `scripts/generate-api.ts` → `src/generated/api.json` | same script on our `types.ts` | ☐ todo |
 | Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte | ☐ todo |

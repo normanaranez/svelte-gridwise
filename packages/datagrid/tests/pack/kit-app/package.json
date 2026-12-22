@@ -1,0 +1,18 @@
+{
+  "name": "pack-kit-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "svelte": "workspace"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "workspace",
+    "@sveltejs/kit": "workspace",
+    "@sveltejs/ts-content-mapper": "workspace",
+    "@sveltejs/vite-plugin-svelte": "workspace",
+    "@types/node": "workspace",
+    "svelte-check": "workspace",
+    "typescript": "workspace",
+    "vite": "workspace"
+  }
+}

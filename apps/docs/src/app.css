@@ -1,0 +1,3 @@
+/* Docs shell styles. The full design (tokens, fonts, landing page) is ported from React's site in Phase 5. */
+@import 'tailwindcss';
+@source '../../../packages/datagrid/src';

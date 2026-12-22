@@ -1,0 +1,6 @@
+[
+  { "name": "DataGrid (all features)", "path": "size/dist/index.js", "limit": "200 kB" },
+  { "name": "Headless (createDataGrid)", "path": "size/dist/headless.js", "limit": "200 kB" },
+  { "name": "Styles", "path": "dist/styles.css", "limit": "200 kB" },
+  { "name": "Runtime dependencies (measurement only)", "path": "size/dist/deps.js", "limit": "200 kB" }
+]

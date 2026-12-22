@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test';
+
+// Spike S5 (hydration half): a prerendered grid hydrates into exactly the DOM the server sent. Svelte 5 repairs a
+// mismatch silently (no warning, even in dev), so the test compares the server HTML with the live DOM.
+// The virtualizer spike is left out on purpose: its rows appear after mount, once the scroller is measured.
+const pages = ['/getting-started', '/spikes/column-dnd'];
+
+// Svelte's hydration markers are comments; drop them and whitespace between tags. dnd-kit's DOM layer sets these ARIA
+// attributes when a sortable attaches, on the client only (React's useSortable renders its attributes on the server:
+// a Phase 4 parity item, DECISIONS "Phase 1 spike results").
+const DND_CLIENT_ATTRS = / aria-(roledescription|describedby|grabbed|disabled)="[^"]*"/g;
+const normalize = (html: string) =>
+  html.replace(/<!--[\s\S]*?-->/g, '').replace(DND_CLIENT_ATTRS, '').replace(/>\s+</g, '><').trim();
+
+for (const path of pages) {
+  test(`hydrates ${path} into the server-rendered DOM`, async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const serverHtml = await (await request.get(path)).text();
+    await page.goto(path);
+    // The router only runs after hydration: hovering a link makes SvelteKit preload it, proving the page hydrated.
+    const preload = page.waitForRequest((r) => r.url().includes('/_app/') && r.url().endsWith('.js'));
+    await page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Overview' }).hover();
+    await preload;
+    const server = await page.evaluate((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('main')?.innerHTML ?? '', serverHtml);
+    const live = await page.locator('main').innerHTML();
+    expect(normalize(live)).toBe(normalize(server));
+    expect(errors).toEqual([]);
+  });
+}

@@ -1,0 +1,31 @@
+{
+  "name": "svelte-gridwise",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": "^24.22.0 || >=26.9.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter docs dev",
+    "build": "pnpm --filter @gridwise/svelte build && pnpm --filter docs build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "oxlint packages apps",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish",
+    "test:e2e": "playwright test",
+    "test:e2e:docker": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.2-noble sh -c 'npm install -g -s --prefix /tmp/pnpm pnpm@12.28.0 && PATH=/tmp/pnpm/bin:$PATH pnpm exec playwright test \"$@\"' sh"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@playwright/test": "1.65.2",
+    "axe-core": "^4.14.1",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@gridwise/svelte/headless": ["../../packages/datagrid/src/headless.ts"],
+      "@gridwise/svelte/svelte-query": ["../../packages/datagrid/src/svelteQuery.svelte.ts"],
+      "@gridwise/svelte": ["../../packages/datagrid/src/index.ts"]
+    }
+  },
+  "include": ["src", "*"],
+  "exclude": ["src/service-worker"],
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*", "../../packages/datagrid/src/**/*"] }]
+}

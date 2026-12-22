@@ -1,0 +1,41 @@
+name: Release
+on:
+  push:
+    branches: [master]
+
+# Never run two releases at once.
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write # push the version branch
+  pull-requests: write # open the "Version Packages" PR
+
+jobs:
+  release:
+    name: Version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # Build first: tests/unit/buildOutput.test.ts checks dist/ and fails without it.
+      - run: pnpm build
+      - run: pnpm test
+
+      # Versioning only. There is deliberately no publish-script and no npm token: publishing to npm is added only
+      # when the user approves it in Phase 6 (D18), and @gridwise/svelte stays "private" until then.
+      - name: Create release PR
+        uses: changesets/action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version-script: pnpm version-packages
+          commit-message: 'chore: version packages'
+          pr-title: 'chore: version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
