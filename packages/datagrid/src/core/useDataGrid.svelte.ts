@@ -58,7 +58,7 @@ import {
   pinColumn as pinColumnInTree,
   type ColumnNode,
 } from './columnTree';
-import { read, type MaybeGetter } from './getter';
+import { handler, read, type MaybeGetter } from './getter';
 import { rawArray, rawRecord } from './raw';
 import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
 import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig.svelte';
@@ -276,6 +276,8 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
   const configVersion = $derived(opts().configVersion ?? CONFIG_VERSION);
   const treeDataOption = $derived(opts().treeData);
   const renderDetail = $derived(opts().renderDetail);
+  // Cached: getRowCanExpand runs per row, and reading the options getter there rebuilds the options object each time.
+  const hasDetailOption = $derived(opts().hasDetail);
   const fetchGroups = $derived(opts().fetchGroups);
   const initialDensity = $derived(opts().initialConfig?.density);
   const initialSidebarOpen = $derived(opts().initialConfig?.sidebarOpen);
@@ -472,14 +474,13 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
     kind: treeColumns.kind,
     data: rowsData,
     optionsRef: treeColumns.optionsRef,
-    treeRef: treeColumns.treeRef,
     getRowId,
     columns,
     clientFiltering: !manualFiltering,
     columnFilters,
     globalFilter,
     setExpanded,
-  }));
+  }), treeColumns.treeRef);
   const treeState = $derived(treeModel.state);
   // React's refs over these: read where used, never a dependency.
   const treeNow = () => untrack(() => treeModel.state);
@@ -564,6 +565,10 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
   /* ------------------------------- table --------------------------------- */
 
   const preparedColumns = $derived([...(systemColumns ?? []), ...prepareColumnDefs(columns, overlay)]);
+  // Built once per change: svelte-table syncs options on every state change, and a new array there makes TanStack
+  // rebuild every column.
+  const tableColumns = $derived(rawArray(preparedColumns));
+  const defaultColumn = $derived(rawRecord({ size: 150, minSize: 48, maxSize: 1000, ...opts().defaultColumn }));
 
   const tableColumnOrder = $derived([...systemIds, ...columnOrder]);
   const columnPinning = $derived(config.columnPinning);
@@ -627,7 +632,7 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
   const table = createTable<GridFeatures, TData>({
     features: gridFeatures,
     get columns() {
-      return rawArray(preparedColumns);
+      return tableColumns;
     },
     get data() {
       return tableData;
@@ -642,7 +647,7 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
       if (serverGroups) return (row: GridRow<TData>) => isServerNode(row.original) && row.original.__dgServer === 'group';
       if (renderDetail && !treeState) {
         return (row: GridRow<TData>) => {
-          const hasDetail = untrack(() => opts().hasDetail);
+          const hasDetail = untrack(() => hasDetailOption);
           return !hasDetail || !!hasDetail(row.original);
         };
       }
@@ -704,7 +709,7 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
     // New data (live updates, a loaded server group) must not collapse what the user opened.
     autoResetExpanded: false,
     get defaultColumn() {
-      return { size: 150, minSize: 48, maxSize: 1000, ...opts().defaultColumn };
+      return defaultColumn;
     },
   } as Parameters<typeof createTable<GridFeatures, TData>>[0]);
 
@@ -797,16 +802,17 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
     return row ? selectable(row.original) : true;
   };
   /** Selected data rows: with tree data, every node (expanded or not), fillers excluded. */
+  // Reads tracked, so `selection.selectedRows()` in a template stays current; inside a handler nothing subscribes.
   const selectedData = (state: SelectionState): TData[] => {
     const set = new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds);
     const has = (id: string) => (state.mode === 'all' ? !set.has(id) : set.has(id));
-    const t = treeNow();
+    const t = treeModel.state;
     if (t) return t.model.all.filter((n) => !t.model.fillers.has(n) && has(t.idOf(n)));
-    const server = serverGroupsNow();
-    const id = untrack(() => getRowId);
+    const server = serverGroupsBox.current;
+    const id = getRowId;
     if (server) return server.loadedRows().filter((r, i) => has(id(r, i)));
     const out: TData[] = [];
-    for (const r of leafByIdNow().values()) if (has(r.id)) out.push(r.original);
+    for (const r of leafById.values()) if (has(r.id)) out.push(r.original);
     return out;
   };
   const selectionBase = useRowSelection(() => ({
@@ -1042,8 +1048,10 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
   });
   const getLabel = (id: string) => columnInfo.get(id)?.label ?? id;
 
-  // React rebuilds `actions` when its inputs change; here each action reads the current values when it runs.
-  const meta = (id: string) => untrack(() => columnInfo).get(id)?.meta ?? {};
+  // React rebuilds `actions` when its inputs change. Here the readers (canMoveColumn, getPinSide, getAlign) read
+  // tracked, so a template or $derived that calls them stays current; the mutating actions are `handler`s, so calling
+  // one from an effect never subscribes it to what the action reads.
+  const meta = (id: string) => columnInfo.get(id)?.meta ?? {};
   const canMove = (id: string) => meta(id).movable !== false && !meta(id).lockPosition;
   const sortByOrder = (ids: string[], order: string[]) => {
     const pos = new Map(order.map((c, i) => [c, i]));
@@ -1051,11 +1059,11 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
   };
   const indexNow = () => untrack(() => columnIndex);
   const pinSideOf = (id: string): PinSide | false => {
-    const index = indexNow();
+    const index = columnIndex;
     const node = index.get(getRootId(index, id));
-    return node ? getPinSide(configNow().columnPinning, getLeafIds(node)) : false;
+    return node ? getPinSide(configApi.config.columnPinning, getLeafIds(node)) : false;
   };
-  const pin = (id: string, side: PinSide | false) => {
+  const pin = handler((id: string, side: PinSide | false) => {
     const index = indexNow();
     if (meta(getRootId(index, id)).pinnable === false) return;
     const c = configNow();
@@ -1066,15 +1074,15 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
     const ids = root ? getLeafIds(root) : [id];
     update((cfg) => ({ ...cfg, columnPinning: next }), { type: 'pin', columnIds: ids, from, to: side });
     callback('onColumnPinningChange')?.(next, { columnIds: ids, side });
-  };
+  });
   const getAlign = (id: string) => ({
-    ...getDefaultAlignment(untrack(() => columnInfo).get(id) ?? untrack(() => systemInfo).get(id)),
-    ...configNow().alignment[id],
+    ...getDefaultAlignment(columnInfo.get(id) ?? systemInfo.get(id)),
+    ...configApi.config.alignment[id],
   });
 
   const actions: GridActions = {
     canMoveColumn: canMove,
-    moveColumn: (activeId, overId) => {
+    moveColumn: handler((activeId, overId) => {
       const c = configNow();
       const index = indexNow();
       const columnTree = untrack(() => tree);
@@ -1112,15 +1120,15 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
       }
       callback('onColumnOrderChange')?.(order, { columnId: activeId });
       return true;
-    },
+    }),
     pinColumn: pin,
-    cyclePin: (id) => {
+    cyclePin: handler((id) => {
       const side = pinSideOf(id);
       pin(id, side === false ? 'left' : side === 'left' ? 'right' : false);
-    },
+    }),
     getPinSide: pinSideOf,
     getAlign,
-    setAlign: (id, target, align) => {
+    setAlign: handler((id, target, align) => {
       const prev = getAlign(id);
       const key = target === 'cell' ? 'align' : 'headerAlign';
       if (prev[key] === align) return;
@@ -1128,8 +1136,8 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
         (c) => ({ ...c, alignment: { ...c.alignment, [id]: { ...c.alignment[id], [key]: align } } }),
         { type: 'align', columnId: id, target, from: prev[key], to: align },
       );
-    },
-    setVisibility: (ids, visible) => {
+    }),
+    setVisibility: handler((ids, visible) => {
       const index = indexNow();
       const leafIds = ids.flatMap((id) => {
         const node = index.get(id);
@@ -1141,30 +1149,30 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
         for (const id of hideable) next[id] = visible;
         return next;
       });
-    },
-    setColumnFilter: (id, value) =>
+    }),
+    setColumnFilter: handler((id, value) =>
       setFiltersConfig((prev) => {
         const rest = prev.filter((f) => f.id !== id);
         return value === undefined || isFilterEmpty(value) ? rest : [...rest, { id, value }];
-      }),
-    clearFilters: () => {
+      })),
+    clearFilters: handler(() => {
       update((c) => ({ ...c, columnFilters: [], globalFilter: '' }), { type: 'filter', columnId: null, value: undefined });
       callback('onFilterChange')?.([], '');
-    },
-    setGlobalFilter: (value) => setGlobalFilterConfig(value),
-    setSorting: (next) => setSortingConfig(next),
-    toggleSidebar: (open) => {
+    }),
+    setGlobalFilter: handler((value) => setGlobalFilterConfig(value)),
+    setSorting: handler((next) => setSortingConfig(next)),
+    toggleSidebar: handler((open) => {
       const next = open ?? !configNow().sidebarOpen;
       update((c) => ({ ...c, sidebarOpen: next }), { type: 'sidebar', open: next }, { history: false });
-    },
-    setDensity: (density) => update((c) => ({ ...c, density }), { type: 'density', density }),
-    setGrouping: (next) => setGroupingConfig(next),
-    setColumnSizes: (sizes) =>
+    }),
+    setDensity: handler((density) => update((c) => ({ ...c, density }), { type: 'density', density })),
+    setGrouping: handler((next) => setGroupingConfig(next)),
+    setColumnSizes: handler((sizes) =>
       update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...sizes } }), {
         type: 'resize',
         columnIds: Object.keys(sizes),
-      }),
-    resetColumn: (id) => {
+      })),
+    resetColumn: handler((id) => {
       const node = indexNow().get(id);
       const ids = node ? [...new Set([id, ...getLeafIds(node)])] : [id];
       update(
@@ -1190,8 +1198,8 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
         },
         { type: 'reset', columnId: id },
       );
-    },
-    resetColumns: () => configApi.reset(),
+    }),
+    resetColumns: handler(() => configApi.reset()),
   };
 
   /* -------------------------------- views -------------------------------- */

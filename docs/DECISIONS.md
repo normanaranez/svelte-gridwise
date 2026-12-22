@@ -231,6 +231,12 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   (pinned in `tests/ssr/headless.test.ts`). Returned objects are stable: values are getters, methods never change
   identity (React rebuilt them each render). Internal hooks keep React's names; `useServerGroups` returns a box
   (`{ current }`), as Vue's returns a ref.
+  Mutating actions are `handler`s (`core/getter.ts`, `untrack` around the body): a React handler never subscribes the
+  component that calls it, while a Svelte action called from an `$effect` would track the state it reads and writes,
+  and loop. Readers (`canMoveColumn`, `getPinSide`, `getAlign`, `selection.selectedRows`) read tracked, so a template
+  that calls them stays current, as React's re-rendered value does. Values passed to TanStack (`columns`,
+  `defaultColumn`) are cached in `$derived` so svelte-table's option sync on every state change keeps their identity
+  (pinned in `tests/unit/createDataGridReactivity.svelte.test.ts`).
 - **D28 — Phase 3 twin adjustments** *(Phase 3)*: `ReactQueryAdapter` replaces React's `wrapper` with
   `setQueryClientContext(client)` inside the `renderHook` callback (Svelte Query's context key is private; that call is
   what its provider does). `HeadlessHistory` ports its two headless tests now and the `ref undo state` block with

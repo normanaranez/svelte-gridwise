@@ -2,6 +2,7 @@
  * React's `treeColumns.tsx`. The cell markup moved to `TreeCell.svelte`; the locale reaches it through `getLocale`
  * (React reads it from the grid's context).
  */
+import { untrack } from 'svelte';
 import { renderComponent, type RowData } from '@tanstack/svelte-table';
 import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
@@ -78,8 +79,10 @@ export function createTreeColumn<TData extends RowData>(
     id: TREE_COLUMN_ID,
     header,
     accessorFn: (row: TData) => labelOf(row),
-    size: getOptions()?.size ?? 260,
-    minSize: getOptions()?.minSize ?? 120,
+    // React reads the options through a ref: building the column must not depend on them (inline treeData is new on
+    // every render), only on kind, columns and header. The cell still reads them live.
+    size: untrack(getOptions)?.size ?? 260,
+    minSize: untrack(getOptions)?.minSize ?? 120,
     cell: (ctx: { row: GridRow<TData>; getValue: () => unknown }) =>
       renderComponent(TreeCell<TData>, { row: ctx.row, label: String(ctx.getValue() ?? ''), getOptions, tree, getLocale }),
     meta: {

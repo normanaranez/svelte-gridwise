@@ -7,7 +7,7 @@ import { createInfiniteQuery, type QueryKey } from '@tanstack/svelte-query';
 import type { ExternalDataSource, FetchPage, FetchPageResult, FilterItem, SortItem } from './types';
 import type { DataQuery } from './features/infinite/useInfiniteRows.svelte';
 import { stableStringify } from './features/persistence/config';
-import { read, type MaybeGetter } from './core/getter';
+import { handler, read, type MaybeGetter } from './core/getter';
 
 /** Options for `createGridInfiniteQuery`. */
 export interface UseGridInfiniteQueryOptions<TData> {
@@ -96,12 +96,12 @@ export function createGridInfiniteQuery<TData>(options: MaybeGetter<UseGridInfin
       return dataSource;
     },
     gridProps: {
-      onSortChange: (sorting) => {
+      onSortChange: handler((sorting: SortItem[]) => {
         query = { ...query, sorting };
-      },
-      onFilterChange: (columnFilters, globalFilter) => {
+      }),
+      onFilterChange: handler((columnFilters: FilterItem[], globalFilter: string) => {
         query = { ...query, columnFilters, globalFilter };
-      },
+      }),
     },
     get query() {
       return query;

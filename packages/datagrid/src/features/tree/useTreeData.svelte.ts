@@ -90,7 +90,6 @@ export interface TreeModelParams<TData extends RowData> {
   kind: TreeKind | null;
   data: readonly TData[];
   optionsRef: { readonly current: TreeDataOptions<TData> | undefined };
-  treeRef: TreeRef<TData>;
   getRowId: (row: TData, index: number) => string;
   columns: ReadonlyArray<GridColumnDef<TData>>;
   /** Filter on the client (false when the server filters). */
@@ -104,7 +103,11 @@ export interface TreeModelParams<TData extends RowData> {
  * Step 2 (once the rows are known): builds the tree, filters it on the client,
  * assigns ids and opens the default-expanded rows. `state` is null without tree data.
  */
-export function useTreeModel<TData extends RowData>(params: () => TreeModelParams<TData>): { readonly state: TreeState<TData> | null } {
+export function useTreeModel<TData extends RowData>(
+  params: () => TreeModelParams<TData>,
+  /** The shared tree ref from `useTreeColumns`; a plain argument, so it is never read through the options getter. */
+  treeRef: TreeRef<TData>,
+): { readonly state: TreeState<TData> | null } {
   // One derived per input, so each step re-runs only for React's deps.
   const kind = $derived(params().kind);
   const data = $derived(params().data);
@@ -134,7 +137,7 @@ export function useTreeModel<TData extends RowData>(params: () => TreeModelParam
   });
   // React assigns `treeRef.current = model` while rendering. Here the column accessors read the model through a
   // getter, so they always see the current one (and the row model that calls them depends on it).
-  Object.defineProperty(untrack(() => params().treeRef), 'current', { get: () => model, configurable: true });
+  Object.defineProperty(treeRef, 'current', { get: () => model, configurable: true });
 
   // Ids: fillers get a path-based id; real rows use getRowId with their index among siblings.
   const ids = $derived.by(() => {

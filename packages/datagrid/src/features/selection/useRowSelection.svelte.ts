@@ -3,7 +3,7 @@
  * import (D22); this file adds the stateful part and re-exports them, so callers import one module.
  */
 import type { SelectionMode, SelectionState } from '../../types';
-import { read, type MaybeGetter } from '../../core/getter';
+import { handler, read, type MaybeGetter } from '../../core/getter';
 import { emptySelection, selectAllAcrossPages, setRowsSelected, toggleRow, type RowSelectionApi } from './useRowSelection';
 
 export * from './useRowSelection';
@@ -21,10 +21,10 @@ export function useRowSelection(options: MaybeGetter<RowSelectionOptions>): RowS
   // A ref in React: the anchor never renders anything.
   let anchor: number | null = null;
 
-  const setState = (next: SelectionState) => {
+  const setState = handler((next: SelectionState) => {
     state = next;
     read(options).onChange?.(next);
-  };
+  });
 
   const selectedSet = $derived(new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds));
   const isSelected = (id: string) => (state.mode === 'all' ? !selectedSet.has(id) : selectedSet.has(id));
@@ -38,7 +38,7 @@ export function useRowSelection(options: MaybeGetter<RowSelectionOptions>): RowS
     return ids;
   };
 
-  const toggle: RowSelectionApi['toggle'] = (id, index, shiftKey) => {
+  const toggle: RowSelectionApi['toggle'] = handler((id, index, shiftKey) => {
     const { mode, isSelectable } = read(options);
     if (mode === 'none' || !isSelectable(id)) return;
     if (shiftKey && mode === 'multiple' && anchor !== null && index !== undefined) {
@@ -47,9 +47,9 @@ export function useRowSelection(options: MaybeGetter<RowSelectionOptions>): RowS
     }
     if (index !== undefined) anchor = index;
     setState(toggleRow(state, id, mode));
-  };
+  });
 
-  const handleRowClick: RowSelectionApi['handleRowClick'] = (id, index, event) => {
+  const handleRowClick: RowSelectionApi['handleRowClick'] = handler((id, index, event) => {
     const { mode, isSelectable } = read(options);
     if (mode === 'none' || !isSelectable(id)) return;
     if (event.shiftKey && mode === 'multiple' && anchor !== null) {
@@ -62,7 +62,7 @@ export function useRowSelection(options: MaybeGetter<RowSelectionOptions>): RowS
       return;
     }
     setState({ mode: 'some', selectedIds: [id] });
-  };
+  });
 
   return {
     get state() {
@@ -71,7 +71,7 @@ export function useRowSelection(options: MaybeGetter<RowSelectionOptions>): RowS
     isSelected,
     handleRowClick,
     toggle,
-    setRows: (ids, value) => setState(setRowsSelected(state, ids.filter(read(options).isSelectable), value)),
+    setRows: handler((ids, value) => setState(setRowsSelected(state, ids.filter(read(options).isSelectable), value))),
     selectAllAcrossPages: () => setState(selectAllAcrossPages()),
     clear: () => setState(emptySelection),
     setState,

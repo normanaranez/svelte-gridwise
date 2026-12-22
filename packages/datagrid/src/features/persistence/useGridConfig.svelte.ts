@@ -17,7 +17,7 @@ import {
   type ConfigDefaults,
   type MigrateFn,
 } from './config';
-import { read, type MaybeGetter } from '../../core/getter';
+import { handler, read, type MaybeGetter } from '../../core/getter';
 
 export interface UseGridConfigOptions {
   defaults: ConfigDefaults;
@@ -159,15 +159,15 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
     historyChanged();
   };
 
-  const update: GridConfigApi['update'] = (updater, change, updateOptions) => {
+  const update: GridConfigApi['update'] = handler((updater, change, updateOptions) => {
     const prev = currentRef();
     const next = updater(prev);
     if (next === prev) return;
     pushHistory(prev, updateOptions);
     commit(next, change);
-  };
+  });
 
-  const setConfig: GridConfigApi['setConfig'] = (partial, source = 'api') => {
+  const setConfig: GridConfigApi['setConfig'] = handler((partial, source = 'api') => {
     const prev = currentRef();
     // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
     // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
@@ -176,15 +176,15 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
     const next = sanitizeConfig({ ...prev, ...input }, defaultsNow());
     if (source !== 'storage') pushHistory(prev);
     commit(next, { type: 'set', source });
-  };
+  });
 
-  const reset = () => {
+  const reset = handler(() => {
     const prev = currentRef();
     pushHistory(prev);
     commit({ ...defaultConfig, sidebarOpen: prev.sidebarOpen }, { type: 'reset' });
-  };
+  });
 
-  const undo = () => {
+  const undo = handler(() => {
     const prev = past.at(-1);
     if (!prev) return;
     past = past.slice(0, -1);
@@ -194,9 +194,9 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
     lastCoalesce = null;
     historyChanged();
     commit(prev, { type: 'set', source: 'undo' });
-  };
+  });
 
-  const redo = () => {
+  const redo = handler(() => {
     const next = future[0];
     if (!next) return;
     future = future.slice(1);
@@ -206,7 +206,7 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
     lastCoalesce = null;
     historyChanged();
     commit(next, { type: 'set', source: 'redo' });
-  };
+  });
 
   // Load the stored config once per adapter and key (sync or async). Effects never run on the server.
   $effect(() => {
