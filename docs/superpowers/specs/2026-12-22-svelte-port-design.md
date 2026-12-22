@@ -102,10 +102,11 @@ helpers in a `<script module>` block, so each React file still has an obvious co
 - Exports:
 
 ```jsonc
+// @sveltejs/package 4 writes runtime files to dist/src and declarations to dist/types.
 "exports": {
-  ".":              { "types": "./dist/index.d.ts",                "svelte": "./dist/index.js",                "default": "./dist/index.js" },
-  "./headless":     { "types": "./dist/headless.d.ts",             "svelte": "./dist/headless.js",             "default": "./dist/headless.js" },
-  "./svelte-query": { "types": "./dist/svelteQuery.svelte.d.ts",   "svelte": "./dist/svelteQuery.svelte.js",   "default": "./dist/svelteQuery.svelte.js" },
+  ".":              { "types": "./dist/types/index.d.ts",              "svelte": "./dist/src/index.js",              "default": "./dist/src/index.js" },
+  "./headless":     { "types": "./dist/types/headless.d.ts",           "svelte": "./dist/src/headless.js",           "default": "./dist/src/headless.js" },
+  "./svelte-query": { "types": "./dist/types/svelteQuery.svelte.d.ts", "svelte": "./dist/src/svelteQuery.svelte.js", "default": "./dist/src/svelteQuery.svelte.js" },
   "./styles.css": "./dist/styles.css",
   "./package.json": "./package.json"
 }
@@ -258,19 +259,19 @@ are copied into this repo's `CLAUDE.md` because each one is a parity trap.
 
 **Decided: SvelteKit 3 + `@sveltejs/adapter-static` + mdsvex** (user, 2026-12-22).
 
-```js
-// apps/docs/svelte.config.js
-import adapter from '@sveltejs/adapter-static';
-import { mdsvex } from 'mdsvex';
-export default {
-  extensions: ['.svelte', '.svx'],
-  preprocess: [mdsvex({ extensions: ['.svx'], layout: './src/lib/mdsvex/Page.svelte' })],
-  kit: {
-    adapter: adapter({ fallback: '404.html' }),       // noindex 404 page
+```ts
+// apps/docs/vite.config.ts — SvelteKit 3 reads its config from the plugin (svelte.config.js is gone); mdsvex 1 is a
+// Vite plugin; `#lib` comes from package.json subpath imports; the library is aliased to src in resolve.alias.
+plugins: [
+  tailwindcss(),
+  mdsvex({ extensions: ['.svx'], templates: { default: '#lib/mdsvex/Page.svelte' } }),
+  sveltekit({
+    extensions: ['.svelte', '.svx'],
+    adapter: adapter({ fallback: '404.html' }),        // noindex 404 page
     paths: { base: process.env.DOCS_BASE ?? '' },      // '/svelte-gridwise' in CI
     prerender: { entries: ['*'], handleHttpError: 'fail' },
-  },
-};
+  }),
+],
 // apps/docs/src/routes/+layout.ts
 export const prerender = true;
 export const trailingSlash = 'never'; // writes <slug>.html → GitHub Pages serves /<slug> with 200

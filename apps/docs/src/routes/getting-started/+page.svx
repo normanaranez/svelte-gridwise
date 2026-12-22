@@ -1,0 +1,13 @@
+<script lang="ts">
+  import Example from '#lib/Example.svelte';
+</script>
+
+# Getting Started
+
+Install the package and render your first grid. The full page is ported from React's site in Phase 5.
+
+```sh
+pnpm add @gridwise/svelte
+```
+
+<Example name="BasicGrid" />

@@ -112,32 +112,48 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   with the Tailwind v4 CLI, as React does. Entries: `.`, `./headless`, `./svelte-query`, `./styles.css`,
   `./package.json`.
 - **D8 — TypeScript 7 with `svelte-check` 4.8** *(decided 2026-12-22, verified in Phase 1)*: `svelte-check` declares
-  `typescript ^7.1.0` support and `@sveltejs/package` 4 depends on TS 7, so no TS 5.9 pin should be needed (Vue's G1).
+  `typescript ^7.1.0` support and `@sveltejs/package` 4 depends on TS 7, so no TS 5.9 pin is needed (Vue's G1).
+  Verified in Phase 1: it needs `@sveltejs/ts-content-mapper` in each tsconfig's `contentMappers`, or it checks no
+  `.svelte` file. Apps need `vite/client` in `types` for `import '@gridwise/svelte/styles.css'` (Vite's templates have it).
 - **D9 — Portals** *(decided 2026-12-22, user)*: an attachment (`{@attach portal(() => ui.portal)}`) moves a popover, menu, dialog or
   drag preview into the grid's own portal element inside the root, so theme variables apply, and moves it back out on
   teardown. Nothing is portalled during SSR (no portal element exists yet), as in React, where the portal node is set
   after mount.
 - **D10 — Cell error boundary** *(decided 2026-12-22, user)*: `<svelte:boundary onerror={…}>` with a `failed` snippet showing the error
   mark and calling `onRenderError(error, { rowId, columnId })`. A Phase 1 spike checks that a throwing `renderSnippet` or
-  `renderComponent` cell inside `FlexRender` is caught and that the rest of the grid keeps rendering.
+  `renderComponent` cell inside `FlexRender` is caught and that the rest of the grid keeps rendering. **Verified in
+  Phase 1** (`tests/contracts/boundary.test.ts`): caught on the client, siblings render, `onerror` gets the error, and
+  `{#key cell.getValue()}` around the boundary gives React's `resetKey` retry. On the server a boundary renders `failed`
+  only when `render()` gets `transformError` (the default re-throws); React's `renderToString` doesn't use error
+  boundaries either. Phase 4 decides whether the grid catches cell errors itself during SSR.
 - **D11 — Hotkeys** *(decided 2026-12-22, gated by the Phase 1 spike)*: `createHotkeysAttachment` on the grid root and body
   (React passes target refs; `createHotkeys` alone listens on the document), with `ignoreInputs: true`,
   `preventDefault: false` and `conflictBehavior: 'allow'` (core 1.1 warns on conflicts by default, which two grids on one
   page would trigger). The target filter stays in `run`. Contract tests (`tests/contracts/hotkeys.test.ts`) pin exact
   modifiers (Ctrl+Meta+Z doesn't fire Mod+Z), `ignoreInputs`, `event.target` visibility, cleanup, two grids and a nested
   grid, `Shift+/` at runtime, and `formatForDisplay` strings against `@tanstack/hotkeys` 0.47's. A difference that a
-  wrapper can't remove is reported, not worked around.
+  wrapper can't remove is reported, not worked around. **Verified in Phase 1**: the attachment registers with
+  `afterDelegatedHandlers: true`, as React's does; core 1.1 already isolates a nested grid (innermost target wins), but
+  React's detail-panel check in `run` is still needed for plain panel content; `formatForDisplay` matches 0.47 for the
+  default shortcuts on mac and windows. No difference needed a wrapper.
 - **D12 — Pacer bridge** *(decided 2026-12-22, user)*: debounce (filters 300 ms, sizing 200 ms, config save) and throttle (resize and
   pointer 16 ms, leading and trailing) through `createDebouncer`/`createThrottler`, pinned by contract tests against
-  React's timeline, as Vue's G3 did.
+  React's timeline, as Vue's G3 did. svelte-pacer 0.2 and react-pacer 0.24 wrap the same `@tanstack/pacer` 0.23.1 core.
 - **D13 — Virtualizer store** *(decided 2026-12-22, user)*: `createVirtualizer` is created once; components derive what they need
   (`$virtualizer.getVirtualItems()`, `getTotalSize()`), never `$derived($virtualizer)`; option changes go through
-  `setOptions` from an effect that reads the store with `get()`/`untrack`, so it can't loop.
+  `setOptions` from an effect that reads the store with `get()`/`untrack`, so it can't loop. Phase 1 found that
+  `$derived($virtualizer)` renders nothing at all, not merely stale rows. The virtualizer renders no rows on the
+  server (there is no scroll element), as in React.
 - **D14 — dnd-kit** *(decided 2026-12-22, gated by the Phase 1 spike)*: start from Vue's `HeaderDndContext.vue`, `GroupPanel.vue`,
   `GroupChip.vue` and `SidebarTree.vue`. `PointerSensor` with a 6 px distance constraint, the keyboard plugin (Space
   lifts; Enter keeps sorting), axis locks from `@dnd-kit/abstract/modifiers`, sibling-only drops through `accept` and
-  `closestCenter`, announcements. Each sortable gets `plugins: [SortableKeyboardPlugin]` without
-  `OptimisticSortingPlugin` if the spike shows it moves DOM nodes Svelte owns (Vue's finding).
+  `closestCenter`, announcements. `OptimisticSortingPlugin` stays off: `@dnd-kit/svelte` 0.5.4 already leaves it out
+  of the sortable defaults, and the spike showed that with it on, the DOM order diverges from Svelte's state mid-drag.
+  **Verified in Phase 1**, with one fix: `DragDropProvider` starts with dnd-kit's default sensors and applies its
+  `sensors`/`modifiers` props in an effect that runs after the sortables bound theirs, so Enter lifted. Every provider
+  gets `manager={new DragDropManager({ sensors, modifiers })}` instead (pinned both ways in `tests/contracts/dnd.test.ts`).
+  dnd-kit sets `aria-roledescription`, `aria-describedby`, `aria-grabbed` and `aria-disabled` on the client only,
+  while React's `useSortable` puts them in the server HTML. Phase 4 renders them in markup so SSR matches React.
 - **D15 — Row data** *(decided 2026-12-22, user)*: rows are held in `$state.raw` and reach TanStack and callbacks as the app's own
   objects; nothing deep-proxies or mutates them. The grid updates when `data` is a new array, as in React. In-place
   changes to a `$state` array are not picked up (Q3).
@@ -149,7 +165,50 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   test) until the user asks for a release, and no workflow publishes to npm until the user approves it in Phase 6.
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
-  (size-limit `file` preset on its output), and records the method here.
+  (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one
+  Vite build per entry (`size/entries/*.ts`) with code splitting off and `svelte` external, and `size-limit` measures
+  each output, brotli. A multi-entry build split shared code into chunks the `file` preset doesn't count.
+  Same method, the runtime dependencies React's grid imports: React 63.89 kB, Svelte 83.82 kB (+19.9 kB):
+
+  | Dependency | React | Svelte |
+  | --- | --- | --- |
+  | table | 23.98 kB | 25.95 kB |
+  | virtual | 11.36 kB | 12.55 kB |
+  | pacer | 4.47 kB | 3.81 kB |
+  | hotkeys | 13.10 kB | 12.69 kB |
+  | dnd | 16.43 kB | 33.92 kB |
+
+  Almost all of the gap is dnd-kit's newer generation (Vue measured +17.4 kB for it). `.size-limit.json` holds 200 kB
+  placeholder limits, marked measurement only, until Phase 6 proposes budgets from the real grid.
+- **D20 — Toolchain versions forced by the adapters** *(Phase 1)*: SvelteKit 3 reads no `svelte.config.js` (its config
+  is `sveltekit({...})` in `vite.config.ts`), replaces `$lib` with package.json subpath imports (`#lib`) and deprecates
+  `alias` (the docs alias the library to `src` with Vite's `resolve.alias`). mdsvex 1 is a Vite plugin (`templates.default`
+  replaces `layout`). `@sveltejs/package` 4 writes `dist/src` and `dist/types` (the export paths follow; entry names and
+  conditions are as in D7) and needs Node ^24.22, so the root `engines` says `^24.22.0 || >=26.9.0`. Consumers are not
+  affected. Vitest runs two projects: `client` (jsdom, `browser` condition) and `ssr` (node).
+- **D21 — Hydration is checked against the server HTML** *(Phase 1)*: Svelte 5.63 repairs hydration mismatches
+  silently, with no warning even in dev. `e2e/spikes/hydration.spec.ts` compares the prerendered HTML of `<main>` with
+  the live DOM after hydration (comments, whitespace and dnd-kit's client-only attributes stripped). Phase 4 reuses it
+  for every page with a grid.
+
+## Phase 1 spike results (2026-12-22)
+
+All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
+Docker image), and each has a mutation that the test catches.
+
+| Spike | Result | Evidence |
+| --- | --- | --- |
+| S1 Virtualizer: 10k rows virtualize and update | Pass. Derive `getVirtualItems()`; `setOptions` in an untracked effect (D13) | `tests/contracts/virtualizer.test.ts` (5), `e2e/spikes/virtualizer.spec.ts` (3) |
+| S2 dnd-kit: column drag by mouse and keyboard | Pass, with the `manager` fix (D14). 6 px threshold, Space lifts and Enter doesn't, axis lock, sibling-only drops, announcements, Escape cancels | `tests/contracts/dnd.test.ts` (3), `e2e/spikes/column-dnd.spec.ts` (7) |
+| S3 Hotkeys: isolated per grid | Pass. Two grids, a nested grid, a detail panel, exact modifiers, inputs ignored, cleanup, display strings (D11) | `tests/contracts/hotkeys.test.ts` (11) |
+| S4 Pacer: React's timelines | Pass. Same core; debounce, leading/trailing throttle, cancel on unmount (D12) | `tests/contracts/pacer.test.ts` (4) |
+| S5 SSR: renders on the server, hydrates | Pass. No DOM read on the server; server HTML equals the hydrated DOM (D21) | `tests/ssr/ssr.test.ts` (5), `e2e/spikes/hydration.spec.ts` (2) |
+| S6 Cell error boundary | Pass on the client; server needs `transformError` (D10) | `tests/contracts/boundary.test.ts` (4) |
+| S7 Packed package in a new app | Pass. The tarball installs, type-checks with `skipLibCheck: false`, builds and prerenders in a fresh Vite app and a fresh SvelteKit app; `TData` is inferred | `pnpm --filter @gridwise/svelte test:pack` |
+| S8 Size method | Pass. Method and numbers in D19 | `pnpm --filter @gridwise/svelte size` |
+
+Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell errors during SSR (D10).
+
 
 ## Phase 0 questions (answered 2026-12-22: the user approved every recommendation)
 

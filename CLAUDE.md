@@ -33,7 +33,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` members, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry), locale keys, CSS variables, `classNames` slots, default hotkeys, snippet and callback prop signatures. Show the TypeScript signature and a usage example, and wait for a yes.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`. (The one-time `chore: initial commit` push in Phase 0 was approved by the user; nothing else is.)
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`. Standing exception (user, 2026-12-22): when a phase is finished and the full check is green, commit it, push the branch, open the PR and squash-merge it, then stop for review. Releases, tags and npm publishes still need a yes.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it. If a push fails on authentication, say so; never ask for a token.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix. Never delete, skip or loosen a test to get to green.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change.
@@ -46,7 +46,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 
 ## Commands
 
-Set up in Phase 1; until then they don't exist. Run from the repo root unless noted.
+Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 
 | Command | When |
 | --- | --- |
@@ -56,12 +56,13 @@ Set up in Phase 1; until then they don't exist. Run from the repo root unless no
 | `pnpm lint` | oxlint |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs |
-| `pnpm --filter @gridwise/svelte size` | Bundle budgets (measured in Phase 1, proposed in Phase 6) |
+| `pnpm --filter @gridwise/svelte size` | Bundle sizes: one Vite build per entry (`size/build.mjs`), measured by `size-limit` (D19). Limits are placeholders until Phase 6 |
+| `pnpm --filter @gridwise/svelte test:pack` | Packs the tarball and installs it into a fresh Vite app and a fresh SvelteKit app (type-check, build, prerender). Run after `pnpm build`; takes 1–2 min |
 | `pnpm check:drift` | Copied React modules still match React at the pin; `--write` regenerates the recorded patches |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm check:drift`, then `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm --filter @gridwise/svelte test:pack && pnpm check:drift` (drift from Phase 2), then `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
 
 ## Testing standards
 
@@ -136,6 +137,13 @@ This file is the project's memory. Keep it true:
 - 2026-12-22: `@tanstack/svelte-hotkeys` 1.1 runs `@tanstack/hotkeys` 1.1, a major ahead of React's 0.47. `createHotkeys` listens on the document; element scoping is `createHotkeysAttachment`, and conflicts warn by default (two grids would warn): pass `conflictBehavior: 'allow'`, as React does.
 - 2026-12-22: `FlexRender` recognises `renderSnippet`/`renderComponent` results with `instanceof`, so two copies of `@tanstack/svelte-table` (app and library) break custom cells. Import them from one place.
 - 2026-12-22: `@dnd-kit/svelte` 0.5.4 also depends on `@dnd-kit/state`; pin every dnd-kit package to the same exact version.
+- 2026-12-22: `@dnd-kit/svelte`'s `DragDropProvider` starts with dnd-kit's default sensors and applies its `sensors`/`modifiers` props in an effect that runs after the sortables bound theirs, so Enter still lifts. Pass `manager={new DragDropManager({ sensors, modifiers })}` (pinned in `tests/contracts/dnd.test.ts`).
+- 2026-12-22: `$derived($virtualizer)` from `@tanstack/svelte-virtual` renders nothing: it keeps the first, unmeasured value and the store only re-emits the same object. Derive `$virtualizer.getVirtualItems()`; call `setOptions` on `get(virtualizer)` inside `untrack` (`tests/contracts/virtualizer.test.ts`).
+- 2026-12-22: SvelteKit 3 reads no `svelte.config.js` (config goes in `sveltekit({...})` in `vite.config.ts`), replaces `$lib` with package.json subpath imports (`#lib`), and deprecates `alias`. mdsvex 1 is a Vite plugin (`templates.default` replaces `layout`). `@sveltejs/package` 4 writes `dist/src` + `dist/types` and needs Node ^24.22.
+- 2026-12-22: Svelte 5.63 repairs hydration mismatches silently, even in dev. Check hydration by comparing the server HTML with the live DOM (`e2e/spikes/hydration.spec.ts`, D21).
+- 2026-12-22: `svelte/server` `render()` is lazy (errors surface when `.body` is read), and a `<svelte:boundary>` renders `failed` on the server only if `render()` gets `transformError`.
+- 2026-12-22: Docker Desktop on this WSL box may be stopped; start it before `pnpm test:e2e:docker`, and run `pnpm install --frozen-lockfile` on the host afterwards.
+- 2026-12-22: jsdom lacks `getAnimations` and `IntersectionObserver`, which dnd-kit uses once a drag starts; stub them in dnd tests.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)
 

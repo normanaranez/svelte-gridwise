@@ -1,0 +1,43 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom",
+      "node"
+    ],
+    "noEmit": true,
+    "paths": {
+      "@gridwise/svelte/headless": [
+        "./src/headless.ts"
+      ],
+      "@gridwise/svelte/svelte-query": [
+        "./src/svelteQuery.svelte.ts"
+      ],
+      "@gridwise/svelte": [
+        "./src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "vite.config.ts",
+    "svelte.config.js"
+  ],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper",
+      "include": [
+        "src/**/*",
+        "tests/components/**/*",
+        "tests/contracts/**/*",
+        "tests/ssr/**/*",
+        "tests/unit/**/*"
+      ]
+    }
+  ],
+  "exclude": [
+    "tests/pack"
+  ]
+}

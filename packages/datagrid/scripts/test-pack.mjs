@@ -1,0 +1,60 @@
+// Spike S7: the packed package works in brand-new apps. Packs the built library, installs the tarball into a fresh
+// Vite + Svelte app and a fresh SvelteKit app, type-checks them with skipLibCheck: false (so the shipped .d.ts files
+// are checked too), builds them, and checks the rendered output. Run after `pnpm build`: `pnpm test:pack`.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const pkgDir = fileURLToPath(new URL('..', import.meta.url));
+const fixtures = fileURLToPath(new URL('../tests/pack/', import.meta.url));
+const root = mkdtempSync(join(tmpdir(), 'gridwise-pack-'));
+const keep = process.argv.includes('--keep');
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
+
+const versions = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).devDependencies;
+const docs = JSON.parse(readFileSync(join(pkgDir, '../../apps/docs/package.json'), 'utf8')).devDependencies;
+
+try {
+  run('pnpm', ['pack', '--pack-destination', root], pkgDir);
+  const tarball = join(root, readdirSync(root).find((f) => f.endsWith('.tgz')));
+  // The package is "private" until a release is asked for (D18); the apps install the tarball, which is allowed.
+
+  for (const app of ['vite-app', 'kit-app']) {
+    const dir = join(root, app);
+    cpSync(join(fixtures, app), dir, { recursive: true });
+    const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    manifest.dependencies['@gridwise/svelte'] = `file:${tarball}`;
+    for (const deps of [manifest.dependencies, manifest.devDependencies]) {
+      for (const name of Object.keys(deps)) if (deps[name] === 'workspace') deps[name] = versions[name] ?? docs[name];
+    }
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest, null, 2));
+    // A standalone install, outside this workspace.
+    writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'packages: []\nallowBuilds:\n  esbuild: true\n');
+    console.log(`[${app}] install`);
+    run('pnpm', ['install', '--ignore-workspace'], dir);
+    if (app === 'kit-app') run('pnpm', ['exec', 'svelte-kit', 'sync'], dir);
+    console.log(`[${app}] svelte-check (skipLibCheck: false)`);
+    run('pnpm', ['exec', 'svelte-check', '--fail-on-warnings'], dir);
+    console.log(`[${app}] build`);
+    run('pnpm', ['exec', 'vite', 'build'], dir);
+  }
+
+  // Vite app: the grid and its column headers are in the bundle, and the CSS entry resolved.
+  const viteOut = join(root, 'vite-app/dist');
+  const js = readdirSync(join(viteOut, 'assets')).filter((f) => f.endsWith('.js'));
+  assert.ok(js.some((f) => readFileSync(join(viteOut, 'assets', f), 'utf8').includes('data-dg-grid')), 'grid in bundle');
+  assert.ok(readdirSync(join(viteOut, 'assets')).some((f) => f.endsWith('.css')), 'styles.css bundled');
+
+  // SvelteKit app: the page prerenders the grid with its rows (the svelte export condition and SSR both work).
+  const html = readFileSync(join(root, 'kit-app/build/index.html'), 'utf8');
+  assert.match(html, /role="grid"/);
+  assert.match(html, /data-row-id="2"/);
+  assert.match(html, /Grace Hopper/);
+  console.log('packed package: ok');
+} finally {
+  if (keep) console.log(`kept ${root}`);
+  else rmSync(root, { recursive: true, force: true });
+}

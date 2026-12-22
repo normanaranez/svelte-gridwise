@@ -1,0 +1,124 @@
+{
+  "name": "@gridwise/svelte",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AG Grid-style data grid for Svelte 5 built on TanStack Table, Virtual and Tailwind CSS",
+  "keywords": [
+    "svelte",
+    "svelte5",
+    "sveltekit",
+    "datagrid",
+    "data-grid",
+    "svelte-data-grid",
+    "data-table",
+    "table",
+    "grid",
+    "tanstack-table",
+    "virtualization",
+    "tailwind",
+    "ag-grid-alternative",
+    "typescript",
+    "tree-data"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normanaranez/svelte-gridwise.git",
+    "directory": "packages/datagrid"
+  },
+  "homepage": "https://normanaranez.github.io/svelte-gridwise/",
+  "bugs": {
+    "url": "https://github.com/normanaranez/svelte-gridwise/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/normanaranez"
+    },
+    {
+      "type": "buymeacoffee",
+      "url": "https://buymeacoffee.com/normanaranez"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "svelte": "./dist/src/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "svelte": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./headless": {
+      "types": "./dist/types/headless.d.ts",
+      "svelte": "./dist/src/headless.js",
+      "default": "./dist/src/headless.js"
+    },
+    "./svelte-query": {
+      "types": "./dist/types/svelteQuery.svelte.d.ts",
+      "svelte": "./dist/src/svelteQuery.svelte.js",
+      "default": "./dist/src/svelteQuery.svelte.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "svelte-package -i src -o dist && rm dist/src/styles.css && tailwindcss -i src/styles.css -o dist/styles.css --minify && publint --strict",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "cp ../../LICENSE ../../README.md .",
+    "test:pack": "node scripts/test-pack.mjs",
+    "size": "node size/build.mjs && size-limit"
+  },
+  "peerDependencies": {
+    "@tanstack/svelte-query": ">=6.0.0",
+    "svelte": "^5.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/svelte-query": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@dnd-kit/abstract": "0.5.4",
+    "@dnd-kit/collision": "0.5.4",
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/state": "0.5.4",
+    "@dnd-kit/svelte": "0.5.4",
+    "@tanstack/svelte-hotkeys": "^1.1.0",
+    "@tanstack/svelte-pacer": "^0.2.0",
+    "@tanstack/svelte-table": "^9.3.5",
+    "@tanstack/svelte-virtual": "^3.14.4",
+    "write-excel-file": "^4.1.21"
+  },
+  "devDependencies": {
+    "@size-limit/file": "^14.3.0",
+    "@sveltejs/package": "^4.0.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tanstack/svelte-query": "^6.4.12",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/svelte": "^5.4.2",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "publint": "^0.3.25",
+    "size-limit": "^14.3.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

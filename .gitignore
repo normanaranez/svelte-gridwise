@@ -14,3 +14,7 @@ packages/datagrid/README.md
 .superpowers/
 .react-gridwise/
 .vue-gridwise/
+
+# SvelteKit (docs)
+.svelte-kit/
+apps/docs/build/

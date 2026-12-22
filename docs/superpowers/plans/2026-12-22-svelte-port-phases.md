@@ -9,14 +9,15 @@ written at its start, and a git-ignored ledger in `.superpowers/sdd/<plan>/progr
 **Global constraints (every phase)**
 - React `aed373c` decides behaviour; `react-gridwise` and `vue-gridwise` are never modified.
 - Tests first; never delete, skip or loosen a test to get green; flaky means broken (run new async tests 3×).
-- No commit, push, merge, tag or publish without the user's yes. No Claude attribution.
+- A finished phase (full check green) is committed, pushed, opened as a PR and squash-merged (user, 2026-12-22); any
+  other commit, push, merge, tag, release or publish needs the user's yes. No Claude attribution.
 - `FEATURE_PARITY.md` is kept true; every deliberate difference goes into `DECISIONS.md`.
 - Anything blocked is marked ⛔ with the reason, and work moves on to what isn't.
 
 | Phase | Branch | Scope | Done when |
 | --- | --- | --- | --- |
 | 0 | `docs/phase-0-audit-design` | `FEATURE_PARITY.md`, `DECISIONS.md`, `CLAUDE.md`, design spec, this plan | ☑ Approved 2026-12-22 (all recommendations) |
-| 1 | `feat/phase-1-scaffold` | Monorepo, tooling, CI, spikes | All spikes pass, or the report says which can't |
+| 1 | `feat/phase-1-scaffold` | Monorepo, tooling, CI, spikes | ☑ All eight spikes pass (DECISIONS, "Phase 1 spike results") |
 | 2 | `feat/phase-2-core` | Copied pure modules, their tests, drift check, `types.ts` | Unit tests and drift check pass |
 | 3 | `feat/phase-3-headless` | `createDataGrid`, data modes, config, selection, grouping, tree, editing logic, query adapter | Headless tests pass |
 | 4 | `feat/phase-4-<group>` | UI, one feature group at a time (§4 below) | Each group's parity rows are ☑ |
