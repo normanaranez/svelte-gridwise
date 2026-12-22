@@ -57,7 +57,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | `src/theme/tokens.ts` | same | same | ☐ todo |
 | `en` | locale | `src/features/i18n/locales/en.ts` | same (byte-identical) | same | ☑ done + tested |
 | `mergeLocale` | function | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` (D22) | same | ☑ done + tested |
-| `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ☑ done + tested |
+| `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ◐ in progress (exported; behaviour tested by the Phase 3 `views`/`useGridConfig` twins) |
 | `CONFIG_VERSION`, `configsEqual` | config | `src/features/persistence/config.ts` | same (byte-identical) | same | ☑ done + tested |
 | `defaultHotkeys` | constant | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` (D22) | same value | ☑ done + tested |
 | `aggregations` | constant | `src/features/grouping/aggregations.ts` | same (byte-identical) | same | ☑ done + tested |

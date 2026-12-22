@@ -1,10 +1,16 @@
 /**
- * React Testing Library's `renderHook` / `act` / `waitFor`, for `.svelte.ts` functions, so React's hook tests port with
- * their bodies intact (as Vue's tests/renderHook.ts does for composables).
+ * React Testing Library's `renderHook` / `act` / `waitFor`, for `.svelte.ts` functions (as Vue's tests/renderHook.ts
+ * is for composables).
  *
- * - The function runs once, while a host component initialises: `$effect`, `onDestroy` and `getContext` work.
- * - `props` is read through getters over `$state.raw`, so a function that reads `props.x` in a getter sees `rerender`,
- *   and the values are the caller's own objects, never proxies (D15: rows stay raw).
+ * - The function runs **once**, while a host component initialises: `$effect`, `onDestroy` and `getContext` work.
+ *   React re-runs the callback on every render; here only reads inside a getter, `$derived` or `$effect` see a
+ *   `rerender`. So a twin passes options through a getter: React's `renderHook((p) => useX({ query: p.query }))`
+ *   becomes `renderHook((p) => createX(() => ({ query: p.query })))`. A React test that mutates a closure variable and
+ *   calls `rerender()` moves that value into `initialProps` (or a `$state`).
+ * - Reading `props.x` outside any getter while the function runs throws, because no `rerender` could reach that read
+ *   and a ported test would pass without testing anything. `eagerProps: true` allows it for a deliberate initial
+ *   value (React's `useState(props.initial)` reads once too).
+ * - `props` is read through getters over `$state.raw`: the values are the caller's own objects, never proxies (D15).
  * - `result.current` is what the function returned; functions return getters, so it reads live state the way React's
  *   re-rendered value does.
  * - `rerender` and `act` flush synchronously (`flushSync`), as React's `act` does: effects that read the new props have
@@ -26,11 +32,20 @@ export interface RenderHookResult<P, R> {
 
 export function renderHook<P extends object, R>(
   cb: (props: P) => R,
-  options: { initialProps?: P; context?: Map<unknown, unknown> } = {},
+  options: { initialProps?: P; context?: Map<unknown, unknown>; eagerProps?: boolean } = {},
 ): RenderHookResult<P, R> {
   let current = $state.raw<P>({ ...options.initialProps } as P);
+  let running = false;
   const props = new Proxy({} as P, {
-    get: (_, key) => (current as Record<PropertyKey, unknown>)[key],
+    get: (_, key) => {
+      if (running && !options.eagerProps && !$effect.tracking()) {
+        throw new Error(
+          `renderHook: props.${String(key)} was read when the function ran, outside any getter, so rerender can never ` +
+            'reach it. Pass options through a getter (() => ({ ... })), or set eagerProps for a deliberate initial value.',
+        );
+      }
+      return (current as Record<PropertyKey, unknown>)[key];
+    },
     has: (_, key) => key in current,
     ownKeys: () => Reflect.ownKeys(current),
     getOwnPropertyDescriptor: (_, key) => {
@@ -40,7 +55,16 @@ export function renderHook<P extends object, R>(
   });
   let value: R | undefined;
   const view = render(RenderHookHost, {
-    props: { run: () => (value = cb(props)) },
+    props: {
+      run: () => {
+        running = true;
+        try {
+          value = cb(props);
+        } finally {
+          running = false;
+        }
+      },
+    },
     ...(options.context ? { context: options.context } : {}),
   });
   flushSync();

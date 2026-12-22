@@ -77,3 +77,15 @@ test("props reach the function as the caller's own objects, never proxies (D15)"
   const { result } = renderHook((p: { rows: { id: string }[] }) => () => p.rows, { initialProps: { rows } });
   expect(result.current()).toBe(rows);
 });
+
+test('an options object built from props when the function runs throws, since rerender could never reach it', () => {
+  expect(() =>
+    renderHook((p: { step: number }) => createCounter(((o) => () => o)({ step: p.step })), { initialProps: { step: 1 } }),
+  ).toThrow(/props\.step was read when the function ran/);
+});
+
+test('eagerProps allows a deliberate read of an initial value, as React reads useState(initial) once', () => {
+  const { result, rerender } = renderHook((p: { start: number }) => p.start, { initialProps: { start: 3 }, eagerProps: true });
+  rerender({ start: 9 });
+  expect(result.current).toBe(3);
+});
