@@ -1,0 +1,1098 @@
+# svelte-gridwise — Feature Parity Inventory
+
+Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **4.7.1**, commit **`aed373c`**), read on 2026-12-22.
+Cross-checked against `vue-gridwise` (`@gridwise/vue` 2.7.1, commit `f1723be`, `docs/FEATURE_PARITY.md`) after this
+inventory was built from React. The mechanical tables (props, ref, meta, instance members, source files, tests, e2e,
+pages, examples) were generated from React's source at the pinned commit; everything else was read by hand.
+
+Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (none open; see `DECISIONS.md`) · `⛔ blocked` (reason given).
+A row is ticked only when a test covers it (CLAUDE.md, rule 12).
+
+## Scope at a glance
+
+| Category | Rows | Source |
+| --- | --- | --- |
+| Exports (main, headless, svelte-query, CSS and package) | 36 | §1 |
+| `<DataGrid>` props | 87 | §2.1 |
+| Ref members (`DataGridRef`) | 31 | §2.2 |
+| Column meta fields | 25 | §2.3 |
+| Column renderers | 2 | §2.4 |
+| `CellEditorProps` members | 10 | §2.5 |
+| Theme provider props | 4 | §2.6 |
+| Headless API members (instance, actions, data, editing, pagination, history) | 74 | §3.1–3.6 |
+| Option-object members (hotkeys, sidebar, toolbar, tree) | 21 | §3.7 |
+| Contexts | 3 | §3.8 |
+| Locale key groups (163 keys) | 20 | §4 |
+| CSS variables | 29 | §5.1 |
+| `classNames` slots | 16 | §5.2 |
+| Stylesheet, classes, data attributes | 8 | §5.3 |
+| Hotkeys: configurable / navigation / other keys | 18 / 18 / 7 | §6 |
+| Feature behaviours | 38 | §7 |
+| Source files | 108 | §8 |
+| Test files (816 tests) + 2 helpers | 56 | §9 |
+| E2E specs (103 tests) + helpers | 26 | §10 |
+| Docs pages | 46 | §11 |
+| Examples + support files | 62 + 3 | §12 |
+| Docs shell, scripts and brand files | 55 | §13 |
+
+> Counts of tests are static (`it(` / `test(` calls). A few specs generate tests in loops (`a11y`, `visual`), so the
+> runtime count is higher; each twin must match React's runtime count, checked when the spec is ported.
+
+---
+
+## 1. Public exports
+
+### 1.1 Main entry `.` (React `src/index.ts` → `src/index.ts`)
+
+| Export | Kind | React file | Svelte target | Svelte form | Status |
+| --- | --- | --- | --- | --- | --- |
+| `DataGrid` | component | `src/DataGrid.tsx` | `src/DataGrid.svelte` | generic component (`generics="TData extends RowData"`) | ☐ todo |
+| `useDataGrid` | hook | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | **`createDataGrid`** (D1) | ☐ todo |
+| `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | `src/core/useDataGrid.ts` | same file | same names (Q4: React's names kept) | ☐ todo |
+| `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` | types | `src/publicTypes.ts` | `src/publicTypes.ts` (byte-identical) | same | ☐ todo |
+| `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☐ todo |
+| `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | `src/theme/presets/*` | same (byte-identical) | same | ☐ todo |
+| `ThemeName` | type | `src/theme/presets/index.ts` | same | same | ☐ todo |
+| `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☐ todo |
+| `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | `src/theme/tokens.ts` | same | same | ☐ todo |
+| `en` | locale | `src/features/i18n/locales/en.ts` | same (byte-identical) | same | ☐ todo |
+| `mergeLocale` | function | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.svelte.ts` | same | ☐ todo |
+| `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ☐ todo |
+| `CONFIG_VERSION`, `configsEqual` | config | `src/features/persistence/config.ts` | same (byte-identical) | same | ☐ todo |
+| `defaultHotkeys` | constant | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | same value | ☐ todo |
+| `aggregations` | constant | `src/features/grouping/aggregations.ts` | same (byte-identical) | same | ☐ todo |
+| `TextFilterValue`, `NumberFilterValue`, `DateFilterValue`, `SetFilterValue`, `ColumnFilterValue` | types | `src/features/filter/filterFns.ts` | same (byte-identical) | same | ☐ todo |
+| `matchFilter` | function | `src/features/filter/filterFns.ts` | same | same | ☐ todo |
+| `TREE_COLUMN_ID` | constant `'dg-tree'` | `src/features/tree/treeData.ts` | same (byte-identical) | same | ☐ todo |
+| every type of `types.ts` (`export type *`) | types | `src/types.ts` | `src/types.ts` (drift `patch`) | same names and shapes; only `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent`, TanStack types from `@tanstack/svelte-table` | ☐ todo |
+
+### 1.2 Headless entry `./headless` (React `src/headless.ts`, byte-identical copy)
+
+| Export | React file | Svelte target | Status |
+| --- | --- | --- | --- |
+| `useDataGrid` (→ `createDataGrid`, D1) + `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` + `publicTypes` | `src/headless.ts` | `src/headless.ts` (patch only if D1 renames) | ☐ todo |
+| `matchFilter`, `matchText`, `matchNumber`, `matchDate`, `matchSet`, `matchGlobal` + every `filterFns` type | `src/features/filter/filterFns.ts` | same | ☐ todo |
+| `isRowSelected`, `toggleRow`, `setRowsSelected`, `selectAllAcrossPages`, `countSelected` | `src/features/selection/useRowSelection.ts` | `useRowSelection.svelte.ts` (pure helpers kept in the same module, as React) | ☐ todo |
+| `toTsv`, `parseTsv` | `src/features/range/clipboard.ts` | same | ☐ todo |
+| `toCsv` | `src/features/export/exportCsv.ts` | same | ☐ todo |
+| `configsEqual`, `CONFIG_VERSION`, 4 storage adapters, `en`, `TREE_COLUMN_ID`, `types.ts` | as above | same | ☐ todo |
+| No helpers deprecated in 0.5 are exported (`publicSurface.test`) | `tests/unit/publicSurface.test.ts` | same assertion | ☐ todo |
+
+### 1.3 `./react-query` → `./svelte-query`
+
+| Export / behaviour | React file | Svelte target | Status |
+| --- | --- | --- | --- |
+| `useGridInfiniteQuery(options)` → `{ dataSource, gridProps, query }` | `src/reactQuery.ts` | `src/svelteQuery.svelte.ts`: **`createGridInfiniteQuery`** (D1) on `@tanstack/svelte-query` 6 (`createInfiniteQuery(() => options)`) | ☐ todo |
+| `UseGridInfiniteQueryOptions` (`queryKey`, `fetchPage`, `pageSize` = 100, `staleTime`), `GridInfiniteQuery` | `src/reactQuery.ts` | same names; `queryKey` may be a getter | ☐ todo |
+| Query key `[...queryKey, query]`; cursor → page map; `fetchNextPage` guarded by `hasNextPage && !isFetchingNextPage`; `retry` refetches; `totalCount` from the last page | `src/reactQuery.ts` | same | ☐ todo |
+| Optional peer `@tanstack/svelte-query` (`>=6.0.0`), needs `QueryClientProvider` | `package.json` | `package.json` | ☐ todo |
+
+### 1.4 CSS and package metadata
+
+| Item | React | Svelte target | Status |
+| --- | --- | --- | --- |
+| `./styles.css` | `@gridwise/react/styles.css` (Tailwind v4 CLI, `src/styles.css`) | `@gridwise/svelte/styles.css`, same source, `@source` scans `.svelte` | ☐ todo |
+| `./package.json` export | yes | yes | ☐ todo |
+| `svelte` export condition and shipped `.svelte` files | n/a | `@sveltejs/package` output: `types`, `svelte`, `default` conditions | ☐ todo |
+| ESM only, `sideEffects: ["**/*.css"]` | yes | same | ☐ todo |
+| `repository` / `bugs` / `homepage` | react-gridwise URLs | `github.com/normanaranez/svelte-gridwise`, `normanaranez.github.io/svelte-gridwise/` | ☐ todo |
+| Peer `svelte` | `react >=18` | `svelte ^5.40.0` (highest runtime minimum: `@tanstack/svelte-hotkeys`) | ☐ todo |
+
+---
+
+## 2. Component API
+
+### 2.1 `<DataGrid>` props (`DataGridProps<TData>`)
+
+Every React prop keeps its name, type, default and JSDoc. Callbacks stay `onX` callback props with React's
+arguments (no `createEventDispatcher`). `ReactNode` and render-prop members become snippets.
+
+| Prop | React type | Req | Default | Svelte form | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `columns` | `ReadonlyArray<GridColumnDef<TData>>` | ✔ |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `data` | `ReadonlyArray<TData>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fetchPage` | `FetchPage<TData>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `dataSource` | `ExternalDataSource<TData>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fetchAllForExport` | `(params: FetchAllParams) => Promise<TData[]>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `pageSize` | `number` |  | 100 (25 with `pagination`) | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `pagination` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `pageSizeOptions` | `number[]` |  | [10, 25, 50, 100] | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `onPaginationChange` | `(state: PaginationState) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `pinnedTopRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `pinnedBottomRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `rowDrag` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fillHandle` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `loadMoreThreshold` | `number` |  | 10 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `getRowId` | `(row: TData, index: number) => string` | ✔ |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `manualSorting` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `manualFiltering` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `rowHeight` | `number` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `dynamicRowHeight` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `overscan` | `number` |  | 8 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `columnOverscan` | `number` |  | 2 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `height` | `number \| string` |  | 480 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `width` | `number \| string` |  | '100%' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fitColumns` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `selectionMode` | `SelectionMode` |  | 'none' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `checkboxSelection` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `isRowSelectable` | `(row: TData) => boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `cellSelection` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `copyHeaders` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `floatingFilters` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `showToolbar` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `toolbarControls` | `ToolbarControls` |  | { search: true } | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `theme` | `ThemeInput` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `colorMode` | `ColorMode` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `locale` | `Partial<GridLocale>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `dir` | `'ltr' \| 'rtl'` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `sidebar` | `SidebarOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `initialConfig` | `Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `config` | `GridConfigInput` |  |  | prop + `bind:config` (Q1) | `src/DataGrid.svelte` | ☐ todo |
+| `onConfigChange` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `storage` | `StorageAdapter` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `storageKey` | `string` |  | 'datagrid' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `configVersion` | `number` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `migrate` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `views` | `GridView[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
+| `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
+| `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onSortChange` | `(sorting: SortItem[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onScrollEnd` | `() => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onExport` | `(options: ExportOptions) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `emptyState` | `ReactNode` |  |  | snippet prop `emptyState?: Snippet` (`Snippet` or string, Q2) | `src/DataGrid.svelte` | ☐ todo |
+| `loadingState` | `ReactNode` |  |  | snippet prop `loadingState?: Snippet` (`Snippet` or string, Q2) | `src/DataGrid.svelte` | ☐ todo |
+| `errorState` | `(error: unknown, retry: () => void) => ReactNode` |  |  | snippet prop `errorState?: Snippet<[error: unknown, retry: () => void]>` | `src/DataGrid.svelte` | ☐ todo |
+| `toolbar` | `(defaultToolbar: ReactNode) => ReactNode` |  |  | snippet prop `toolbar?: Snippet<[defaultToolbar: Snippet]>` | `src/DataGrid.svelte` | ☐ todo |
+| `onCellEdit` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onCellsEdit` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `editMode` | `'cell' \| 'row'` |  | 'cell' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `renderDetail` | `(row: GridRow<TData>) => ReactNode` |  |  | snippet prop `renderDetail?: Snippet<[row: GridRow<TData>]>` | `src/DataGrid.svelte` | ☐ todo |
+| `hasDetail` | `BivariantFn<[row: TData], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `detailHeight` | `'auto' \| number` |  | 'auto' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `detailExpandMode` | `'single' \| 'multiple'` |  | 'multiple' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `onDetailExpandedChange` | `BivariantFn<[row: TData, expanded: boolean], void>` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `showGroupPanel` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `groupPanelSize` | `'small' \| 'medium' \| 'large'` |  | 'small' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `groupPanelHeight` | `number` |  | 40 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `showFooterTotals` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fetchGroups` | `FetchGroups` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `groupDefaultExpanded` | `number` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `treeData` | `TreeDataOptions<TData>` |  |  | prop; `column.renderLabel` is `Snippet<[row, label: string]>` | `src/DataGrid.svelte` | ☐ todo |
+| `aria-label` | `string` |  |  | prop `'aria-label'` (destructured as `ariaLabel`) | `src/DataGrid.svelte` | ☐ todo |
+
+### 2.2 Imperative API (`DataGridRef<TData>`)
+
+React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from `DataGrid.svelte`, reached through
+`bind:this`, typed as `DataGridRef<TData>`.
+
+| Member | Signature | Description | Svelte form (via `bind:this`) | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- |
+| `getConfig` | `() => GridConfig` | Returns the current layout. | `export function getConfig` | `src/DataGrid.svelte` | ☐ todo |
+| `setConfig` | `(config: Partial<GridConfig>) => void` | Applies the given layout fields; the others stay as they are. Can be undone. | `export function setConfig` | `src/DataGrid.svelte` | ☐ todo |
+| `resetConfig` | `() => void` | Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone. | `export function resetConfig` | `src/DataGrid.svelte` | ☐ todo |
+| `exportConfig` | `() => string` | Returns the current layout as a JSON string, e.g. to download or share. | `export function exportConfig` | `src/DataGrid.svelte` | ☐ todo |
+| `importConfig` | `(json: string) => void` | Applies a layout from `exportConfig` JSON. Invalid JSON is ignored. | `export function importConfig` | `src/DataGrid.svelte` | ☐ todo |
+| `undo` | `() => void` | Undoes the latest edit or layout change. | `export function undo` | `src/DataGrid.svelte` | ☐ todo |
+| `redo` | `() => void` | Redoes the latest undone step. | `export function redo` | `src/DataGrid.svelte` | ☐ todo |
+| `canUndo` | `() => boolean` | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | `export function canUndo` | `src/DataGrid.svelte` | ☐ todo |
+| `canRedo` | `() => boolean` | Whether `redo` has a step to redo, as of the last render. | `export function canRedo` | `src/DataGrid.svelte` | ☐ todo |
+| `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | `export function getSelectedRows` | `src/DataGrid.svelte` | ☐ todo |
+| `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | `export function getSelectionState` | `src/DataGrid.svelte` | ☐ todo |
+| `clearSelection` | `() => void` | Deselects every row. | `export function clearSelection` | `src/DataGrid.svelte` | ☐ todo |
+| `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | `export function selectAll` | `src/DataGrid.svelte` | ☐ todo |
+| `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | `export function exportData` | `src/DataGrid.svelte` | ☐ todo |
+| `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | `export function copySelection` | `src/DataGrid.svelte` | ☐ todo |
+| `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | `export function autosizeColumns` | `src/DataGrid.svelte` | ☐ todo |
+| `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | `export function sizeColumnsToFit` | `src/DataGrid.svelte` | ☐ todo |
+| `setSearch` | `(text: string) => void` | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | `export function setSearch` | `src/DataGrid.svelte` | ☐ todo |
+| `openSidebar` | `(tab?: SidebarTab) => void` | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | `export function openSidebar` | `src/DataGrid.svelte` | ☐ todo |
+| `closeSidebar` | `() => void` | Closes the sidebar. | `export function closeSidebar` | `src/DataGrid.svelte` | ☐ todo |
+| `openShortcuts` | `() => void` | Opens the keyboard shortcuts dialog. | `export function openShortcuts` | `src/DataGrid.svelte` | ☐ todo |
+| `views` | `ViewsApi` | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | `export const views` (live object) | `src/DataGrid.svelte` | ☐ todo |
+| `setPagination` | `(next: Partial<PaginationState>) => void` | Pagination: goes to a page and/or changes the page size. | `export function setPagination` | `src/DataGrid.svelte` | ☐ todo |
+| `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | `export function scrollToRow` | `src/DataGrid.svelte` | ☐ todo |
+| `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | `export function refresh` | `src/DataGrid.svelte` | ☐ todo |
+| `focus` | `() => void` | Moves keyboard focus to the grid. | `export function focus` | `src/DataGrid.svelte` | ☐ todo |
+| `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | `export function expandAll` | `src/DataGrid.svelte` | ☐ todo |
+| `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | `export function collapseAll` | `src/DataGrid.svelte` | ☐ todo |
+| `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | `export function setDetailExpanded` | `src/DataGrid.svelte` | ☐ todo |
+| `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | `export function startEditing` | `src/DataGrid.svelte` | ☐ todo |
+| `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | `export function stopEditing` | `src/DataGrid.svelte` | ☐ todo |
+
+### 2.3 Column meta (`GridColumnMeta`, on `columnDef.meta`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `align` | `Align` | Cell content alignment. Numbers default to right, text to left. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `headerAlign` | `Align` | Header label alignment. Independent from `align` and from parent groups. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `label` | `string` | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `pinnable` | `boolean` | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `movable` | `boolean` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `resizable` | `boolean` | Set to `false` to stop users resizing or autosizing the column. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `sortable` | `boolean` | Set to `false` to stop users sorting by the column. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `filterable` | `boolean` | Set to `false` to hide the column's filter. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `filterType` | `FilterType` | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `filterOptions` | `ReadonlyArray<string>` | Static options for the set filter. Client grids derive them from data when omitted. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `hideable` | `boolean` | Set to `false` to stop users hiding the column. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `lockPosition` | `boolean` | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `exportable` | `boolean` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` | Formats the value for display, copy and export. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `exportValue` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` | Overrides the value written to CSV/Excel. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `dataType` | `'text' \| 'number' \| 'date' \| 'boolean'` | Marks the value as numeric for default alignment, filters and Excel output. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `Component<CellEditorProps>` replaces `ComponentType` | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` | Choices for the 'select' editor (also passed to custom editors as `options`). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `headerBgColor` | `string` | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `cellBgColor` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `fit` | `boolean` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+### 2.4 Column renderers (`header`, `cell`, `footer`, `aggregatedCell`)
+
+| React | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| Return a string or JSX | Return a string, `renderSnippet(snippet, params)` or `renderComponent(Component, props)` (from `@gridwise/svelte`, re-exported from `@tanstack/svelte-table`), rendered by `FlexRender` | `src/components/Body/Cell.tsx`, `Header/HeaderCell.tsx` | `Cell.svelte`, `HeaderCell.svelte` | ☐ todo |
+| A throwing renderer shows the error mark and calls `onRenderError` | `<svelte:boundary>` around each custom cell | `src/components/Body/CellErrorBoundary.tsx` | `CellErrorBoundary.svelte` | ☐ todo |
+
+### 2.5 `CellEditorProps` (custom editor contract)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `value` | `unknown` | The current draft value. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `row` | `unknown` | The app's source row object, without edits applied. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `columnId` | `string` | Id of the column being edited. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `onChange` | `(value: unknown) => void` | Updates the draft value. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `onCommit` | `(move?: EditMove) => void` | Commits the current draft. `move` says where focus goes next, as Enter or Tab would. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `onCancel` | `() => void` | Discards the draft and closes the editor. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `error` | `string` | Validation or save error to show. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `options` | `ReadonlyArray<{ label: string; value: unknown }>` | `meta.editorOptions`, for select-like editors. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `ariaLabel` | `string` | Accessible name for the input, e.g. "Edit Price". Put it on the focusable element. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `initialText` | `string` | Text that started the edit when the user typed a character; the editor should start with it. | Svelte component prop | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+### 2.6 `<DataGridThemeProvider>`
+
+| Prop | Type | React file | Svelte target | Svelte form | Status |
+| --- | --- | --- | --- | --- | --- |
+| `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☐ todo |
+| `colorMode` | `ColorMode` | same | same | prop | ☐ todo |
+| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☐ todo |
+| `children` | `ReactNode` | same | same | `children` snippet | ☐ todo |
+
+---
+
+## 3. Headless API (`createDataGrid` / `useDataGrid`)
+
+Svelte: `createDataGrid(options)` takes the options as a getter (or a plain object) and returns an object of live
+getters with stable methods (spec §6). Destructuring a value member freezes it; methods are safe to destructure.
+
+### 3.1 `DataGridInstance` (return value)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `table` | `ReactTable<GridFeatures, TData>` | The underlying TanStack Table instance. | `SvelteTable` from `@tanstack/svelte-table` | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `rows` | `GridRow<TData>[]` | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `pagination` | `GridPaginationApi \| null` | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `config` | `GridConfig` | The current layout. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `configApi` | `GridConfigApi` | Layout state and actions. Undo and redo are in `history`. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `history` | `GridHistory` | Undo and redo for edits and layout changes, on one timeline. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `columnTree` | `ColumnNode[]` | Column hierarchy in the current display order. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `columnIndex` | `Map<string, ColumnNode>` | Every column and column group by id, as nodes of `columnTree`. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `getColumnInfo` | `(id: string) => ColumnInfo \| undefined` | A column's definition details (label, meta, parent group), or undefined for an unknown id. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `getLabel` | `(id: string) => string` | A column's plain-text label: `meta.label`, else a string `header`, else the id. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `data` | `DataState` | Loading state and actions for the rows. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `selection` | `RowSelectionApi & {  count: number \| undefined;  selectedRows: () => TData[]` | Row selection state and actions. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `tree` | `(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) \| null` | Tree data state, or null when `treeData` isn't set. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `allRowIds` | `string[]` | Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `isGroupRow` | `(row: GridRow<TData>) => boolean` | True for a group header row. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `serverGroups` | `Omit<ServerGroupsApi<TData>, 'tree'> \| null` | Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `groupingEnabled` | `boolean` | Row grouping is available (off with `treeData` or `renderDetail`). | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `grouped` | `boolean` | Rows are currently grouped. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `actions` | `GridActions` | Layout actions: move, pin, align, hide, filter, sort, group and reset columns. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `views` | `ViewsApi` | Saved views: the list, the active one, and actions to apply, save, rename or delete them. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `locale` | `GridLocale` | The UI text in use: English merged with the `locale` option. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `options` | `UseDataGridOptions<TData>` | The options `useDataGrid` was called with. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `editing` | `GridEditingApi<TData>` | Cell editing state and actions. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+
+### 3.2 `GridActions` (`grid.actions`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `moveColumn` | `(activeId: string, overId: string) => boolean` | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `canMoveColumn` | `(id: string) => boolean` | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `pinColumn` | `(id: string, side: PinSide \| false) => void` | Pins a column (or group) to a side, or unpins it with `false`. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `cyclePin` | `(id: string) => void` | Steps a column's pinning: unpinned → left → right → unpinned. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `getPinSide` | `(id: string) => PinSide \| false` | The side a column is pinned to, or `false`. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` | Sets a column's cell or header alignment. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `getAlign` | `(id: string) => Required<AlignmentConfig>` | A column's current cell and header alignment, including defaults. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setVisibility` | `(ids: string[], visible: boolean) => void` | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` | Sets a column's filter; `undefined` clears it. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `clearFilters` | `() => void` | Clears every column filter and the quick search. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setGlobalFilter` | `(value: string) => void` | Sets the quick search text. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setSorting` | `(sorting: SortingState) => void` | Replaces the sorting. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `toggleSidebar` | `(open?: boolean) => void` | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setDensity` | `(density: Density) => void` | Sets the row density. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setGrouping` | `(grouping: string[]) => void` | Sets the grouped column ids, outermost first; `[]` ungroups. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setColumnSizes` | `(sizes: Record<string, number>) => void` | Sets the width of the given columns, in pixels. Other columns keep theirs. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `resetColumn` | `(id: string) => void` | Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `resetColumns` | `() => void` | Resets the whole layout, like `ref.resetConfig()`. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+
+### 3.3 `DataState` (`grid.data`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `status` | `InfiniteStatus` | `'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `error` | `unknown` | The last loading error, or a falsy value. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `hasNextPage` | `boolean` | Whether more rows can be loaded. Always `false` for client data. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `isFetching` | `boolean` | A request is in flight. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `totalCount` | `number \| undefined` | Total rows if known: the data length on the client, the server's `totalCount` otherwise. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `isServer` | `boolean` | The rows come from `fetchPage` or `dataSource`. | live getter | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `fetchNextPage` | `() => void` | Loads the next page. Does nothing for client data. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `retry` | `() => void` | Loads again after an error. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `refresh` | `() => void` | Reloads the server rows from the first page. Does nothing for client data. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+
+### 3.4 `GridEditingApi` (`grid.editing`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `mode` | `'cell' \| 'row'` | The `editMode` in use. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `active` | `{ rowId: string; columnId: string } \| null` | The cell whose editor has focus, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `activeRowId` | `string \| null` | Row mode: the row being edited, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `start` | `(rowId: string, columnId: string, initialText?: string) => void` | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `stop` | `(options?: { cancel?: boolean }) => void` | Closes the editor: commits by default, or discards with `{ cancel: true }`. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `commit` | `(move?: EditMove) => void` | Commits the draft, then moves focus as Enter or Tab would (`move`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `getDraft` | `(rowId: string, columnId: string) => unknown` | The draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` | Updates the draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `getError` | `(rowId: string, columnId: string) => string \| undefined` | Validation or save error for a cell, if any. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `paste` | `(text: string) => void` | Pastes TSV text at the range or focused cell, as the paste event does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+| `clear` | `() => void` | Clears the range or focused cell, as Delete does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☐ todo |
+
+### 3.5 `PaginationState` / `GridPaginationApi` (`grid.pagination`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pageIndex` | `number` | Zero-based page number. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `pageSize` | `number` | Rows per page. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `pageCount` | `number \| undefined` | Number of pages, when known (client data, or `fetchPage` returned `totalCount`). | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `rowCount` | `number \| undefined` | Rows across all pages, when known. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `canPreviousPage` | `boolean` | Whether there is a page before this one. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `canNextPage` | `boolean` | Whether there is a page after this one. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `setPagination` | `(next: Partial<PaginationState>) => void` | Goes to a page and/or changes the page size. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+
+### 3.6 `GridHistory` (`grid.history`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `undo` | `() => void` | Undoes the latest step, an edit or a layout change. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `redo` | `() => void` | Redoes the latest undone step. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `canUndo` | `boolean` | Whether there is a step to undo. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+| `canRedo` | `boolean` | Whether there is a step to redo. | same | `src/types.ts` | `src/core/useDataGrid.svelte.ts` | ☐ todo |
+
+### 3.7 Option objects
+
+**`HotkeysOptions`**
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `enabled` | `boolean` | Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `bindings` | `Partial<Record<GridHotkeyAction, string \| null>>` | Override or disable (`null`) individual shortcuts by action id. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+**`SidebarOptions`**
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `enabled` | `boolean` | Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `position` | `'left' \| 'right'` | Which side of the grid the sidebar opens on. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `buttons` | `boolean` | Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own controls, with `ref.openSidebar()` and `ref.closeSidebar()`. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `columns` | `boolean` | Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `filters` | `boolean` | Shows the Filters tab. Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `views` | `boolean` | Shows the Views tab (saved views). Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `tabs` | `SidebarTab[]` | The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `defaultTab` | `SidebarTab` | The tab shown first. Default: the first tab shown. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+**`ToolbarControls`**
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `search` | `boolean` | The quick search box. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `undoRedo` | `boolean` | The undo and redo buttons. Their shortcuts work either way. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `density` | `boolean` | The density picker (compact, standard, comfortable). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `export` | `boolean` | The export button and menu. Its shortcut works either way. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `shortcuts` | `boolean` | The keyboard shortcuts button. Its shortcut works either way. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `sidebarToggle` | `boolean` | @deprecated Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+**`TreeDataCommonOptions`** (plus one of `getDataPath` / `getChildren` / `getParentId`, and `getLabel`)
+
+| Member | Type | Description | Svelte | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `column` | `{  header?: string;  size?: number;  minSize?: number;  showChildCount?: boolean;  renderLabel?: (row: GridRow<TData>, label: string) => ReactNode` | The automatic tree column (id `dg-tree`). | `renderLabel` is a `Snippet<[row, label]>` | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `defaultExpanded` | `number` | How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `isOpenByDefault` | `(row: TData, depth: number) => boolean` | Decide per row whether it starts expanded. Overrides `defaultExpanded`. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `excludeChildrenWhenFiltering` | `boolean` | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `selectDescendants` | `boolean` | Selecting a parent selects all its descendants. Default true. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+
+### 3.8 Context providers → `setContext` / `getContext`
+
+| React context | Provides | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it; internal `getThemeContext()` reads it; getters keep it reactive (D6) | ☐ todo |
+| `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.svelte.ts` (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
+| `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.svelte.ts` (`setGridUi(ctx)` / `getGridUi()`, throws outside a grid; members are getters) | ☐ todo |
+
+---
+
+## 4. Locale keys (`GridLocale`, 163 keys; `en.ts` copied byte-identical)
+
+Every key is kept with the same name and signature. Each group's row is ticked when every string in it is rendered
+from the locale in a test (or pinned by `locale.test`).
+
+| Group | Keys | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| Identity and status (11) | `code` `grid` `loading` `loadingMore` `noRows` `noRowsFiltered` `error` `retry` `endOfData` `rowsCount` `renderError` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Quick search (3) | `search` `searchPlaceholder` `clearSearch` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Export (9) | `export` `exportCsv` `exportExcel` `exportScope` `exportScopeSelected` `exportScopeLoaded` `exportScopeAll` `exportProgress` `cancel` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Toolbar and density (8) | `density` `densityCompact` `densityStandard` `densityComfortable` `toggleSidebar` `shortcuts` `undo` `redo` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Sorting (3) | `sortAscending` `sortDescending` `clearSort` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Filter UI (4) | `filter` `clearFilter` `clearAllFilters` `activeFilters` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Filter operators and editors (25) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Shortcuts dialog (3) | `shortcutsTitle` `close` `shortcutLabels` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Editing, paste, fill (9) | `edit` `invalidValue` `editCell` `editSaving` `editSaveFailed` `editInvalid` `pasteSkipped` `cellsCleared` `cellsFilled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Row drag (5) | `rowDragHandle` `rowDragStart` `rowDragOver` `rowDrop` `rowDragCancel` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Master-detail and tree (7) | `expandRow` `detailColumn` `detailPanel` `collapseRow` `treeColumn` `expandAll` `collapseAll` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Grouping (5) | `groupPanelPlaceholder` `total` `groupRowCount` `groupBlank` `groupLoadError` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Cell menu (3) | `copy` `copyWithHeaders` `filterByValue` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Pagination (8) | `pagination` `rowsPerPage` `firstPage` `previousPage` `nextPage` `lastPage` `pageStatus` `pageRange` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Server data (1) | `serverCursorStuck` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Row groups section and group chips (13) | `rowGroups` `rowGroupsEmpty` `moveGroupUp` `moveGroupDown` `groupByColumn` `groupChipRoleDescription` `groupChipInstructions` `groupChipPickedUp` `groupChipMoved` `groupChipOutside` `groupChipDropped` `groupChipRemoved` `groupChipCancelled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+
+---
+
+## 5. Styling
+
+### 5.1 CSS variables (29, written by `themeToCssVars` in `src/theme/tokens.ts`, copied byte-identical)
+
+| Variable | Kind | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| `--dg-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-header-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-header-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-row-hover` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-row-selected` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-row-stripe` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-range-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-range-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-text-muted` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-accent` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-accent-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-danger` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-focus-ring` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-menu-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-menu-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-input-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-input-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-overlay-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-skeleton` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-pinned-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-radius` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-font` | font family | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-font-size` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-header-font-weight` | number | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-row-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-header-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+| `--dg-cell-px` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
+
+### 5.2 `classNames` slots (`ClassNameSlot`, 16)
+
+| Slot | Applied to | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| `root` | the grid root | `src/DataGrid.tsx` | `src/DataGrid.svelte` | ☐ todo |
+| `toolbar` | the toolbar | `src/components/Toolbar/Toolbar.tsx` | `src/components/Toolbar/Toolbar.svelte` | ☐ todo |
+| `header` | the header block | `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | ☐ todo |
+| `headerCell` | each header cell | `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | ☐ todo |
+| `filterCell` | each floating filter cell | `src/components/Header/FilterRow.tsx` | `src/components/Header/FilterRow.svelte` | ☐ todo |
+| `body` | the body | `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | ☐ todo |
+| `row` | each data row | `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | ☐ todo |
+| `cell` | each data cell | `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | ☐ todo |
+| `sidebar` | the sidebar | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | ☐ todo |
+| `menu` | menus | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | ☐ todo |
+| `overlay` | loading/empty/error overlays | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Overlays.svelte` | ☐ todo |
+| `editor` | the built-in editor input | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | ☐ todo |
+| `pager` | the pager bar | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | ☐ todo |
+| `pinnedRow` | each pinned row | `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | ☐ todo |
+| `rowDragHandle` | each row grip | `src/features/rowDrag/DragColumn.tsx` | `src/features/rowDrag/DragColumn.svelte` | ☐ todo |
+| `fillHandle` | the fill handle | `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | ☐ todo |
+
+### 5.3 Stylesheet, component classes and data attributes
+
+| Item | React | Svelte target | Status |
+| --- | --- | --- | --- |
+| Stylesheet | `src/styles.css`: Tailwind v4, no preflight, `@layer theme, base, components, utilities`, `@custom-variant dark` on `[data-dg-mode="dark"]` | `src/styles.css` (drift `patch`: `@source` globs) | ☐ todo |
+| Utility class strings | inline in markup (`bg-dg-header`, `text-dg-muted`, …) | identical strings in `.svelte` markup | ☐ todo |
+| Component classes | `.dg-root .dg-cell .dg-cell-content .dg-row .dg-pinned-start .dg-pinned-end .dg-sr .dg-skeleton .dg-editor .dg-editor-wrap .dg-edit-msg .dg-group-chip` and the rest used in markup | same | ☐ todo |
+| Root data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density` | same | ☐ todo |
+| Feature data attributes | `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-dg-group-panel`, `data-dg-group-chip`, `data-dg-group-chip-preview`, `data-dg-size`, `data-dg-sidebar`, `data-dg-sidebar-strip`, `data-dg-sidebar-title` | same | ☐ todo |
+| Cell/row state attributes | `data-row-id`, `data-col-id`, `data-index`, `data-focused`, `data-range`, `data-edge-top/bottom/start/end`, `data-fill`, `data-editing`, `data-edit-status`, `data-edit-error`, `data-dragging`, `data-drop`, `data-pinned`, `data-resizing`, `data-header-group`, `data-bg` | same | ☐ todo |
+| Numeric inline styles get `px` | React adds `px` | write `` `${n}px` `` everywhere (Svelte doesn't) | ☐ todo |
+| No `class`/`style` passthrough on `<DataGrid>` | React has none (`classNames.root`) | same as React (Q6) | ☐ todo |
+
+---
+
+## 6. Hotkeys
+
+### 6.1 Configurable shortcuts (`defaultHotkeys`, `GridHotkeyAction`)
+
+Registered with `@tanstack/svelte-hotkeys` 1.1 `createHotkeysAttachment` on the grid root or body element (React
+passes `target` refs to `useHotkeys`), `ignoreInputs: true`, `preventDefault: false`, `conflictBehavior: 'allow'`,
+with the target filter in `run` (detail panels, drag grip). Each row needs a component test and the help dialog label.
+
+| Action | Default | Target | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- | --- |
+| `copy` | `Mod+C` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `paste` | `Mod+V` | body (grid element) — browser paste event; binding can only be `null` | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `selectAll` | `Mod+A` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `toggleRowSelection` | `Space` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `focusSearch` | `Mod+F` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `openFilter` | `Alt+ArrowDown` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `alignLeft` | `Mod+Shift+L` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `alignCenter` | `Mod+Shift+C` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `alignRight` | `Mod+Shift+R` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `cyclePin` | `Mod+Shift+P` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `toggleSidebar` | `Mod+B` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `undo` | `Mod+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `redo` | `Mod+Shift+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `export` | `Mod+E` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `help` | `Shift+/` | grid root — typed as a cast (`Shift+/` is outside the typed union in newer hotkeys cores; check 1.1) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `toggleExpand` | `Alt+Enter` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `clearCells` | `Delete` | body (grid element) — only with editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `fillDown` | `Mod+D` | body (grid element) — only with `fillHandle` and editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+
+### 6.2 Fixed navigation keys (not configurable)
+
+| Key | Action | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| `ArrowUp` | move focus up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowDown` | move focus down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `PageUp` | one page up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `PageDown` | one page down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Mod+Home` | first cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Mod+End` | last cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Enter` | toggle a group row, start editing, or flip a checkbox cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `F2` | start editing (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Backspace` | start editing empty, or clear a multi-cell range (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Escape` | clear a save error (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+
+### 6.3 Keys handled outside the hotkeys library
+
+| Key | Behaviour | React file | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| Printable character on an editable cell | Starts editing with that character (capture-phase listener on the body) | `src/DataGrid.tsx` | `src/DataGrid.svelte` | ☐ todo |
+| Paste event | Pastes TSV through the browser's paste event (no clipboard permission); `hotkeys.bindings.paste` can only be `null` | `src/DataGrid.tsx` | same | ☐ todo |
+| ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☐ todo |
+| Space, arrows, Escape on the row-drag grip | Lift, move, drop, cancel a row | `src/features/rowDrag/useRowDrag.ts` | `useRowDrag.svelte.ts` | ☐ todo |
+| Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☐ todo |
+| Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☐ todo |
+| Menu keys (arrows, Home, End, Escape, typeahead) | Menu navigation | `src/components/Menu/Menu.tsx` | `Menu.svelte` | ☐ todo |
+
+---
+
+## 7. Feature behaviours
+
+Each row is ported from the named React source and verified by the tests in §9 (component) and §10 (e2e).
+
+| Area | Behaviour (as React implements it) | React source | Svelte target | Status |
+| --- | --- | --- | --- | --- |
+| **Data modes** | Client `data`; server `fetchPage` (infinite); `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data; `loadMoreThreshold` (10); `onScrollEnd` once at the end; rows held in `$state.raw`, never deep-proxied | `core/useDataGrid.ts, features/infinite` | `core/useDataGrid.svelte.ts, features/infinite` | ☐ todo |
+| **Pagination** | Pager, `pageSizeOptions`, `pageSize` 25 with pagination, page index sent to `fetchPage`, back to page 1 on query change, clamps past the end, focus kept on page change, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination, core/useDataGrid.ts` | `features/pagination/Pager.svelte` | ☐ todo |
+| **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, `scrollPaddingEnd` from measured sticky stacks, skeleton rows while loading more | `features/virtual, components/Body/VirtualBody.tsx` | `useGridVirtualizer.svelte.ts (store adapter, trap 1), VirtualBody.svelte` | ☐ todo |
+| **Sorting** | Click and Enter sort, Shift for multi-sort in priority order, `sortable: false`, `sortDescFirst: false`, `onSortChange`, sort indicator with priority | `features/sort, core/useDataGrid.ts` | `features/sort` | ☐ todo |
+| **Filtering** | Text/number/date/set filters with object values `{ kind, op, value }`, floating filter row (debounced), quick search (debounced), filter chips, `getFilterOptions` with abort and the other columns' filters, set options derived on the client, `null` never matches a number filter, set-filter options rebuilt only on React's keys | `features/filter` | `features/filter` | ☐ todo |
+| **Columns** | Header groups (a column outside any group spans every header row, centred), drag reorder with `movable`/`lockPosition`/same-parent rule, cross-pin-zone moves for top-level columns, resize (throttled 16 ms) and debounced `onColumnSizingChange` (200 ms), autosize, pin and cycle, show/hide, per-column alignment, `defaultColumn` (150/48/1000), system columns | `core/columnTree.ts, core/columns.ts, features/dnd, features/resize` | `same folders` | ☐ todo |
+| **Fit columns** | `fitColumns` on first render and on width or visible-column change (ResizeObserver), within min/max, `meta.fit: false`, no undo steps; `sizeColumnsToFit` records one; `scrollbar-gutter: stable`; floor of a block child's width (high-DPI) | `DataGrid.tsx, core/columnTree.ts (`fitWidths`)` | `DataGrid.svelte` | ☐ todo |
+| **Grid size** | `height` (480) and `width` (`'100%'`), numbers become px, `box-sizing: border-box`, works in a flex row | `DataGrid.tsx` | `DataGrid.svelte` | ☐ todo |
+| **Column colours** | `meta.headerBgColor`, `meta.cellBgColor` (colour or function of value and source row), not on group rows or totals, hover/selection/range paint over it | `components/Body/Cell.tsx, Header/HeaderCell.tsx` | `Cell.svelte, HeaderCell.svelte` | ☐ todo |
+| **Header menu** | Sort/pin/align/hide/group/autosize/size-to-fit/reset items, `getContextMenuItems` (`kind: 'header'`), keyboard-operable `menuitem`/`menuitemcheckbox`, popover focus on open and again in a frame | `components/Header/HeaderMenu.tsx, components/Menu` | `HeaderMenu.svelte, Menu/*.svelte` | ☐ todo |
+| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ☐ todo |
+| **Sidebar** | AG Grid-style panels: always-shown button strip (unless `sidebar.buttons: false`), one panel at a time with header and close button, Columns (tree with reorder, visibility, pin) / Filters / Views panels, row-groups section, `position`, `tabs`, `defaultTab`, flags, `complementary` landmark only while open, focus return to the opener | `components/Sidebar` | `components/Sidebar` | ☐ todo |
+| **Toolbar** | Search, views, undo/redo, density, export, shortcuts; `showToolbar`; `toolbar` snippet gets the default toolbar; `toolbarControls` (only search by default; hidden controls' shortcuts still work); deprecated `sidebarToggle` warns once | `components/Toolbar` | `components/Toolbar` | ☐ todo |
+| **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts`, live `views` object whose actions commit at once | `DataGrid.tsx` | `DataGrid.svelte` | ☐ todo |
+| **Selection** | none/single/multiple; checkbox column rules (`checkboxSelection` unset vs `true`); `isRowSelectable`; select all across pages (`mode: 'all'`) with the status banner; tri-state for tree and groups; group rows stand for their leaves; `onSelectionChange(state, rows)` built only when set; O(1) per-row check state | `features/selection, features/grouping/groupSelection.ts, core/useDataGrid.ts` | `features/selection` | ☐ todo |
+| **Cell range and clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range, DataGrid.tsx` | `features/range, DataGrid.svelte` | ☐ todo |
+| **Editing** | Built-in editors text/number/select/date/checkbox and custom components; `editable` bool/fn; `validate`; `valueParser` (locale numbers); typing starts an edit with `initialText`; F2/Enter; Enter/Shift+Enter/Tab/Shift+Tab move (snapshot of rows as last rendered, trap 5); Escape cancels; async save with saving/saved/error and revert on reject; row mode batch save; `focusout` during unmount ignored (trap 4) | `features/editing` | `features/editing` | ☐ todo |
+| **Paste and clear** | Paste TSV at the range or focus, validated per value; Delete clears the range; Backspace clears a multi-cell range; batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts, useCellEditing.ts` | `features/editing` | ☐ todo |
+| **Fill handle** | Corner handle drag, Mod+D fills down, one undo step, `source: 'fill'`, `classNames.fillHandle` | `features/fill` | `features/fill` | ☐ todo |
+| **Undo and redo** | One timeline for edits and layout (sequence counter); toolbar, hotkeys and ref; "row is gone" decided from the data source; search coalesces | `features/editing/editHistory.ts, features/persistence/useGridConfig.ts` | `same` | ☐ todo |
+| **Row grouping and aggregation** | Group panel drop zone (`showGroupPanel`, `groupPanelSize`, `groupPanelHeight`); a header lands where it is dropped among the chips; chips reorder by pointer or keyboard and are removed by dragging out, with announcements; group from menu or sidebar; `groupDefaultExpanded`; "(Blank)" group; built-in and custom aggregations; footer totals; off with `treeData`/`renderDetail`; `toggleGroupRow` | `features/grouping` | `features/grouping` | ☐ todo |
+| **Server grouping** | `fetchGroups` level by level and paged, group status rows that fetch when they mount (render-driven), last level loads rows through `fetchPage` + `groupKeys`, aggregates from the server, `JSON.stringify(path)` keys, `serverGroupExpandingFeature`, cursors compared by value | `features/grouping/useServerGroups.ts, serverGroups.ts, GroupStatusRow.tsx` | `features/grouping` | ☐ todo |
+| **Tree data** | Three input styles, filler rows, `defaultExpanded`/`isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel` snippet, aggregates through `SET_LEAF_READER`, `treegrid` keyboard and `aria-level` | `features/tree` | `features/tree` | ☐ todo |
+| **Master-detail** | Expand column, `hasDetail`, `detailHeight` auto/fixed, `detailExpandMode`, `onDetailExpandedChange`, `setDetailExpanded`, keyboard into and out of the panel, nested grids (bounded `[data-dg-detail]` checks), `aria-expanded` on the button, panel in a spanning `gridcell`, gone rows forgotten | `features/detail` | `features/detail` | ☐ todo |
+| **Row drag** | Grip per row, pointer and keyboard (Space + arrows), drop before/after/inside (tree), `canDropRow`, no drop into own descendants, disabled while sorted or grouped, drag preview, auto-scroll, announcements, large grids stay fast | `features/rowDrag` | `features/rowDrag` | ☐ todo |
+| **Pinned rows** | `pinnedTopRows`/`pinnedBottomRows`: sticky, rendered with column renderers, excluded from sort/filter/paging/selection/editing/export; totals inside the bottom block | `features/pinnedRows` | `features/pinnedRows` | ☐ todo |
+| **Export** | CSV and XLSX (lazy `write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, header group rows, collapsed groups export their leaves, export menu, `onExport` with the resolved scope | `features/export, DataGrid.tsx` | `features/export, DataGrid.svelte` | ☐ todo |
+| **Persistence and views** | `storage` (sync/async), `storageKey`, `configVersion` + `migrate`, `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig`, built-in read-only views, default view applied after hydration, `configsEqual` ignoring `schemaVersion`, views panel (compact rows, tags, modified dot, rename, two-click delete), no storage on the server; a config saved by the React grid loads unchanged | `features/persistence, components/Sidebar/ViewsPanel.tsx` | `features/persistence` | ☐ todo |
+| **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☐ todo |
+| **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `useGridHotkeys.svelte.ts` | ☐ todo |
+| **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ☐ todo |
+| **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☐ todo |
+| **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ☐ todo |
+| **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☐ todo |
+| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☐ todo |
+| **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ☐ todo |
+| **Performance** | Throttled scroll and pointer handlers, debounced saves and callbacks, O(1) per-row checks, no option objects rebuilt per row (trap 7), bench budgets | `bench/run.ts` | `bench/run.ts` | ☐ todo |
+| **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ☐ todo |
+
+---
+
+## 8. Source files (React `packages/datagrid/src` → Svelte)
+
+`.tsx` components become `.svelte` files with the same base name in the same folder; hook files become `.svelte.ts`
+(runes); pure modules are copied and tracked by the drift check. 29 files are byte-identical copies and
+8 differ only in the `@tanstack/react-table` import.
+
+| React file | Svelte target | How | Status |
+| --- | --- | --- | --- |
+| `src/DataGrid.tsx` | `src/DataGrid.svelte` | rewrite as component | ☐ todo |
+| `src/headless.ts` | `src/headless.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/index.ts` | `src/index.ts` | patch: `.svelte` component exports, `createDataGrid` | ☐ todo |
+| `src/publicTypes.ts` | `src/publicTypes.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/reactQuery.ts` | `src/svelteQuery.svelte.ts` | rewrite on `@tanstack/svelte-query` (`createGridInfiniteQuery`) | ☐ todo |
+| `src/styles.css` | `src/styles.css` | copy; `@source` scans `.svelte` (drift `patch`) | ☐ todo |
+| `src/types.ts` | `src/types.ts` | patch: `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` | ☐ todo |
+| `src/components/Announcer.tsx` | `src/components/Announcer.svelte` | rewrite as component | ☐ todo |
+| `src/components/GridContext.tsx` | `src/components/GridContext.svelte.ts` | `setContext`/`getContext` with getters | ☐ todo |
+| `src/components/Icons.tsx` | `src/components/Icons.svelte` | icons as snippets exported from a module script, or one file each | ☐ todo |
+| `src/components/layout.ts` | `src/components/layout.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | rewrite as component | ☐ todo |
+| `src/components/Body/CellErrorBoundary.tsx` | `src/components/Body/CellErrorBoundary.svelte` | rewrite as component | ☐ todo |
+| `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | rewrite as component | ☐ todo |
+| `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/FilterRow.tsx` | `src/components/Header/FilterRow.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/HeaderGroupRow.tsx` | `src/components/Header/HeaderGroupRow.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/HeaderMenu.tsx` | `src/components/Header/HeaderMenu.svelte` | rewrite as component | ☐ todo |
+| `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | rewrite as component | ☐ todo |
+| `src/components/Menu/Popover.tsx` | `src/components/Menu/Popover.svelte` | rewrite as component | ☐ todo |
+| `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Overlays.svelte` | Empty/ErrorState/Loading as one file per component if needed | ☐ todo |
+| `src/components/Overlay/ShortcutsDialog.tsx` | `src/components/Overlay/ShortcutsDialog.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/FiltersPanel.tsx` | `src/components/Sidebar/FiltersPanel.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/RowGroupsSection.tsx` | `src/components/Sidebar/RowGroupsSection.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/SidebarTree.tsx` | `src/components/Sidebar/SidebarTree.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/ViewsPanel.tsx` | `src/components/Sidebar/ViewsPanel.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/sidebarTabs.ts` | `src/components/Sidebar/sidebarTabs.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/components/Toolbar/Toolbar.tsx` | `src/components/Toolbar/Toolbar.svelte` | rewrite as component | ☐ todo |
+| `src/core/columnTree.ts` | `src/core/columnTree.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/core/columns.ts` | `src/core/columns.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/core/features.ts` | `src/core/features.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/core/format.ts` | `src/core/format.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/core/warnOnce.ts` | `src/core/warnOnce.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/detail/DetailRow.tsx` | `src/features/detail/DetailRow.svelte` | rewrite as component | ☐ todo |
+| `src/features/detail/useMasterDetail.tsx` | `src/features/detail/useMasterDetail.svelte.ts` | rewrite (logic) + expand-column cell component | ☐ todo |
+| `src/features/dnd/HeaderDndContext.tsx` | `src/features/dnd/HeaderDndContext.svelte` | rewrite as component | ☐ todo |
+| `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | rewrite as component | ☐ todo |
+| `src/features/editing/editHistory.ts` | `src/features/editing/editHistory.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/editing/overlay.ts` | `src/features/editing/overlay.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/editing/parse.ts` | `src/features/editing/parse.ts` | patch: `EditorKind` uses Svelte `Component` | ☐ todo |
+| `src/features/editing/pastePlan.ts` | `src/features/editing/pastePlan.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/editing/useCellEditing.ts` | `src/features/editing/useCellEditing.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/export/ExportMenu.tsx` | `src/features/export/ExportMenu.svelte` | rewrite as component | ☐ todo |
+| `src/features/export/buildExportTable.ts` | `src/features/export/buildExportTable.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/export/exportCsv.ts` | `src/features/export/exportCsv.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/export/exportExcel.ts` | `src/features/export/exportExcel.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/export/exportModel.ts` | `src/features/export/exportModel.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/fill/planFill.ts` | `src/features/fill/planFill.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/filter/ColumnFilter.tsx` | `src/features/filter/ColumnFilter.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/FilterChips.tsx` | `src/features/filter/FilterChips.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/GlobalSearch.tsx` | `src/features/filter/GlobalSearch.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/filterFns.ts` | `src/features/filter/filterFns.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/filter/filters/DateFilter.tsx` | `src/features/filter/filters/DateFilter.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/filters/NumberFilter.tsx` | `src/features/filter/filters/NumberFilter.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/filters/SetFilter.tsx` | `src/features/filter/filters/SetFilter.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/filters/TextFilter.tsx` | `src/features/filter/filters/TextFilter.svelte` | rewrite as component | ☐ todo |
+| `src/features/filter/filters/shared.tsx` | `src/features/filter/filters/shared.svelte` | rewrite as component | ☐ todo |
+| `src/features/grouping/FooterTotals.tsx` | `src/features/grouping/FooterTotals.svelte` | rewrite as component | ☐ todo |
+| `src/features/grouping/GroupPanel.tsx` | `src/features/grouping/GroupPanel.svelte` | rewrite as component | ☐ todo |
+| `src/features/grouping/GroupRow.tsx` | `src/features/grouping/GroupRow.svelte` | rewrite as component | ☐ todo |
+| `src/features/grouping/GroupStatusRow.tsx` | `src/features/grouping/GroupStatusRow.svelte` | rewrite as component | ☐ todo |
+| `src/features/grouping/aggregations.ts` | `src/features/grouping/aggregations.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/grouping/groupInsertIndex.ts` | `src/features/grouping/groupInsertIndex.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/grouping/groupSelection.ts` | `src/features/grouping/groupSelection.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/grouping/serverGroups.ts` | `src/features/grouping/serverGroups.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/grouping/toggleGroup.ts` | `src/features/grouping/toggleGroup.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/grouping/useRowGrouping.ts` | `src/features/grouping/useRowGrouping.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/grouping/useServerGroups.ts` | `src/features/grouping/useServerGroups.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.svelte.ts` | context helpers (`setLocale`/`getLocale`); `mergeLocale` copied | ☐ todo |
+| `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/infinite/useInfiniteRows.ts` | `src/features/infinite/useInfiniteRows.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/menu/CellMenu.tsx` | `src/features/menu/CellMenu.svelte` | rewrite as component | ☐ todo |
+| `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | rewrite as component | ☐ todo |
+| `src/features/persistence/config.ts` | `src/features/persistence/config.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/persistence/storageAdapters.ts` | `src/features/persistence/storageAdapters.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/persistence/useGridConfig.ts` | `src/features/persistence/useGridConfig.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/persistence/views.ts` | `src/features/persistence/views.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | rewrite as component | ☐ todo |
+| `src/features/pinnedRows/useStickyStacks.ts` | `src/features/pinnedRows/useStickyStacks.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/range/clipboard.ts` | `src/features/range/clipboard.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/range/useCellRange.ts` | `src/features/range/useCellRange.ts` | copy, adapter import only (drift `same` with substitution) | ☐ todo |
+| `src/features/resize/ResizeHandle.tsx` | `src/features/resize/ResizeHandle.svelte` | rewrite as component | ☐ todo |
+| `src/features/rowDrag/DragColumn.tsx` | `src/features/rowDrag/DragColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☐ todo |
+| `src/features/rowDrag/RowDragPreview.tsx` | `src/features/rowDrag/RowDragPreview.svelte` | rewrite as component | ☐ todo |
+| `src/features/rowDrag/dropSlots.ts` | `src/features/rowDrag/dropSlots.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/rowDrag/useRowDrag.ts` | `src/features/rowDrag/useRowDrag.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/selection/SelectionColumn.tsx` | `src/features/selection/SelectionColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☐ todo |
+| `src/features/selection/useRowSelection.ts` | `src/features/selection/useRowSelection.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/sort/SortIndicator.tsx` | `src/features/sort/SortIndicator.svelte` | rewrite as component | ☐ todo |
+| `src/features/tree/treeColumns.tsx` | `src/features/tree/treeColumns.svelte.ts` | rewrite (column factory) + `TreeCell.svelte` | ☐ todo |
+| `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ☐ todo |
+| `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/chakra.ts` | `src/theme/presets/chakra.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/default.ts` | `src/theme/presets/default.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/index.ts` | `src/theme/presets/index.ts` | copy from React, byte-identical (no framework import; drift `same`) | ☐ todo |
+| `src/theme/presets/material.ts` | `src/theme/presets/material.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+| `src/theme/presets/shadcn.ts` | `src/theme/presets/shadcn.ts` | copy, byte-identical (drift `same`) | ☐ todo |
+
+---
+
+## 9. Tests (React `packages/datagrid/tests`, 56 files, 816 tests)
+
+Every React test gets a Svelte twin with the same file name and test name. Copied unit tests run unchanged; component
+tests swap `@testing-library/react` for `@testing-library/svelte` (same queries, same assertions).
+
+| React file | Tests (static count) | Svelte target | How | Status |
+| --- | --- | --- | --- | --- |
+| `tests/unit/clipboard.test.ts` | 27 | `tests/unit/clipboard.test.ts` | copy, adapter import only | ☐ todo |
+| `tests/unit/columnTree.test.ts` | 58 | `tests/unit/columnTree.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/columns.test.ts` | 21 | `tests/unit/columns.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/config.test.ts` | 35 | `tests/unit/config.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/describeFilter.test.ts` | 1 | `tests/unit/describeFilter.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/dropSlots.test.ts` | 8 | `tests/unit/dropSlots.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/editOverlay.test.ts` | 3 | `tests/unit/editOverlay.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/editParse.test.ts` | 16 | `tests/unit/editParse.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/editingSurface.test.ts` | 2 | `tests/unit/editingSurface.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/export.test.ts` | 28 | `tests/unit/export.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/filterFns.test.ts` | 42 | `tests/unit/filterFns.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/groupInsertIndex.test.ts` | 6 | `tests/unit/groupInsertIndex.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/locale.test.ts` | 2 | `tests/unit/locale.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/misc.test.ts` | 35 | `tests/unit/misc.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/pastePlan.test.ts` | 4 | `tests/unit/pastePlan.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/planFill.test.ts` | 9 | `tests/unit/planFill.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/publicTypes.test.ts` | 9 | `tests/unit/publicTypes.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/selection.test.ts` | 20 | `tests/unit/selection.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/selectionPerf.test.ts` | 1 | `tests/unit/selectionPerf.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/serverGroups.test.ts` | 7 | `tests/unit/serverGroups.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/treeData.test.ts` | 18 | `tests/unit/treeData.test.ts` | copy, byte-identical | ☐ todo |
+| `tests/unit/useGridConfig.test.ts` | 31 | `tests/unit/useGridConfig.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/useInfiniteRows.test.ts` | 23 | `tests/unit/useInfiniteRows.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/unit/views.test.ts` | 31 | `tests/unit/views.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☐ todo |
+| `tests/components/ApiRenames.test.tsx` | 11 | `tests/components/ApiRenames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/CellEditing.test.tsx` | 25 | `tests/components/CellEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ColumnColors.test.tsx` | 5 | `tests/components/ColumnColors.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditUndo.test.tsx` | 11 | `tests/components/EditUndo.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditingCore.test.tsx` | 19 | `tests/components/EditingCore.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditingReviewFixes.test.tsx` | 9 | `tests/components/EditingReviewFixes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ExternalControls.test.tsx` | 8 | `tests/components/ExternalControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/FillHandle.test.tsx` | 18 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/FitColumns.test.tsx` | 7 | `tests/components/FitColumns.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/HeadlessHistory.test.tsx` | 3 | `tests/components/HeadlessHistory.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/InfiniteCursor.test.tsx` | 1 | `tests/components/InfiniteCursor.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/MasterDetail.test.tsx` | 26 | `tests/components/MasterDetail.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/NumberDateFilters.test.tsx` | 3 | `tests/components/NumberDateFilters.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/Pagination.test.tsx` | 25 | `tests/components/Pagination.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/PasteClear.test.tsx` | 8 | `tests/components/PasteClear.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/PinnedRows.test.tsx` | 7 | `tests/components/PinnedRows.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ReactQueryAdapter.test.tsx` | 1 | `tests/components/ReactQueryAdapter.test.ts` | twin on `@tanstack/svelte-query` (keeps React's file name, as Vue did) | ☐ todo |
+| `tests/components/RowDrag.test.tsx` | 22 | `tests/components/RowDrag.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/RowEditing.test.tsx` | 11 | `tests/components/RowEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/RowGrouping.test.tsx` | 26 | `tests/components/RowGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ServerGrouping.test.tsx` | 36 | `tests/components/ServerGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ToolbarControls.test.tsx` | 5 | `tests/components/ToolbarControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☐ todo |
+| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☐ todo |
+
+**Svelte-only tests planned:** callback props get React's exact arguments; every snippet and its arguments; `bind:this`
+exposes every `DataGridRef` member; `bind:config` (if Q1 is approved); `createDataGrid` with a getter and with a plain
+object; theme context through `DataGridThemeProvider`; listener and attachment cleanup on unmount; two grids and a nested grid
+don't answer each other's keys; hydration (`hydrate` after `render` on the server) has no mismatch; `contracts/` tests
+that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-kit/svelte` behaviour (as Vue's do).
+
+---
+
+## 10. E2E specs (React `e2e/`, 26 specs, 103 tests)
+
+Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`. Visual baselines are recorded fresh.
+
+| React spec | Tests (static count) | Svelte target | Status |
+| --- | --- | --- | --- |
+| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | ☐ todo |
+| `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | ☐ todo |
+| `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | ☐ todo |
+| `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | ☐ todo |
+| `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | ☐ todo |
+| `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | ☐ todo |
+| `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | ☐ todo |
+| `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | ☐ todo |
+| `e2e/fit-scrollbars.spec.ts` | 3 | `e2e/fit-scrollbars.spec.ts` | ☐ todo |
+| `e2e/frameworks.spec.ts` | 4 | `e2e/frameworks.spec.ts` | ☐ todo |
+| `e2e/grid-size.spec.ts` | 1 | `e2e/grid-size.spec.ts` | ☐ todo |
+| `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | ☐ todo |
+| `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | ☐ todo |
+| `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | ☐ todo |
+| `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | ☐ todo |
+| `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | ☐ todo |
+| `e2e/master-detail.spec.ts` | 5 | `e2e/master-detail.spec.ts` | ☐ todo |
+| `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | ☐ todo |
+| `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | ☐ todo |
+| `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | ☐ todo |
+| `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | ☐ todo |
+| `e2e/seo.spec.ts` | 6 | `e2e/seo.spec.ts` | ☐ todo |
+| `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | ☐ todo |
+| `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | ☐ todo |
+| `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | ☐ todo |
+| `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | ☐ todo |
+| `e2e/helpers.ts` | — | `e2e/helpers.ts` | ☐ todo |
+
+---
+
+## 11. Docs pages (46 pages)
+
+Same slugs, titles, navigation order, headings and depth. Targets are SvelteKit routes (D3).
+
+| Slug | Title | React file | Svelte target | Examples | PropsTables | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/changelog` | Changelog | `apps/docs/src/pages/changelog.mdx` | `apps/docs/src/routes/changelog/+page.svx` | — | — | ☐ todo |
+| `/contributing` | Contributing & Support | `apps/docs/src/pages/contributing.mdx` | `apps/docs/src/routes/contributing/+page.svx` | — | — | ☐ todo |
+| `/getting-started` | Getting Started | `apps/docs/src/pages/getting-started.mdx` | `apps/docs/src/routes/getting-started/+page.svx` | BasicGrid, GridSize | — | ☐ todo |
+| `/headless` | Headless | `apps/docs/src/pages/headless.mdx` | `apps/docs/src/routes/headless/+page.svx` | Headless | 2 | ☐ todo |
+| `/hotkeys` | Hotkeys | `apps/docs/src/pages/hotkeys.mdx` | `apps/docs/src/routes/hotkeys/+page.svx` | Hotkeys | 1 | ☐ todo |
+| `/` | Overview | `apps/docs/src/pages/index.mdx` | `apps/docs/src/routes/+page.svx` | — | — | ☐ todo |
+| `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☐ todo |
+| `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☐ todo |
+| `/recipes` | Recipes | `apps/docs/src/pages/recipes.mdx` | `apps/docs/src/routes/recipes/+page.svx` | UrlState | — | ☐ todo |
+| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☐ todo |
+| `/versioning` | Versioning & Upgrading | `apps/docs/src/pages/versioning.mdx` | `apps/docs/src/routes/versioning/+page.svx` | — | — | ☐ todo |
+| `/advanced/cell-editing` | Cell Editing | `apps/docs/src/pages/advanced/cell-editing.mdx` | `apps/docs/src/routes/advanced/cell-editing/+page.svx` | CellEditing, CustomEditor, RowEditing, SpreadsheetEditing | 2 | ☐ todo |
+| `/advanced/fill-handle` | Fill Handle | `apps/docs/src/pages/advanced/fill-handle.mdx` | `apps/docs/src/routes/advanced/fill-handle/+page.svx` | FillHandle | — | ☐ todo |
+| `/advanced/master-detail` | Master-Detail | `apps/docs/src/pages/advanced/master-detail.mdx` | `apps/docs/src/routes/advanced/master-detail/+page.svx` | MasterDetail, MasterDetailForm, MasterDetailSingle | — | ☐ todo |
+| `/advanced/row-grouping` | Row Grouping & Aggregation | `apps/docs/src/pages/advanced/row-grouping.mdx` | `apps/docs/src/routes/advanced/row-grouping/+page.svx` | GroupPanelSizes, RowGroupingGrid, ServerGroupingGrid | — | ☐ todo |
+| `/api/column-def` | ColumnDef & meta | `apps/docs/src/pages/api/column-def.mdx` | `apps/docs/src/routes/api/column-def/+page.svx` | — | 1 | ☐ todo |
+| `/api/config` | GridConfig schema | `apps/docs/src/pages/api/config.mdx` | `apps/docs/src/routes/api/config/+page.svx` | ControlledConfig | 1 | ☐ todo |
+| `/api/events` | Events | `apps/docs/src/pages/api/events.mdx` | `apps/docs/src/routes/api/events/+page.svx` | — | 2 | ☐ todo |
+| `/api/props` | Props | `apps/docs/src/pages/api/props.mdx` | `apps/docs/src/routes/api/props/+page.svx` | — | 1 | ☐ todo |
+| `/api/ref` | Ref methods | `apps/docs/src/pages/api/ref.mdx` | `apps/docs/src/routes/api/ref/+page.svx` | Export | 1 | ☐ todo |
+| `/api/storage` | Storage adapter | `apps/docs/src/pages/api/storage.mdx` | `apps/docs/src/routes/api/storage/+page.svx` | ApiStorage | 1 | ☐ todo |
+| `/features/alignment` | Alignment | `apps/docs/src/pages/features/alignment.mdx` | `apps/docs/src/routes/features/alignment/+page.svx` | Alignment | — | ☐ todo |
+| `/features/cell-range` | Cell Range & Clipboard | `apps/docs/src/pages/features/cell-range.mdx` | `apps/docs/src/routes/features/cell-range/+page.svx` | CellRange | — | ☐ todo |
+| `/features/column-colors` | Column Colors | `apps/docs/src/pages/features/column-colors.mdx` | `apps/docs/src/routes/features/column-colors/+page.svx` | ColumnColors | — | ☐ todo |
+| `/features/drag-and-drop` | Drag & Drop | `apps/docs/src/pages/features/drag-and-drop.mdx` | `apps/docs/src/routes/features/drag-and-drop/+page.svx` | DragAndDrop | — | ☐ todo |
+| `/features/error-handling` | Error Handling | `apps/docs/src/pages/features/error-handling.mdx` | `apps/docs/src/routes/features/error-handling/+page.svx` | EmptyLoading, ErrorHandling | — | ☐ todo |
+| `/features/export` | Export | `apps/docs/src/pages/features/export.mdx` | `apps/docs/src/routes/features/export/+page.svx` | Export, ExportAll | 1 | ☐ todo |
+| `/features/external-controls` | External Controls | `apps/docs/src/pages/features/external-controls.mdx` | `apps/docs/src/routes/features/external-controls/+page.svx` | ExternalControls | — | ☐ todo |
+| `/features/filtering` | Filtering | `apps/docs/src/pages/features/filtering.mdx` | `apps/docs/src/routes/features/filtering/+page.svx` | Filtering, ServerFilters | 1 | ☐ todo |
+| `/features/grouped-columns` | Grouped Columns | `apps/docs/src/pages/features/grouped-columns.mdx` | `apps/docs/src/routes/features/grouped-columns/+page.svx` | GroupedColumns | — | ☐ todo |
+| `/features/header-menu` | Header Menu | `apps/docs/src/pages/features/header-menu.mdx` | `apps/docs/src/routes/features/header-menu/+page.svx` | CellMenu, HeaderMenu | 2 | ☐ todo |
+| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☐ todo |
+| `/features/infinite-scroll` | Infinite Scroll | `apps/docs/src/pages/features/infinite-scroll.mdx` | `apps/docs/src/routes/features/infinite-scroll/+page.svx` | InfiniteReactQuery, InfiniteScroll | 3 | ☐ todo |
+| `/features/pagination` | Pagination | `apps/docs/src/pages/features/pagination.mdx` | `apps/docs/src/routes/features/pagination/+page.svx` | Pagination, ServerPagination | 2 | ☐ todo |
+| `/features/persistence` | Config Persistence | `apps/docs/src/pages/features/persistence.mdx` | `apps/docs/src/routes/features/persistence/+page.svx` | Persistence | — | ☐ todo |
+| `/features/pinned-rows` | Pinned Rows | `apps/docs/src/pages/features/pinned-rows.mdx` | `apps/docs/src/routes/features/pinned-rows/+page.svx` | PinnedRows | — | ☐ todo |
+| `/features/pinning` | Pinning | `apps/docs/src/pages/features/pinning.mdx` | `apps/docs/src/routes/features/pinning/+page.svx` | Pinning | — | ☐ todo |
+| `/features/resizing` | Resizing | `apps/docs/src/pages/features/resizing.mdx` | `apps/docs/src/routes/features/resizing/+page.svx` | FitColumns, Resizing | — | ☐ todo |
+| `/features/row-drag` | Row Drag | `apps/docs/src/pages/features/row-drag.mdx` | `apps/docs/src/routes/features/row-drag/+page.svx` | RowDrag, TreeRowDrag | — | ☐ todo |
+| `/features/row-selection` | Row Selection | `apps/docs/src/pages/features/row-selection.mdx` | `apps/docs/src/routes/features/row-selection/+page.svx` | RowSelection, SelectAcrossPages | — | ☐ todo |
+| `/features/saved-views` | Saved Views | `apps/docs/src/pages/features/saved-views.mdx` | `apps/docs/src/routes/features/saved-views/+page.svx` | SavedViews | 1 | ☐ todo |
+| `/features/sidebar` | Columns Sidebar | `apps/docs/src/pages/features/sidebar.mdx` | `apps/docs/src/routes/features/sidebar/+page.svx` | Sidebar | 1 | ☐ todo |
+| `/features/sorting` | Sorting | `apps/docs/src/pages/features/sorting.mdx` | `apps/docs/src/routes/features/sorting/+page.svx` | MultiSort | — | ☐ todo |
+| `/features/toolbar` | Toolbar | `apps/docs/src/pages/features/toolbar.mdx` | `apps/docs/src/routes/features/toolbar/+page.svx` | ToolbarControls | 1 | ☐ todo |
+| `/features/tree-data` | Tree Data | `apps/docs/src/pages/features/tree-data.mdx` | `apps/docs/src/routes/features/tree-data/+page.svx` | TreeData, TreeDataOrgChart | — | ☐ todo |
+| `/features/virtualization` | Virtualization | `apps/docs/src/pages/features/virtualization.mdx` | `apps/docs/src/routes/features/virtualization/+page.svx` | Virtualization | — | ☐ todo |
+
+---
+
+## 12. Examples (62 examples + 3 support files)
+
+Each example is a real `.svelte` component running against the local package; the docs show that file's source.
+
+| React example | Svelte target (`apps/docs/src/examples/`) | Used on | Status |
+| --- | --- | --- | --- |
+| `Alignment.tsx` | `Alignment.svelte` | `/features/alignment` | ☐ todo |
+| `ApiStorage.tsx` | `ApiStorage.svelte` | `/api/storage` | ☐ todo |
+| `BasicGrid.tsx` | `BasicGrid.svelte` | `/getting-started` | ☐ todo |
+| `CellEditing.tsx` | `CellEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
+| `CellMenu.tsx` | `CellMenu.svelte` | `/features/header-menu` | ☐ todo |
+| `CellRange.tsx` | `CellRange.svelte` | `/features/cell-range` | ☐ todo |
+| `ColumnColors.tsx` | `ColumnColors.svelte` | `/features/column-colors` | ☐ todo |
+| `ControlledConfig.tsx` | `ControlledConfig.svelte` | `/api/config` | ☐ todo |
+| `CustomEditor.tsx` | `CustomEditor.svelte` | `/advanced/cell-editing` | ☐ todo |
+| `CustomTheme.tsx` | `CustomTheme.svelte` | `/theming` | ☐ todo |
+| `DragAndDrop.tsx` | `DragAndDrop.svelte` | `/features/drag-and-drop` | ☐ todo |
+| `EmptyLoading.tsx` | `EmptyLoading.svelte` | `/features/error-handling` | ☐ todo |
+| `ErrorHandling.tsx` | `ErrorHandling.svelte` | `/features/error-handling` | ☐ todo |
+| `Export.tsx` | `Export.svelte` | `/api/ref`, `/features/export` | ☐ todo |
+| `ExportAll.tsx` | `ExportAll.svelte` | `/features/export` | ☐ todo |
+| `ExternalControls.tsx` | `ExternalControls.svelte` | `/features/external-controls` | ☐ todo |
+| `FillHandle.tsx` | `FillHandle.svelte` | `/advanced/fill-handle` | ☐ todo |
+| `Filtering.tsx` | `Filtering.svelte` | `/features/filtering` | ☐ todo |
+| `FitColumns.tsx` | `FitColumns.svelte` | `/features/resizing` | ☐ todo |
+| `GridSize.tsx` | `GridSize.svelte` | `/getting-started` | ☐ todo |
+| `GroupPanelSizes.tsx` | `GroupPanelSizes.svelte` | `/advanced/row-grouping` | ☐ todo |
+| `GroupedColumns.tsx` | `GroupedColumns.svelte` | `/features/grouped-columns` | ☐ todo |
+| `HeaderMenu.tsx` | `HeaderMenu.svelte` | `/features/header-menu` | ☐ todo |
+| `Headless.tsx` | `Headless.svelte` | `/headless` | ☐ todo |
+| `Hotkeys.tsx` | `Hotkeys.svelte` | `/hotkeys` | ☐ todo |
+| `I18nRtl.tsx` | `I18nRtl.svelte` | `/features/i18n-rtl` | ☐ todo |
+| `InfiniteReactQuery.tsx` | `InfiniteSvelteQuery.svelte` | `/features/infinite-scroll` | ☐ todo |
+| `InfiniteScroll.tsx` | `InfiniteScroll.svelte` | `/features/infinite-scroll` | ☐ todo |
+| `KitchenSink.tsx` | `KitchenSink.svelte` | imported by other files | ☐ todo |
+| `KitchenSinkServer.tsx` | `KitchenSinkServer.svelte` | imported by other files | ☐ todo |
+| `MasterDetail.tsx` | `MasterDetail.svelte` | `/advanced/master-detail` | ☐ todo |
+| `MasterDetailForm.tsx` | `MasterDetailForm.svelte` | `/advanced/master-detail` | ☐ todo |
+| `MasterDetailSingle.tsx` | `MasterDetailSingle.svelte` | `/advanced/master-detail` | ☐ todo |
+| `MultiSort.tsx` | `MultiSort.svelte` | `/features/sorting` | ☐ todo |
+| `Pagination.tsx` | `Pagination.svelte` | `/features/pagination` | ☐ todo |
+| `PerfBench.tsx` | `PerfBench.svelte` | `/performance` | ☐ todo |
+| `Persistence.tsx` | `Persistence.svelte` | `/features/persistence` | ☐ todo |
+| `PinnedRows.tsx` | `PinnedRows.svelte` | `/features/pinned-rows` | ☐ todo |
+| `Pinning.tsx` | `Pinning.svelte` | `/features/pinning` | ☐ todo |
+| `Playground.tsx` | `Playground.svelte` | `/playground` | ☐ todo |
+| `QuickStart.tsx` | `QuickStart.svelte` | imported by other files | ☐ todo |
+| `Resizing.tsx` | `Resizing.svelte` | `/features/resizing` | ☐ todo |
+| `RowDrag.tsx` | `RowDrag.svelte` | `/features/row-drag` | ☐ todo |
+| `RowEditing.tsx` | `RowEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
+| `RowGroupingGrid.tsx` | `RowGroupingGrid.svelte` | `/advanced/row-grouping` | ☐ todo |
+| `RowSelection.tsx` | `RowSelection.svelte` | `/features/row-selection` | ☐ todo |
+| `SavedViews.tsx` | `SavedViews.svelte` | `/features/saved-views` | ☐ todo |
+| `SelectAcrossPages.tsx` | `SelectAcrossPages.svelte` | `/features/row-selection` | ☐ todo |
+| `ServerFilters.tsx` | `ServerFilters.svelte` | `/features/filtering` | ☐ todo |
+| `ServerGroupingGrid.tsx` | `ServerGroupingGrid.svelte` | `/advanced/row-grouping` | ☐ todo |
+| `ServerPagination.tsx` | `ServerPagination.svelte` | `/features/pagination` | ☐ todo |
+| `Sidebar.tsx` | `Sidebar.svelte` | `/features/sidebar` | ☐ todo |
+| `SpreadsheetEditing.tsx` | `SpreadsheetEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
+| `Theming.tsx` | `Theming.svelte` | `/theming` | ☐ todo |
+| `ToolbarControls.tsx` | `ToolbarControls.svelte` | `/features/toolbar` | ☐ todo |
+| `TourCustom.tsx` | `TourCustom.svelte` | imported by other files | ☐ todo |
+| `TourTree.tsx` | `TourTree.svelte` | imported by other files | ☐ todo |
+| `TreeData.tsx` | `TreeData.svelte` | `/features/tree-data` | ☐ todo |
+| `TreeDataOrgChart.tsx` | `TreeDataOrgChart.svelte` | `/features/tree-data` | ☐ todo |
+| `TreeRowDrag.tsx` | `TreeRowDrag.svelte` | `/features/row-drag` | ☐ todo |
+| `UrlState.tsx` | `UrlState.svelte` | `/recipes` | ☐ todo |
+| `Virtualization.tsx` | `Virtualization.svelte` | `/features/virtualization` | ☐ todo |
+| `columns.ts` | `columns.ts` | imported by other files | ☐ todo |
+| `mockApi.ts` | `mockApi.ts` | imported by other files | ☐ todo |
+| `toolbar.ts` | `toolbar.ts` | imported by other files | ☐ todo |
+
+---
+
+## 13. Docs site shell, scripts and brand
+
+| React file | Svelte target (`apps/docs/`) | Status |
+| --- | --- | --- |
+| `apps/docs/src/components/CodeBlock.tsx` | `src/components/CodeBlock.svelte` | ☐ todo |
+| `apps/docs/src/components/DocLayout.tsx` | `src/components/DocLayout.svelte` | ☐ todo |
+| `apps/docs/src/components/DocsSettings.tsx` | `src/components/DocsSettings.svelte` | ☐ todo |
+| `apps/docs/src/components/Example.tsx` | `src/components/Example.svelte` | ☐ todo |
+| `apps/docs/src/components/InstallTabs.tsx` | `src/components/InstallTabs.svelte` | ☐ todo |
+| `apps/docs/src/components/LiveExample.tsx` | `src/components/LiveExample.svelte` | ☐ todo |
+| `apps/docs/src/components/OtherFrameworks.tsx` | `src/components/OtherFrameworks.svelte` | ☐ todo |
+| `apps/docs/src/components/PropsTable.tsx` | `src/components/PropsTable.svelte` | ☐ todo |
+| `apps/docs/src/components/RepoLinks.tsx` | `src/components/RepoLinks.svelte` | ☐ todo |
+| `apps/docs/src/components/mdxComponents.tsx` | `mdsvex layout + component imports (`src/lib/mdsvex/`)` | ☐ todo |
+| `apps/docs/src/components/landing/Bento.tsx` | `src/components/landing/Bento.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/CodeToResult.tsx` | `src/components/landing/CodeToResult.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Community.tsx` | `src/components/landing/Community.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Comparison.tsx` | `src/components/landing/Comparison.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Frameworks.tsx` | `src/components/landing/Frameworks.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Hero.tsx` | `src/components/landing/Hero.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/LazyMount.tsx` | `src/components/landing/LazyMount.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/MiniDemos.tsx` | `src/components/landing/MiniDemos.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/PerfShowcase.tsx` | `src/components/landing/PerfShowcase.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Reveal.tsx` | `src/components/landing/Reveal.svelte` | ☐ todo |
+| `apps/docs/src/components/landing/Sponsors.tsx` | `src/components/landing/Sponsors.svelte` | ☐ todo |
+| `apps/docs/src/components/overview/FeatureTour.tsx` | `src/components/overview/FeatureTour.svelte` | ☐ todo |
+| `apps/docs/src/components/overview/LiveMarket.tsx` | `src/components/overview/LiveMarket.svelte` | ☐ todo |
+| `apps/docs/src/components/overview/Overview.tsx` | `src/components/overview/Overview.svelte` | ☐ todo |
+| `apps/docs/src/components/overview/StyledShowcase.tsx` | `src/components/overview/StyledShowcase.svelte` | ☐ todo |
+| `apps/docs/src/components/overview/market.ts` | `src/components/overview/market.ts` | ☐ todo |
+| `apps/docs/src/components/overview/overview.css` | `src/components/overview/overview.css` | ☐ todo |
+| `apps/docs/src/components/site/BrandLogo.tsx` | `src/components/site/BrandLogo.svelte` | ☐ todo |
+| `apps/docs/src/components/site/ExampleSettings.tsx` | `src/components/site/ExampleSettings.svelte` | ☐ todo |
+| `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/site/FrameworkIcon.svelte` | ☐ todo |
+| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | `src/components/site/FrameworkSwitcher.svelte` | ☐ todo |
+| `apps/docs/src/components/site/Icons.tsx` | `src/components/site/Icons.svelte` | ☐ todo |
+| `apps/docs/src/components/site/SiteFooter.tsx` | `src/components/site/SiteFooter.svelte` | ☐ todo |
+| `apps/docs/src/components/site/SiteHeader.tsx` | `src/components/site/SiteHeader.svelte` | ☐ todo |
+| `apps/docs/src/components/site/SponsorButton.tsx` | `src/components/site/SponsorButton.svelte` | ☐ todo |
+| `apps/docs/src/components/site/ThemeToggle.tsx` | `src/components/site/ThemeToggle.svelte` | ☐ todo |
+| `apps/docs/src/brand/frameworks.ts` | `src/brand/frameworks.ts` | ☐ todo |
+| `apps/docs/src/brand/gridTheme.ts` | `src/brand/gridTheme.ts` | ☐ todo |
+| `apps/docs/src/brand/links.ts` | `src/brand/links.ts` | ☐ todo |
+| `apps/docs/src/brand/sponsors.ts` | `src/brand/sponsors.ts` | ☐ todo |
+| `apps/docs/src/styles/tokens.css` | `src/styles/tokens.css` | ☐ todo |
+| `apps/docs/scripts/generate-api.ts` | `scripts/generate-api.ts` | ☐ todo |
+| `apps/docs/scripts/make-icons.mjs` | `scripts/make-icons.mjs` | ☐ todo |
+| `apps/docs/scripts/prerender.ts` | `replaced by SvelteKit prerendering (D3)` | ☐ todo |
+| `apps/docs/scripts/seo-pages.ts` | `SvelteKit prerender + `src/routes/sitemap.xml/+server.ts` + `<svelte:head>` (spec decision D3)` | ☐ todo |
+| `apps/docs/src/main.tsx` | `src/routes/+layout.svelte, +layout.ts (prerender, trailingSlash)` | ☐ todo |
+| `apps/docs/src/nav.ts` | `src/nav.ts` | ☐ todo |
+| `apps/docs/src/index.css` | `src/index.css` | ☐ todo |
+| `apps/docs/index.html` | `src/app.html` | ☐ todo |
+| `apps/docs/vite.config.ts` | `vite.config.ts + svelte.config.js` | ☐ todo |
+
+| Item | React | Svelte target | Status |
+| --- | --- | --- | --- |
+| `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3) | ☐ todo |
+| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts`, adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ☐ todo |
+| Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `brand/frameworks.ts` with `svelte`, `CURRENT_FRAMEWORK = 'svelte'`; patches for the React, Vue and Angular repos handed to the user | ☐ todo |
+| API tables generated from `types.ts` | `scripts/generate-api.ts` → `src/generated/api.json` | same script on our `types.ts` | ☐ todo |
+| Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte | ☐ todo |
