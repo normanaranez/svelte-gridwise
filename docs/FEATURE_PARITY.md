@@ -91,7 +91,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| `./styles.css` | `@gridwise/react/styles.css` (Tailwind v4 CLI, `src/styles.css`) | `@gridwise/svelte/styles.css`, same source, `@source` scans `.svelte` | ☑ done + tested |
+| `./styles.css` | `@gridwise/react/styles.css` (Tailwind v4 CLI, `src/styles.css`) | `@gridwise/svelte/styles.css`, same source, `@source` scans `.svelte` | ◐ in progress |
 | `./package.json` export | yes | yes | ☑ done + tested |
 | `svelte` export condition and shipped `.svelte` files | n/a | `@sveltejs/package` output: `types`, `svelte`, `default` conditions | ☑ done + tested |
 | ESM only, `sideEffects: ["**/*.css"]` | yes | same | ☑ done + tested |
@@ -859,7 +859,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☐ todo |
-| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☑ done + tested |
+| `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ◐ in progress |
 
 **Svelte-only tests planned:** callback props get React's exact arguments; every snippet and its arguments; `bind:this`
 exposes every `DataGridRef` member; `bind:config` (Q1); `createDataGrid` with a getter and with a plain

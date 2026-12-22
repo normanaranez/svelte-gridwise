@@ -53,6 +53,30 @@ describe('svelte-virtual contract (S1)', () => {
     expect(onsync.mock.calls.length - before).toBe(1);
   });
 
+  it('follows a new scroll element', async () => {
+    render(VirtualList, { rows: makeRows(10_000) });
+    await tick();
+    await fireEvent.click(screen.getByRole('button', { name: /^Swap scroller$/ }));
+    await tick();
+    await scrollTo(30 * 5000);
+    expect(rendered().map((el) => Number(el.dataset.index))).toContain(5000);
+  });
+
+  it('syncs once when the count and the scroll element change together', async () => {
+    const onsync = vi.fn();
+    render(VirtualList, { rows: makeRows(10_000), onsync });
+    await tick();
+    const before = onsync.mock.calls.length;
+    await fireEvent.click(screen.getByRole('button', { name: 'Swap scroller and halve rows' }));
+    await tick();
+    flushSync();
+    expect(onsync.mock.calls.length - before).toBe(1);
+    await scrollTo(30 * 4000);
+    const indexes = rendered().map((el) => Number(el.dataset.index));
+    expect(indexes).toContain(4000);
+    expect(Math.max(...indexes)).toBeLessThan(5000);
+  });
+
   it('stalls when the store value is put through $derived (the trap the grid avoids)', async () => {
     render(VirtualList, { rows: makeRows(10_000), mode: 'stalled' });
     await tick();

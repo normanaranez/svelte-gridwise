@@ -128,8 +128,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   boundaries either. Phase 4 decides whether the grid catches cell errors itself during SSR.
 - **D11 — Hotkeys** *(decided 2026-12-22, gated by the Phase 1 spike)*: `createHotkeysAttachment` on the grid root and body
   (React passes target refs; `createHotkeys` alone listens on the document), with `ignoreInputs: true`,
-  `preventDefault: false` and `conflictBehavior: 'allow'` (core 1.1 warns on conflicts by default, which two grids on one
-  page would trigger). The target filter stays in `run`. Contract tests (`tests/contracts/hotkeys.test.ts`) pin exact
+  `preventDefault: false` and `conflictBehavior: 'allow'`, as React passes for configurable actions. Core 1.1 warns
+  when the same keys are registered twice on one target (a user rebinding an action onto a taken key, React's
+  `MasterDetail` rebinding test); two grids never conflict, since each attachment has its own target. The target filter stays in `run`. Contract tests (`tests/contracts/hotkeys.test.ts`) pin exact
   modifiers (Ctrl+Meta+Z doesn't fire Mod+Z), `ignoreInputs`, `event.target` visibility, cleanup, two grids and a nested
   grid, `Shift+/` at runtime, and `formatForDisplay` strings against `@tanstack/hotkeys` 0.47's. A difference that a
   wrapper can't remove is reported, not worked around. **Verified in Phase 1**: the attachment registers with
@@ -141,7 +142,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   React's timeline, as Vue's G3 did. svelte-pacer 0.2 and react-pacer 0.24 wrap the same `@tanstack/pacer` 0.23.1 core.
 - **D13 — Virtualizer store** *(decided 2026-12-22, user)*: `createVirtualizer` is created once; components derive what they need
   (`$virtualizer.getVirtualItems()`, `getTotalSize()`), never `$derived($virtualizer)`; option changes go through
-  `setOptions` from an effect that reads the store with `get()`/`untrack`, so it can't loop. Phase 1 found that
+  `setOptions` from an effect that reads the store with `get()`/`untrack`, so it can't loop. The effect also reads the
+  scroll element and passes it to `setOptions`, because svelte-virtual reads `getScrollElement` again only there: a
+  replaced scroller (an empty-state swap, a layout change) is otherwise never watched. Phase 1 found that
   `$derived($virtualizer)` renders nothing at all, not merely stale rows. The virtualizer renders no rows on the
   server (there is no scroll element), as in React.
 - **D14 — dnd-kit** *(decided 2026-12-22, gated by the Phase 1 spike)*: start from Vue's `HeaderDndContext.vue`, `GroupPanel.vue`,
@@ -151,7 +154,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   of the sortable defaults, and the spike showed that with it on, the DOM order diverges from Svelte's state mid-drag.
   **Verified in Phase 1**, with one fix: `DragDropProvider` starts with dnd-kit's default sensors and applies its
   `sensors`/`modifiers` props in an effect that runs after the sortables bound theirs, so Enter lifted. Every provider
-  gets `manager={new DragDropManager({ sensors, modifiers })}` instead (pinned both ways in `tests/contracts/dnd.test.ts`).
+  gets `manager={new DragDropManager({ sensors, modifiers })}` **and** the same `sensors`/`modifiers` props: the effect
+  resets a given manager to dnd-kit's defaults when the props are missing, which hits headers registered later (a
+  column shown after mount). The provider never destroys a manager it was given, so the grid destroys it on unmount.
+  All three are pinned in `tests/contracts/dnd.test.ts`.
   dnd-kit sets `aria-roledescription`, `aria-describedby`, `aria-grabbed` and `aria-disabled` on the client only,
   while React's `useSortable` puts them in the server HTML. Phase 4 renders them in markup so SSR matches React.
 - **D15 — Row data** *(decided 2026-12-22, user)*: rows are held in `$state.raw` and reach TanStack and callbacks as the app's own
@@ -198,9 +204,9 @@ Docker image), and each has a mutation that the test catches.
 
 | Spike | Result | Evidence |
 | --- | --- | --- |
-| S1 Virtualizer: 10k rows virtualize and update | Pass. Derive `getVirtualItems()`; `setOptions` in an untracked effect (D13) | `tests/contracts/virtualizer.test.ts` (5), `e2e/spikes/virtualizer.spec.ts` (3) |
-| S2 dnd-kit: column drag by mouse and keyboard | Pass, with the `manager` fix (D14). 6 px threshold, Space lifts and Enter doesn't, axis lock, sibling-only drops, announcements, Escape cancels | `tests/contracts/dnd.test.ts` (3), `e2e/spikes/column-dnd.spec.ts` (7) |
-| S3 Hotkeys: isolated per grid | Pass. Two grids, a nested grid, a detail panel, exact modifiers, inputs ignored, cleanup, display strings (D11) | `tests/contracts/hotkeys.test.ts` (11) |
+| S1 Virtualizer: 10k rows virtualize and update | Pass. Derive `getVirtualItems()`; `setOptions` (count and scroll element) in an untracked effect (D13) | `tests/contracts/virtualizer.test.ts` (7), `e2e/spikes/virtualizer.spec.ts` (3) |
+| S2 dnd-kit: column drag by mouse and keyboard | Pass, with the `manager` fix (D14). 6 px threshold, Space lifts and Enter doesn't, axis lock, sibling-only drops, announcements, Escape cancels | `tests/contracts/dnd.test.ts` (7), `e2e/spikes/column-dnd.spec.ts` (9) |
+| S3 Hotkeys: isolated per grid | Pass. Two grids, a nested grid, a detail panel, exact modifiers, inputs ignored, cleanup, same-target conflicts, display strings (D11) | `tests/contracts/hotkeys.test.ts` (13) |
 | S4 Pacer: React's timelines | Pass. Same core; debounce, leading/trailing throttle, cancel on unmount (D12) | `tests/contracts/pacer.test.ts` (4) |
 | S5 SSR: renders on the server, hydrates | Pass. No DOM read on the server; server HTML equals the hydrated DOM (D21) | `tests/ssr/ssr.test.ts` (5), `e2e/spikes/hydration.spec.ts` (2) |
 | S6 Cell error boundary | Pass on the client; server needs `transformError` (D10) | `tests/contracts/boundary.test.ts` (4) |

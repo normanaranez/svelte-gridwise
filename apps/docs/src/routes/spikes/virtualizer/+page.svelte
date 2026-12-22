@@ -19,9 +19,12 @@
     overscan: 5,
   });
 
+  // svelte-virtual reads getScrollElement again only inside setOptions, so the element goes through here too
+  // (tests/contracts/virtualizer.test.ts). get() inside untrack: a subscription here would loop.
   $effect(() => {
     const n = rows.length;
-    untrack(() => get(virtualizer).setOptions({ count: n }));
+    const el = scroller;
+    untrack(() => get(virtualizer).setOptions({ count: n, getScrollElement: () => el }));
   });
 
   const items = $derived($virtualizer.getVirtualItems());

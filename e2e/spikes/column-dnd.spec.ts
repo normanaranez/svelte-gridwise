@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Spike S2: @dnd-kit/svelte 0.5 column drag keeps React's rules (6px threshold, Space lifts and Enter sorts,
-// horizontal axis lock, sibling-only drops) with Svelte owning the DOM.
+// horizontal axis lock, sibling-only drops, Escape cancels, announcements) with Svelte owning the DOM. The page records
+// what dnd-kit did (largest vertical transform, targets considered, canceled) so each rule can fail on its own.
 const header = (page: Page, id: string) => page.locator(`[data-header="${id}"]`);
 const order = async (page: Page, group: string) =>
   page.locator(`[data-group="${group}"] [data-header]`).evaluateAll((els) => els.map((e) => e.getAttribute('data-header')));
@@ -49,25 +50,49 @@ test.describe('column drag spike', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('sorted')).toHaveText('Name');
     await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Space');
-    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('starts')).toHaveText('0');
     expect(await order(page, 'root')).toEqual(['Name', 'Age', 'City']);
   });
 
+  test('Escape cancels a keyboard drag', async ({ page }) => {
+    await header(page, 'Name').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('canceled')).toHaveText('true');
+    // Poll: during the drop animation dnd-kit's feedback clone of the header is still in the row.
+    await expect.poll(() => order(page, 'root')).toEqual(['Name', 'Age', 'City']);
+  });
+
   test('vertical movement is locked out', async ({ page }) => {
-    // Straight down from Name onto the contact row: the axis lock keeps the drag on its own row.
+    // Straight down from Name onto the contact row: a drag happens, but the axis lock keeps it on its own row.
     await drag(page, 'Name', 0, 80);
+    await expect(page.getByTestId('drops')).toHaveText('1');
+    await expect(page.getByTestId('max-dy')).toHaveText('0');
     expect(await order(page, 'root')).toEqual(['Name', 'Age', 'City']);
     expect(await order(page, 'contact')).toEqual(['Email', 'Phone']);
   });
 
   test('a column only drops on its siblings', async ({ page }) => {
-    await header(page, 'Email').focus();
-    await page.keyboard.press('Space');
-    await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('Space');
-    expect(await order(page, 'contact')).toEqual(['Email', 'Phone']);
+    // Email dragged right along its own row ends nearest to City (the row above) and far from Phone: only
+    // `accept` keeps the root headers out of the targets dnd-kit considers.
+    const box = (await header(page, 'Email').boundingBox())!;
+    await drag(page, 'Email', box.width * 2.5);
+    await expect(page.getByTestId('drops')).toHaveText('1');
+    const targets = JSON.parse((await page.getByTestId('targets').textContent()) ?? '[]') as string[];
+    expect(targets.length).toBeGreaterThan(0);
+    expect(targets.every((t) => ['Email', 'Phone'].includes(t))).toBe(true);
     expect(await order(page, 'root')).toEqual(['Name', 'Age', 'City']);
+  });
+
+  test('announces lift and drop in a polite live region', async ({ page }) => {
+    const live = page.locator('[role="status"][aria-live="polite"][aria-atomic="true"]');
+    await header(page, 'Name').focus();
+    await page.keyboard.press('Space');
+    await expect(live).toHaveText('Picked up draggable item Name.');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await expect(live).toContainText('Draggable item Name was dropped');
   });
 
   test('OptimisticSortingPlugin moves Svelte-owned DOM nodes during a drag (why it stays off)', async ({ page }) => {

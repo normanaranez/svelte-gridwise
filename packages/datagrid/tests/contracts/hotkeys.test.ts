@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { formatForDisplay } from '@tanstack/svelte-hotkeys';
 import { tick } from 'svelte';
+import HotkeyGrid from './fixtures/HotkeyGrid.svelte';
 import HotkeyPage from './fixtures/HotkeyPage.svelte';
 
 function setup() {
@@ -88,12 +89,27 @@ describe('svelte-hotkeys contract (S3)', () => {
   });
 
   it('registers several grids with the same keys without conflict warnings', async () => {
+    // Each grid's attachment has its own target, and core 1.1 only compares registrations on one target.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     setup();
     await tick();
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
+
+  it.each([
+    ['allow', false],
+    ['warn', true],
+  ] as const)(
+    'rebinding an action onto a key taken on the same target, conflictBehavior %s: warns = %s',
+    async (conflictBehavior, warns) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      render(HotkeyGrid, { name: 'A', log: vi.fn(), rebind: true, conflictBehavior });
+      await tick();
+      expect(warn.mock.calls.flat().join(' ').includes('already registered')).toBe(warns);
+      warn.mockRestore();
+    },
+  );
 
   it('formats shortcuts for display the same as core 0.47 does in React', () => {
     for (const platform of ['mac', 'windows'] as const) {

@@ -7,7 +7,20 @@
   import { createHotkeysAttachment } from '@tanstack/svelte-hotkeys';
   import type { Snippet } from 'svelte';
 
-  let { name, log, detail }: { name: string; log: (entry: string) => void; detail?: Snippet } = $props();
+  let {
+    name,
+    log,
+    detail,
+    rebind = false,
+    conflictBehavior = 'allow',
+  }: {
+    name: string;
+    log: (entry: string) => void;
+    detail?: Snippet;
+    /** Binds a second action to Mod+Z on the same target, as a user rebinding an action onto a taken key does. */
+    rebind?: boolean;
+    conflictBehavior?: 'allow' | 'warn';
+  } = $props();
 
   let body = $state<HTMLElement | null>(null);
 
@@ -18,8 +31,11 @@
     log(`${name}:${action}`);
   };
 
-  const options = { ignoreInputs: true, preventDefault: false, conflictBehavior: 'allow' } as const;
+  // svelte-ignore state_referenced_locally
+  const options = { ignoreInputs: true, preventDefault: false, conflictBehavior } as const;
   const keys = createHotkeysAttachment([
+    // svelte-ignore state_referenced_locally
+    ...(rebind ? [{ hotkey: 'Mod+Z' as const, callback: run('redo'), options }] : []),
     { hotkey: 'ArrowDown', callback: run('down'), options },
     { hotkey: 'Mod+Z', callback: run('undo'), options },
     { hotkey: 'Space', callback: run('toggle'), options },
