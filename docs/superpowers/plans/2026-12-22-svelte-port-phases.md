@@ -18,7 +18,7 @@ written at its start, and a git-ignored ledger in `.superpowers/sdd/<plan>/progr
 | --- | --- | --- | --- |
 | 0 | `docs/phase-0-audit-design` | `FEATURE_PARITY.md`, `DECISIONS.md`, `CLAUDE.md`, design spec, this plan | ☑ Approved 2026-12-22 (all recommendations) |
 | 1 | `feat/phase-1-scaffold` | Monorepo, tooling, CI, spikes | ☑ All eight spikes pass (DECISIONS, "Phase 1 spike results") |
-| 2 | `feat/phase-2-core` | Copied pure modules, their tests, drift check, `types.ts` | Unit tests and drift check pass |
+| 2 | `feat/phase-2-core` | Copied pure modules, their tests, drift check, `types.ts` | ☑ Unit tests and drift check pass (62 files; `headless.ts`/`publicTypes.ts` moved to Phase 3, D24) |
 | 3 | `feat/phase-3-headless` | `createDataGrid`, data modes, config, selection, grouping, tree, editing logic, query adapter | Headless tests pass |
 | 4 | `feat/phase-4-<group>` | UI, one feature group at a time (§4 below) | Each group's parity rows are ☑ |
 | 5 | `feat/phase-5-docs` | Site shell, then pages and examples by section | Site builds; no broken links or console errors |
@@ -60,11 +60,12 @@ substitution `@tanstack/react-table` → `@tanstack/svelte-table`); `publicTypes
 
 ## Phase 3 — headless
 
-`.svelte.ts` rewrites of `warnOnce`, `useRowSelection`, `useInfiniteRows`, `useGridConfig`, `views`, `useServerGroups`,
-`useTreeData`, `useCellEditing`, `useGridVirtualizer` (store bridge), `useStickyStacks`; then `useDataGrid.svelte.ts`
-(`createDataGrid`) and `svelteQuery.svelte.ts` (`createGridInfiniteQuery`). Twins: `useGridConfig`, `useInfiniteRows`,
-`views`, `selection`, `selectionPerf`, `HeadlessHistory` (headless block), `ReactQueryAdapter`, SSR "no fetch, no
-storage".
+Svelte ports of `useRowSelection`, `useInfiniteRows`, `useGridConfig`, `views`, `useServerGroups`, `useTreeData`,
+`useCellEditing`, `useGridVirtualizer` (store bridge), `useStickyStacks` (`.svelte.ts` where runes are needed; a file a
+copied module imports keeps its `.ts` path, D22); then `useDataGrid.svelte.ts` (`createDataGrid`) and
+`svelteQuery.svelte.ts` (`createGridInfiniteQuery`); `headless.ts` and `publicTypes.ts` (D24). Twins: `useGridConfig`,
+`useInfiniteRows`, `views`, `selection`, `selectionPerf`, `describeFilter`, `publicSurface`, `publicTypes`,
+`HeadlessHistory` (headless block), `ReactQueryAdapter`, SSR "no fetch, no storage".
 
 ## Phase 4 — UI feature groups (one session per one to three groups)
 

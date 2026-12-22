@@ -197,6 +197,22 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   the live DOM after hydration (comments, whitespace and dnd-kit's client-only attributes stripped). Phase 4 reuses it
   for every page with a grid.
 
+- **D22 — React hook files keep their `.ts` path when the Svelte port needs no runes** *(Phase 2)*: copied modules
+  import React's paths (`../../core/warnOnce`, `../selection/useRowSelection`, `../../features/hotkeys/useGridHotkeys`,
+  `../persistence/views`, `../../features/i18n/LocaleProvider`), and an import of `./x` never resolves to
+  `x.svelte.ts`. So such a file stays plain `.ts` and the importers stay byte-identical. Phase 2 holds each file's pure
+  half as a recorded drift `patch` (the React hook cut off); the later phase that ports the hook adds it as a plain
+  function (getters, attachments, `getContext` need no runes) or, if it needs runes, puts that part in a `.svelte.ts`
+  sibling and records a one-line patch in each importer. `LocaleProvider.tsx` becomes `LocaleProvider.ts`.
+- **D23 — Messages copied from React keep `[GridWise]`** *(Phase 2)*: React's pure modules warn with the neutral
+  `[GridWise]` (`config.ts`), so the copies do too; only Svelte-written code uses `[svelte-gridwise]` (D17), as Vue's
+  copies keep `[GridWise]` and its composables say `[vue-gridwise]`.
+- **D24 — `headless.ts`, `publicTypes.ts` and their surface tests move to Phase 3** *(Phase 2)*: Phase 0 listed both
+  files as byte-identical copies, but `headless.ts` exports `useDataGrid` (renamed `createDataGrid` by D1) and both
+  re-export types from hook files. They land with the hooks, as do the hook tests `publicSurface`, `publicTypes`,
+  `describeFilter`, `selection`, `selectionPerf`, `useGridConfig`, `useInfiniteRows` and `views`. Until then
+  `tests/unit/entries.test.ts` pins the main entry's pure runtime exports by React's names.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
