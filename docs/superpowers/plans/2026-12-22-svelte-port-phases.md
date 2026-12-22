@@ -19,7 +19,7 @@ written at its start, and a git-ignored ledger in `.superpowers/sdd/<plan>/progr
 | 0 | `docs/phase-0-audit-design` | `FEATURE_PARITY.md`, `DECISIONS.md`, `CLAUDE.md`, design spec, this plan | ☑ Approved 2026-12-22 (all recommendations) |
 | 1 | `feat/phase-1-scaffold` | Monorepo, tooling, CI, spikes | ☑ All eight spikes pass (DECISIONS, "Phase 1 spike results") |
 | 2 | `feat/phase-2-core` | Copied pure modules, their tests, drift check, `types.ts` | ☑ Unit tests and drift check pass (62 files; `headless.ts`/`publicTypes.ts` moved to Phase 3, D24) |
-| 3 | `feat/phase-3-headless` | `createDataGrid`, data modes, config, selection, grouping, tree, editing logic, query adapter | Headless tests pass |
+| 3 | `feat/phase-3-headless` | `createDataGrid`, data modes, config, selection, grouping, tree, editing logic, query adapter | ☑ Headless twins pass (D25–D28; `describeFilter`, HeadlessHistory's ref block and the virtualizer/sticky-stack hooks move to Phase 4) |
 | 4 | `feat/phase-4-<group>` | UI, one feature group at a time (§4 below) | Each group's parity rows are ☑ |
 | 5 | `feat/phase-5-docs` | Site shell, then pages and examples by section | Site builds; no broken links or console errors |
 | 6 | `feat/phase-6-release-prep` | E2E, axe, visual, size, bench, README, repro template | The full check is green |
