@@ -176,7 +176,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
   (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one
-  Vite build per entry (`size/entries/*.ts`) with code splitting off and `svelte` external, and `size-limit` measures
+  Vite build per entry (`size/entries/*.ts`) with `svelte` external (code splitting off until D34, which measures lazy
+  chunks apart), and `size-limit` measures
   each output, brotli. A multi-entry build split shared code into chunks the `file` preset doesn't count.
   Same method, the runtime dependencies React's grid imports: React 63.89 kB, Svelte 83.82 kB (+19.9 kB):
 
@@ -336,6 +337,17 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   controlled like the selection checkbox (D32). The panel shown (`chosenTab`) reads `sidebar.defaultTab` once, as
   React's `useState` does. The row-groups section (group 9) and the Views panel's content (group 7) join with their
   groups; until then the Views tab shows its title and an empty panel.
+
+- **D34 — Phase 4 group 6: export** *(Phase 4)*: `ExportMenu.svelte` is React's, inside the toolbar, so the menu
+  (and Mod+E, group 16) needs the toolbar, as in React. Its format and scope read their first value once, as React's
+  `useState` does. `exportData` reads the columns, rows, selection, config and `getRowId` untracked when it is called
+  (React's callback sees its last render), then awaits `fetchAllForExport` outside that snapshot, so progress updates
+  and Cancel work while it runs. The Excel writer stays a lazy `import()`. React has no component tests of the export
+  menu or `exportData` beyond the grouping, pinned-row and editing twins (groups 8, 9, 13); `Export.test.ts` covers
+  them here. The toolbar's 'shows each control' twin and the export-shortcut twin wait for the shortcuts button and
+  hotkeys (group 16). Size (D19): the measured build no longer inlines lazy imports, which had added the Excel writer
+  (21 kB) to the eager bundle; the entry plus the chunks it imports statically (`eager-*`, e.g. `exportModel`) is
+  "DataGrid (all features)", and the lazy chunks get their own line.
 
 ## Phase 1 spike results (2026-12-22)
 

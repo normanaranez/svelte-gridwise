@@ -161,6 +161,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-24: The popover refocuses in `requestAnimationFrame`, so in tests a `userEvent.click` into one of its inputs right after opening loses focus to the first control a frame later. Wait one frame after opening (`openFilter` in `Filters.test.ts`).
 - 2026-12-24: Hydration removes inputs' `value` attributes (keeping the property) in an idle task, so the first `<input>` on a docs page broke the server-vs-live HTML comparison. `e2e/spikes/hydration.spec.ts` drops input `value` attributes and compares the values separately.
 - 2026-12-24: Svelte keeps the whitespace between a button's tags and its children, so a formatted `<button>\n  <span>…` has `textContent` ` Mine ` (React's JSX drops it), and twins comparing item text failed. Write children flush against the tags where text is compared (`MenuList.svelte`).
+- 2026-12-24: The size build's `codeSplitting: false` inlined the lazy `import()` of the Excel writer, so the eager bundle grew 21 kB the moment export landed. Split chunks and count the entry plus its static imports (`size/build.mjs` renames them `eager-*`); lazy chunks get their own `.size-limit.json` line.
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

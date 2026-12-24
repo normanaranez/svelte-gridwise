@@ -1,7 +1,6 @@
 <!--
   React's `CellMenu.tsx`: the grid's right-click menu on a cell (`cellContextMenu`). It stays mounted with a nullable
-  target (a portalled popover must be alone in its block, `portal.ts`) and builds its entries only while open. The
-  Export CSV / Excel entries join with export (group 6, FEATURE_PARITY §7).
+  target (a portalled popover must be alone in its block, `portal.ts`) and builds its entries only while open.
 -->
 <script lang="ts" module>
   import type { GridColumnMeta } from '../../types';
@@ -86,6 +85,10 @@
     if (meta?.resizable !== false) {
       items.push({ id: 'autosize', label: t.autosizeColumn, icon: 'columns', separatorBefore: meta?.pinnable === false, onSelect: () => ui.autosize([id]) });
     }
+    items.push(
+      { id: 'exportCsv', label: t.exportCsv, icon: 'download', separatorBefore: true, onSelect: () => void ui.exportData({ format: 'csv' }) },
+      { id: 'exportExcel', label: t.exportExcel, onSelect: () => void ui.exportData({ format: 'xlsx' }) },
+    );
 
     const custom = ui.getContextMenuItems;
     // Untracked: an app callback that writes its own state would throw inside this `$derived` (headerMenuItems.ts).
