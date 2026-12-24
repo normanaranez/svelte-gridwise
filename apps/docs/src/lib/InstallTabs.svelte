@@ -97,7 +97,7 @@
     {/each}
   </div>
   <div role="tabpanel" id="{uid}-panel" aria-labelledby="{uid}-tab-{pm}" class="flex items-center gap-3 px-4 py-3">
-    <code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-heading"
+    <code class="min-w-0 flex-1 font-mono text-sm break-words text-heading"
       ><span aria-hidden="true" class="me-2 text-gw-blue-700 select-none dark:text-gw-mint-400">$</span>{command}</code
     >
     <button

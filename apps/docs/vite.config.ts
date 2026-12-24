@@ -5,6 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
 import { createHighlighter } from 'shiki';
+import { colorReplacements, untabbablePre } from './src/lib/highlight.ts';
 import { defineConfig } from 'vite';
 
 // Fenced code in .svx pages is highlighted here, at build time, with React's two shiki themes at once: light inline,
@@ -14,7 +15,14 @@ const shiki = await createHighlighter({ themes: ['github-light', 'github-dark'],
 const highlight = (code: string, { lang, inline }: { lang: string; inline: boolean }) =>
   inline
     ? null
-    : shiki.codeToHtml(code, { lang: LANGS.includes(lang) ? lang : 'text', themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light' });
+    : shiki.codeToHtml(code, {
+        lang: LANGS.includes(lang) ? lang : 'text',
+        themes: { light: 'github-light', dark: 'github-dark' },
+        defaultColor: 'light',
+        colorReplacements,
+        // CodeBlock's scrolling box is the tab stop; shiki's <pre tabindex="0"> warned once per block at build.
+        transformers: [untabbablePre],
+      });
 
 const lib = (file: string) => fileURLToPath(new URL(`../../packages/datagrid/src/${file}`, import.meta.url));
 

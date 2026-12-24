@@ -1,0 +1,166 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test';
+import { startDocsServer } from '../apps/docs/scripts/server.mjs';
+import { statusOf } from '../apps/docs/src/featureStatus';
+import { pages, siteUrl } from '../apps/docs/src/nav';
+
+// The docs site's quality gate (Step B): every page in the nav, as GitHub Pages serves the public build under the
+// repo's base path. A page answers 200, logs no console or page errors, links only to pages that exist, and passes
+// axe in light and dark; a coming-soon page is noindex and out of the sitemap. A link written as `/features/x`
+// instead of with `href()` misses the base path and fails here, which a crawl at the root would never see.
+const BASE = '/svelte-gridwise';
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+const MOBILE = { width: 390, height: 844 };
+const DESKTOP = { width: 1400, height: 900 };
+
+// The webServer command builds the public site (no spike pages) into build-public with DOCS_BASE=/svelte-gridwise;
+// each worker serves it the way Pages does (scripts/server.mjs: unknown paths are 404).
+const test = base.extend<object, { site: string }>({
+  site: [
+    // oxlint-disable-next-line no-empty-pattern -- Playwright fixtures take their dependencies destructured.
+    async ({}, use) => {
+      const server = await startDocsServer({ root: 'build-public', port: 0, base: BASE });
+      await use(server.url);
+      await server.close();
+    },
+    { scope: 'worker' },
+  ],
+});
+
+/** Links already checked by this worker: most pages share the header, nav and footer. */
+const checkedLinks = new Map<string, number>();
+
+async function checkLinks(page: Page, request: APIRequestContext, site: string) {
+  const { origin } = new URL(site);
+  const hrefs = await page.locator('a[href]').evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).href))]);
+  const bad: string[] = [];
+  for (const href of hrefs) {
+    const url = new URL(href);
+    if (url.origin !== origin) continue;
+    url.hash = '';
+    const key = url.href;
+    let status = checkedLinks.get(key);
+    if (status === undefined) {
+      status = (await request.get(key, { maxRedirects: 0 })).status();
+      checkedLinks.set(key, status);
+    }
+    if (status !== 200 || !url.pathname.startsWith(BASE)) bad.push(`${url.pathname} → ${status}`);
+  }
+  expect(bad, 'internal links that do not resolve under the base path').toEqual([]);
+}
+
+async function axe(page: Page, mode: 'light' | 'dark') {
+  await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+  // Examples hide on a dark page until they have their colour mode (app.css); scan them once they show.
+  await expect(page.locator('[data-example-demo]:not([data-theme-ready])')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  const found = results.violations.map((v) => `${mode} ${v.id}: ${v.help} — ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+  expect(found).toEqual([]);
+}
+
+async function checkPage(page: Page, request: APIRequestContext, site: string, slug: string) {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => errors.push(`page: ${e.message}`));
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+
+  const res = await page.goto(`${site}/${slug}`);
+  expect(res?.status()).toBe(200);
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('h1').first()).toBeVisible();
+
+  const robots = page.locator('meta[name="robots"]');
+  if (statusOf(slug) === 'soon') await expect(robots).toHaveAttribute('content', 'noindex');
+  else await expect(robots).toHaveCount(0);
+
+  await checkLinks(page, request, site);
+  await axe(page, 'light');
+  await axe(page, 'dark');
+  expect(errors).toEqual([]);
+}
+
+const label = (slug: string) => `/${slug}`;
+
+test.describe('docs site at 1400px', () => {
+  test.use({ viewport: DESKTOP });
+  for (const { slug } of pages) {
+    test(`${label(slug)} loads cleanly, links resolve and axe passes in light and dark`, async ({ page, request, site }) => {
+      await checkPage(page, request, site, slug);
+    });
+  }
+});
+
+test.describe('docs site at 390px', () => {
+  test.use({ viewport: MOBILE });
+  for (const { slug, layout } of pages.slice(0, 10)) {
+    test(`${label(slug)} loads cleanly with the nav collapsed`, async ({ page, request, site }) => {
+      await checkPage(page, request, site, slug);
+      await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+      // Full-width pages (overview, playground) have no side nav at any width.
+      const sideNav = page.getByRole('navigation', { name: 'Documentation' });
+      if (layout === 'full') await expect(sideNav).toHaveCount(0);
+      else await expect(sideNav).toBeHidden();
+    });
+  }
+});
+
+test('the sitemap lists exactly the ready pages, under the site URL', async ({ request, site }) => {
+  const res = await request.get(`${site}/sitemap.xml`);
+  expect(res.status()).toBe(200);
+  const locs = [...(await res.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!).sort();
+  const ready = pages.filter((p) => statusOf(p.slug) === 'ready').map((p) => `${siteUrl}${p.slug}`).sort();
+  expect(locs).toEqual(ready);
+  expect(pages.some((p) => statusOf(p.slug) === 'soon')).toBe(true);
+});
+
+test('a link written without the base path fails the crawl', async ({ request, site }) => {
+  // What `<a href="/features/sorting">` in a page would point at: the host root, not the site.
+  const { origin } = new URL(site);
+  expect((await request.get(`${origin}/features/sorting`)).status()).toBe(404);
+  expect((await request.get(`${site}/features/sorting`)).status()).toBe(200);
+});
+
+test('a dark page hides its prerendered examples until they have their colour mode', async ({ page, site }) => {
+  // The examples are prerendered light; scripts blocked, the page stays as the server and app.html's script left it.
+  await page.addInitScript(() => localStorage.setItem('docs:mode', 'dark'));
+  await page.route('**/_app/**/*.js', (route) => route.abort());
+  await page.goto(`${site}/features/sorting`);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const demo = page.locator('[data-example-demo]').first();
+  await expect(demo.locator('.dg-root').first()).toHaveAttribute('data-dg-mode', 'light');
+  await expect(demo).toHaveCSS('visibility', 'hidden');
+  // With scripts, the example takes the dark mode and shows.
+  await page.unrouteAll();
+  await page.reload();
+  await expect(demo).toHaveCSS('visibility', 'visible');
+  await expect(demo.locator('.dg-root').first()).toHaveAttribute('data-dg-mode', 'dark');
+});
+
+test('the external controls example drives the grid through bind:this', async ({ page, site }) => {
+  await page.goto(`${site}/features/external-controls`);
+  const example = page.locator('[data-example="ExternalControls"]');
+  const grid = example.getByRole('grid');
+  await expect(grid.locator('[data-row-id]').first()).toBeVisible();
+  await expect(example.getByRole('button', { name: 'Shortcuts' })).toHaveCount(0);
+
+  // A layout change (sorting) reaches the app's Undo button through onConfigChange.
+  const undo = example.getByRole('button', { name: 'Undo', exact: true });
+  await expect(undo).toBeDisabled();
+  await grid.getByRole('columnheader', { name: /^First name/ }).click();
+  await expect(undo).toBeEnabled();
+
+  await example.getByRole('searchbox', { name: 'Search people' }).fill('zzzz-nobody');
+  await expect(grid.locator('[data-row-id]')).toHaveCount(0);
+  await example.getByRole('searchbox', { name: 'Search people' }).fill('');
+
+  await example.getByRole('button', { name: 'Save view' }).click();
+  await expect(example.getByRole('combobox', { name: 'Saved view' })).toHaveValue(/.+/);
+  await expect(example.getByRole('option', { name: 'View 1' })).toHaveCount(1);
+
+  await example.getByRole('button', { name: 'Filters', exact: true }).click();
+  await expect(example.locator('[data-dg-sidebar]')).toBeVisible();
+});

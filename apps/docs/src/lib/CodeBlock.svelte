@@ -41,11 +41,13 @@
     class="gw-glass absolute end-2 top-2 z-10 rounded-md border border-line px-2 py-1 text-xs font-medium text-heading opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
     >{copied ? 'Copied' : 'Copy'}</button
   >
-  {#if children}
-    <div class="overflow-auto [&>pre]:p-4">{@render children()}</div>
-  {:else if html}
-    <div class="overflow-auto [&>pre]:p-4">{@html html}</div>
-  {:else}
-    <pre class="overflow-auto bg-surface p-4"><code>{code}</code></pre>
-  {/if}
+  <!--
+    The scrolling box takes the keyboard focus so long lines can be scrolled without a mouse (axe's
+    scrollable-region-focusable), in place of the tabindex shiki puts on its <pre> (removed in highlight.ts and
+    vite.config.ts: inside the compiled pages it warned once per block, and two tab stops per block is one too many).
+  -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="overflow-auto focus-visible:-outline-offset-2 [&>pre]:p-4" tabindex="0">
+    {#if children}{@render children()}{:else if html}{@html html}{:else}<pre class="bg-surface"><code>{code}</code></pre>{/if}
+  </div>
 </div>

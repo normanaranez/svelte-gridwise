@@ -19,7 +19,9 @@
 {#if !entry}
   <p class="text-rose-600">Unknown type “{of}”.</p>
 {:else}
-  <div class="not-prose my-4 overflow-x-auto rounded-lg border border-line" data-props-table={of}>
+  <!-- A wide table scrolls in this box, which takes the focus so the keyboard can scroll it (axe scrollable-region-focusable). -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="not-prose my-4 overflow-x-auto rounded-lg border border-line focus-visible:-outline-offset-2" data-props-table={of} tabindex="0">
     <table class="w-full text-sm">
       <caption class="sr-only">{of}</caption>
       <thead class="bg-surface text-start text-heading">

@@ -14,6 +14,11 @@ class Theme {
   /** What the reader chose; `system` follows the OS. */
   preference = $state<ColorPreference>('system');
   #systemDark = $state(false);
+  /**
+   * Whether `mode` is the reader's real choice yet. Until the layout mounts it is the server's default (light), so
+   * the example frame hides prerendered grids on a dark page until then (app.css) rather than flash them light.
+   */
+  started = $state(false);
   /** The mode in effect right now; examples pass it to `<DataGrid colorMode>`. */
   readonly mode: ColorMode = $derived(this.preference === 'system' ? (this.#systemDark ? 'dark' : 'light') : this.preference);
 
@@ -32,6 +37,7 @@ class Theme {
     };
     onChange();
     mq.addEventListener('change', onChange);
+    this.started = true;
     return () => mq.removeEventListener('change', onChange);
   }
 

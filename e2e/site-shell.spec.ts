@@ -81,8 +81,9 @@ test.describe('site shell', () => {
   });
 
   test('the public build (no VITE_DOCS_SPIKES) answers the spike pages with a 404', async ({ request }) => {
-    // The webServer command builds the public site into apps/docs/build-public before the e2e build (with spikes).
-    const server = await startDocsServer({ root: 'build-public', port: 0 });
+    // The webServer command builds the public site into apps/docs/build-public, under the Pages base path, before the
+    // e2e build (with spikes).
+    const server = await startDocsServer({ root: 'build-public', port: 0, base: '/svelte-gridwise' });
     try {
       const res = await request.get(`${server.url}/spikes/virtualizer`);
       expect(res.status()).toBe(404);

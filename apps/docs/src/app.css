@@ -135,7 +135,9 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* none, not the usual 0.01ms: the initial transition-property is `all`, so a duration alone made every element
+       transition every property, and a theme switch repainted text a frame late (axe saw light text on dark). */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -147,6 +149,15 @@
   background: var(--gw-surface-2);
   box-shadow: var(--gw-shadow-card);
 }
+/*
+ * Examples are prerendered in the light colour mode: the server can't know the reader's theme, and the grid sets its
+ * colours inline from `colorMode`. On a dark page they stay hidden (keeping their space) until the site's theme has
+ * started and they have their real mode, instead of flashing light. Without scripts the page stays light (app.html).
+ */
+[data-theme='dark'] [data-example-demo]:not([data-theme-ready]) {
+  visibility: hidden;
+}
+
 [data-theme='dark'] .gw-card {
   background: var(--gw-gradient-card);
 }
@@ -203,7 +214,7 @@
 }
 /* Markdown tables only: PropsTable styles its own (it sits in .not-prose). */
 .prose-docs table:not(.not-prose *) {
-  @apply my-5 block w-full overflow-x-auto border-collapse text-sm;
+  @apply w-full border-collapse text-sm;
 }
 .prose-docs table:not(.not-prose *) th,
 .prose-docs table:not(.not-prose *) td {

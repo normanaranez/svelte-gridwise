@@ -57,7 +57,7 @@
       </div>
     </div>
     {#if tab === 'preview'}
-      <div class="bg-page p-3 sm:p-4"><Demo /></div>
+      <div class="bg-page p-3 sm:p-4" data-example-demo data-theme-ready={theme.started || undefined}><Demo /></div>
     {:else}
       <div class="px-4"><CodeBlock code={source} /></div>
     {/if}
