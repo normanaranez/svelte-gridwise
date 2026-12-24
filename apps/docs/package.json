@@ -7,11 +7,12 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "pnpm api && vite dev",
+    "build": "pnpm api && vite build",
     "preview": "node scripts/serve.mjs",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api": "node scripts/generate-api.ts"
   },
   "dependencies": {
     "@dnd-kit/abstract": "0.5.4",
@@ -37,6 +38,7 @@
     "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "typescript5": "npm:typescript@5.9.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }

@@ -190,14 +190,15 @@
   @apply rounded-md border border-line bg-surface px-1.5 py-0.5 text-[0.85em];
   color: var(--gw-heading);
 }
-.prose-docs table {
+/* Markdown tables only: PropsTable styles its own (it sits in .not-prose). */
+.prose-docs table:not(.not-prose *) {
   @apply my-5 block w-full overflow-x-auto border-collapse text-sm;
 }
-.prose-docs table th,
-.prose-docs table td {
+.prose-docs table:not(.not-prose *) th,
+.prose-docs table:not(.not-prose *) td {
   @apply border border-line px-3 py-2 text-start align-top;
 }
-.prose-docs table th {
+.prose-docs table:not(.not-prose *) th {
   @apply bg-surface font-semibold;
   color: var(--gw-heading);
 }

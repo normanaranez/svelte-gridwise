@@ -35,6 +35,7 @@ recommendation on 2026-12-22 ("approve all recommendations"), including the answ
 | `write-excel-file` ^4.1 | same | ^4.1.10 | Framework-free; kept behind a lazy `import()` |
 | Testing Library React | `@testing-library/svelte` | ^5.4.2 | Official counterpart; same queries keep assertions identical |
 | MDX + React | mdsvex | ^1.2.0 | MDX has no Svelte runtime; mdsvex is Svelte's Markdown-with-components preprocessor |
+| `typescript5` (`npm:typescript@5.9.3`, docs dev) | same | `5.9.3` | Docs only, as React's: `scripts/generate-api.ts` reads `types.ts` with the compiler API, which TypeScript 7 doesn't have. `src/generated/api.json` is committed (typecheck runs before build in CI) and a test checks it is current |
 
 - **`svelte` peer range: `^5.56.0`** *(decided; raised from `^5.40.0` on 2026-12-24 before the first release)*: apps
   compile the shipped `.svelte` files with their own Svelte, so the minimum is the oldest compiler that accepts our
