@@ -32,8 +32,8 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | Test files (816 tests) + 2 helpers | 56 | §9 |
 | E2E specs (103 tests) + helpers | 26 | §10 |
 | Docs pages | 46 | §11 |
-| Examples + support files | 62 + 3 | §12 |
-| Docs shell, scripts and brand files | 55 | §13 |
+| Examples + support files | 62 + 3 (+ 3 Svelte-only component files) | §12 |
+| Docs shell, scripts and brand files, site items | 50 + 8 | §13 |
 
 > Counts of tests are static (`it(` / `test(` calls). A few specs generate tests in loops (`a11y`, `visual`), so the
 > runtime count is higher; each twin must match React's runtime count, checked when the spec is ported.
@@ -912,192 +912,228 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 
 ## 11. Docs pages (46 pages)
 
-Same slugs, titles, navigation order, headings and depth. Targets are SvelteKit routes (D3).
+Same slugs, titles, navigation order, headings and depth. Targets are SvelteKit routes (D3); structure, statuses and
+tests in D44. Ticked = the page exists, its status in `apps/docs/src/featureStatus.ts` is `ready`, and
+`e2e/site.spec.ts` loads it from the public build under `/svelte-gridwise` (200, no console or page errors, every
+internal link resolves, axe in light and dark; the first ten again at 390px). `apps/docs/tests/nav.test.ts` pins the
+46 slugs, titles, sections and order. Unfinished parts of ready pages sit in `<Soon>` callouts (the
+`featureStatus` test scans every ready page for unfinished names outside one).
 
 | Slug | Title | React file | Svelte target | Examples | PropsTables | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/changelog` | Changelog | `apps/docs/src/pages/changelog.mdx` | `apps/docs/src/routes/changelog/+page.svx` | — | — | ☐ todo |
-| `/contributing` | Contributing & Support | `apps/docs/src/pages/contributing.mdx` | `apps/docs/src/routes/contributing/+page.svx` | — | — | ☐ todo |
-| `/getting-started` | Getting Started | `apps/docs/src/pages/getting-started.mdx` | `apps/docs/src/routes/getting-started/+page.svx` | BasicGrid, GridSize | — | ☐ todo |
-| `/headless` | Headless | `apps/docs/src/pages/headless.mdx` | `apps/docs/src/routes/headless/+page.svx` | Headless | 2 | ☐ todo |
-| `/hotkeys` | Hotkeys | `apps/docs/src/pages/hotkeys.mdx` | `apps/docs/src/routes/hotkeys/+page.svx` | Hotkeys | 1 | ☐ todo |
-| `/` | Overview | `apps/docs/src/pages/index.mdx` | `apps/docs/src/routes/+page.svx` | — | — | ☐ todo |
-| `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☐ todo |
-| `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☐ todo |
-| `/recipes` | Recipes | `apps/docs/src/pages/recipes.mdx` | `apps/docs/src/routes/recipes/+page.svx` | UrlState | — | ☐ todo |
-| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☐ todo |
-| `/versioning` | Versioning & Upgrading | `apps/docs/src/pages/versioning.mdx` | `apps/docs/src/routes/versioning/+page.svx` | — | — | ☐ todo |
-| `/advanced/cell-editing` | Cell Editing | `apps/docs/src/pages/advanced/cell-editing.mdx` | `apps/docs/src/routes/advanced/cell-editing/+page.svx` | CellEditing, CustomEditor, RowEditing, SpreadsheetEditing | 2 | ☐ todo |
-| `/advanced/fill-handle` | Fill Handle | `apps/docs/src/pages/advanced/fill-handle.mdx` | `apps/docs/src/routes/advanced/fill-handle/+page.svx` | FillHandle | — | ☐ todo |
-| `/advanced/master-detail` | Master-Detail | `apps/docs/src/pages/advanced/master-detail.mdx` | `apps/docs/src/routes/advanced/master-detail/+page.svx` | MasterDetail, MasterDetailForm, MasterDetailSingle | — | ☐ todo |
-| `/advanced/row-grouping` | Row Grouping & Aggregation | `apps/docs/src/pages/advanced/row-grouping.mdx` | `apps/docs/src/routes/advanced/row-grouping/+page.svx` | GroupPanelSizes, RowGroupingGrid, ServerGroupingGrid | — | ☐ todo |
-| `/api/column-def` | ColumnDef & meta | `apps/docs/src/pages/api/column-def.mdx` | `apps/docs/src/routes/api/column-def/+page.svx` | — | 1 | ☐ todo |
-| `/api/config` | GridConfig schema | `apps/docs/src/pages/api/config.mdx` | `apps/docs/src/routes/api/config/+page.svx` | ControlledConfig | 1 | ☐ todo |
-| `/api/events` | Events | `apps/docs/src/pages/api/events.mdx` | `apps/docs/src/routes/api/events/+page.svx` | — | 2 | ☐ todo |
-| `/api/props` | Props | `apps/docs/src/pages/api/props.mdx` | `apps/docs/src/routes/api/props/+page.svx` | — | 1 | ☐ todo |
-| `/api/ref` | Ref methods | `apps/docs/src/pages/api/ref.mdx` | `apps/docs/src/routes/api/ref/+page.svx` | Export | 1 | ☐ todo |
-| `/api/storage` | Storage adapter | `apps/docs/src/pages/api/storage.mdx` | `apps/docs/src/routes/api/storage/+page.svx` | ApiStorage | 1 | ☐ todo |
-| `/features/alignment` | Alignment | `apps/docs/src/pages/features/alignment.mdx` | `apps/docs/src/routes/features/alignment/+page.svx` | Alignment | — | ☐ todo |
-| `/features/cell-range` | Cell Range & Clipboard | `apps/docs/src/pages/features/cell-range.mdx` | `apps/docs/src/routes/features/cell-range/+page.svx` | CellRange | — | ☐ todo |
-| `/features/column-colors` | Column Colors | `apps/docs/src/pages/features/column-colors.mdx` | `apps/docs/src/routes/features/column-colors/+page.svx` | ColumnColors | — | ☐ todo |
-| `/features/drag-and-drop` | Drag & Drop | `apps/docs/src/pages/features/drag-and-drop.mdx` | `apps/docs/src/routes/features/drag-and-drop/+page.svx` | DragAndDrop | — | ☐ todo |
-| `/features/error-handling` | Error Handling | `apps/docs/src/pages/features/error-handling.mdx` | `apps/docs/src/routes/features/error-handling/+page.svx` | EmptyLoading, ErrorHandling | — | ☐ todo |
-| `/features/export` | Export | `apps/docs/src/pages/features/export.mdx` | `apps/docs/src/routes/features/export/+page.svx` | Export, ExportAll | 1 | ☐ todo |
-| `/features/external-controls` | External Controls | `apps/docs/src/pages/features/external-controls.mdx` | `apps/docs/src/routes/features/external-controls/+page.svx` | ExternalControls | — | ☐ todo |
-| `/features/filtering` | Filtering | `apps/docs/src/pages/features/filtering.mdx` | `apps/docs/src/routes/features/filtering/+page.svx` | Filtering, ServerFilters | 1 | ☐ todo |
-| `/features/grouped-columns` | Grouped Columns | `apps/docs/src/pages/features/grouped-columns.mdx` | `apps/docs/src/routes/features/grouped-columns/+page.svx` | GroupedColumns | — | ☐ todo |
-| `/features/header-menu` | Header Menu | `apps/docs/src/pages/features/header-menu.mdx` | `apps/docs/src/routes/features/header-menu/+page.svx` | CellMenu, HeaderMenu | 2 | ☐ todo |
-| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☐ todo |
-| `/features/infinite-scroll` | Infinite Scroll | `apps/docs/src/pages/features/infinite-scroll.mdx` | `apps/docs/src/routes/features/infinite-scroll/+page.svx` | InfiniteReactQuery, InfiniteScroll | 3 | ☐ todo |
-| `/features/pagination` | Pagination | `apps/docs/src/pages/features/pagination.mdx` | `apps/docs/src/routes/features/pagination/+page.svx` | Pagination, ServerPagination | 2 | ☐ todo |
-| `/features/persistence` | Config Persistence | `apps/docs/src/pages/features/persistence.mdx` | `apps/docs/src/routes/features/persistence/+page.svx` | Persistence | — | ☐ todo |
-| `/features/pinned-rows` | Pinned Rows | `apps/docs/src/pages/features/pinned-rows.mdx` | `apps/docs/src/routes/features/pinned-rows/+page.svx` | PinnedRows | — | ☐ todo |
-| `/features/pinning` | Pinning | `apps/docs/src/pages/features/pinning.mdx` | `apps/docs/src/routes/features/pinning/+page.svx` | Pinning | — | ☐ todo |
-| `/features/resizing` | Resizing | `apps/docs/src/pages/features/resizing.mdx` | `apps/docs/src/routes/features/resizing/+page.svx` | FitColumns, Resizing | — | ☐ todo |
-| `/features/row-drag` | Row Drag | `apps/docs/src/pages/features/row-drag.mdx` | `apps/docs/src/routes/features/row-drag/+page.svx` | RowDrag, TreeRowDrag | — | ☐ todo |
-| `/features/row-selection` | Row Selection | `apps/docs/src/pages/features/row-selection.mdx` | `apps/docs/src/routes/features/row-selection/+page.svx` | RowSelection, SelectAcrossPages | — | ☐ todo |
-| `/features/saved-views` | Saved Views | `apps/docs/src/pages/features/saved-views.mdx` | `apps/docs/src/routes/features/saved-views/+page.svx` | SavedViews | 1 | ☐ todo |
-| `/features/sidebar` | Columns Sidebar | `apps/docs/src/pages/features/sidebar.mdx` | `apps/docs/src/routes/features/sidebar/+page.svx` | Sidebar | 1 | ☐ todo |
-| `/features/sorting` | Sorting | `apps/docs/src/pages/features/sorting.mdx` | `apps/docs/src/routes/features/sorting/+page.svx` | MultiSort | — | ☐ todo |
-| `/features/toolbar` | Toolbar | `apps/docs/src/pages/features/toolbar.mdx` | `apps/docs/src/routes/features/toolbar/+page.svx` | ToolbarControls | 1 | ☐ todo |
-| `/features/tree-data` | Tree Data | `apps/docs/src/pages/features/tree-data.mdx` | `apps/docs/src/routes/features/tree-data/+page.svx` | TreeData, TreeDataOrgChart | — | ☐ todo |
-| `/features/virtualization` | Virtualization | `apps/docs/src/pages/features/virtualization.mdx` | `apps/docs/src/routes/features/virtualization/+page.svx` | Virtualization | — | ☐ todo |
+| `/changelog` | Changelog | `apps/docs/src/pages/changelog.mdx` | `apps/docs/src/routes/changelog/+page.svx` | — | — | ☑ done + tested |
+| `/contributing` | Contributing & Support | `apps/docs/src/pages/contributing.mdx` | `apps/docs/src/routes/contributing/+page.svx` | — | — | ☑ done + tested |
+| `/getting-started` | Getting Started | `apps/docs/src/pages/getting-started.mdx` | `apps/docs/src/routes/getting-started/+page.svx` | BasicGrid, GridSize | — | ☑ done + tested |
+| `/headless` | Headless | `apps/docs/src/pages/headless.mdx` | `apps/docs/src/routes/headless/+page.svx` | Headless | 2 | ☑ done + tested |
+| `/hotkeys` | Hotkeys | `apps/docs/src/pages/hotkeys.mdx` | `apps/docs/src/routes/hotkeys/+page.svx` | — (Hotkeys waits for Step C) | — | ◐ coming soon: a `ComingSoon` page (noindex, out of the sitemap, links React's page; `site-shell.spec` pins it), full page with the shortcuts dialog (D43, D44) |
+| `/` | Overview | `apps/docs/src/pages/index.mdx` | `apps/docs/src/routes/+page.svelte` (+ `src/components/{landing,overview}/`) | — | — | ☑ done + tested |
+| `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☑ done + tested |
+| `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☑ done + tested |
+| `/recipes` | Recipes | `apps/docs/src/pages/recipes.mdx` | `apps/docs/src/routes/recipes/+page.svx` | UrlState | — | ☑ done + tested |
+| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☑ done + tested |
+| `/versioning` | Versioning & Upgrading | `apps/docs/src/pages/versioning.mdx` | `apps/docs/src/routes/versioning/+page.svx` | — | — | ☑ done + tested |
+| `/advanced/cell-editing` | Cell Editing | `apps/docs/src/pages/advanced/cell-editing.mdx` | `apps/docs/src/routes/advanced/cell-editing/+page.svx` | CellEditing, CustomEditor, RowEditing, SpreadsheetEditing | 2 | ☑ done + tested |
+| `/advanced/fill-handle` | Fill Handle | `apps/docs/src/pages/advanced/fill-handle.mdx` | `apps/docs/src/routes/advanced/fill-handle/+page.svx` | FillHandle | — | ☑ done + tested |
+| `/advanced/master-detail` | Master-Detail | `apps/docs/src/pages/advanced/master-detail.mdx` | `apps/docs/src/routes/advanced/master-detail/+page.svx` | MasterDetail, MasterDetailForm, MasterDetailSingle | — | ☑ done + tested |
+| `/advanced/row-grouping` | Row Grouping & Aggregation | `apps/docs/src/pages/advanced/row-grouping.mdx` | `apps/docs/src/routes/advanced/row-grouping/+page.svx` | GroupPanelSizes, RowGroupingGrid, ServerGroupingGrid | — | ☑ done + tested |
+| `/api/column-def` | ColumnDef & meta | `apps/docs/src/pages/api/column-def.mdx` | `apps/docs/src/routes/api/column-def/+page.svx` | — | 1 | ☑ done + tested |
+| `/api/config` | GridConfig schema | `apps/docs/src/pages/api/config.mdx` | `apps/docs/src/routes/api/config/+page.svx` | ControlledConfig | 1 | ☑ done + tested |
+| `/api/events` | Events | `apps/docs/src/pages/api/events.mdx` | `apps/docs/src/routes/api/events/+page.svx` | — | 2 | ☑ done + tested |
+| `/api/props` | Props | `apps/docs/src/pages/api/props.mdx` | `apps/docs/src/routes/api/props/+page.svx` | — | 1 | ☑ done + tested |
+| `/api/ref` | Ref methods | `apps/docs/src/pages/api/ref.mdx` | `apps/docs/src/routes/api/ref/+page.svx` | Export | 1 | ☑ done + tested |
+| `/api/storage` | Storage adapter | `apps/docs/src/pages/api/storage.mdx` | `apps/docs/src/routes/api/storage/+page.svx` | ApiStorage | 1 | ☑ done + tested |
+| `/features/alignment` | Alignment | `apps/docs/src/pages/features/alignment.mdx` | `apps/docs/src/routes/features/alignment/+page.svx` | Alignment | — | ☑ done + tested |
+| `/features/cell-range` | Cell Range & Clipboard | `apps/docs/src/pages/features/cell-range.mdx` | `apps/docs/src/routes/features/cell-range/+page.svx` | CellRange | — | ☑ done + tested |
+| `/features/column-colors` | Column Colors | `apps/docs/src/pages/features/column-colors.mdx` | `apps/docs/src/routes/features/column-colors/+page.svx` | ColumnColors | — | ☑ done + tested |
+| `/features/drag-and-drop` | Drag & Drop | `apps/docs/src/pages/features/drag-and-drop.mdx` | `apps/docs/src/routes/features/drag-and-drop/+page.svx` | DragAndDrop | — | ☑ done + tested |
+| `/features/error-handling` | Error Handling | `apps/docs/src/pages/features/error-handling.mdx` | `apps/docs/src/routes/features/error-handling/+page.svx` | EmptyLoading, ErrorHandling | — | ☑ done + tested |
+| `/features/export` | Export | `apps/docs/src/pages/features/export.mdx` | `apps/docs/src/routes/features/export/+page.svx` | Export, ExportAll | 1 | ☑ done + tested |
+| `/features/external-controls` | External Controls | `apps/docs/src/pages/features/external-controls.mdx` | `apps/docs/src/routes/features/external-controls/+page.svx` | ExternalControls | — | ☑ done + tested |
+| `/features/filtering` | Filtering | `apps/docs/src/pages/features/filtering.mdx` | `apps/docs/src/routes/features/filtering/+page.svx` | Filtering, ServerFilters | 1 | ☑ done + tested |
+| `/features/grouped-columns` | Grouped Columns | `apps/docs/src/pages/features/grouped-columns.mdx` | `apps/docs/src/routes/features/grouped-columns/+page.svx` | GroupedColumns | — | ☑ done + tested |
+| `/features/header-menu` | Header Menu | `apps/docs/src/pages/features/header-menu.mdx` | `apps/docs/src/routes/features/header-menu/+page.svx` | CellMenu, HeaderMenu | 2 | ☑ done + tested |
+| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☑ done + tested |
+| `/features/infinite-scroll` | Infinite Scroll | `apps/docs/src/pages/features/infinite-scroll.mdx` | `apps/docs/src/routes/features/infinite-scroll/+page.svx` | InfiniteSvelteQuery, InfiniteScroll | 3 | ☑ done + tested |
+| `/features/pagination` | Pagination | `apps/docs/src/pages/features/pagination.mdx` | `apps/docs/src/routes/features/pagination/+page.svx` | Pagination, ServerPagination | 2 | ☑ done + tested |
+| `/features/persistence` | Config Persistence | `apps/docs/src/pages/features/persistence.mdx` | `apps/docs/src/routes/features/persistence/+page.svx` | Persistence | — | ☑ done + tested |
+| `/features/pinned-rows` | Pinned Rows | `apps/docs/src/pages/features/pinned-rows.mdx` | `apps/docs/src/routes/features/pinned-rows/+page.svx` | PinnedRows | — | ☑ done + tested |
+| `/features/pinning` | Pinning | `apps/docs/src/pages/features/pinning.mdx` | `apps/docs/src/routes/features/pinning/+page.svx` | Pinning | — | ☑ done + tested |
+| `/features/resizing` | Resizing | `apps/docs/src/pages/features/resizing.mdx` | `apps/docs/src/routes/features/resizing/+page.svx` | FitColumns, Resizing | — | ☑ done + tested |
+| `/features/row-drag` | Row Drag | `apps/docs/src/pages/features/row-drag.mdx` | `apps/docs/src/routes/features/row-drag/+page.svx` | RowDrag, TreeRowDrag | — | ☑ done + tested |
+| `/features/row-selection` | Row Selection | `apps/docs/src/pages/features/row-selection.mdx` | `apps/docs/src/routes/features/row-selection/+page.svx` | RowSelection, SelectAcrossPages | — | ☑ done + tested |
+| `/features/saved-views` | Saved Views | `apps/docs/src/pages/features/saved-views.mdx` | `apps/docs/src/routes/features/saved-views/+page.svx` | SavedViews | 1 | ☑ done + tested |
+| `/features/sidebar` | Columns Sidebar | `apps/docs/src/pages/features/sidebar.mdx` | `apps/docs/src/routes/features/sidebar/+page.svx` | Sidebar | 1 | ☑ done + tested |
+| `/features/sorting` | Sorting | `apps/docs/src/pages/features/sorting.mdx` | `apps/docs/src/routes/features/sorting/+page.svx` | MultiSort | — | ☑ done + tested |
+| `/features/toolbar` | Toolbar | `apps/docs/src/pages/features/toolbar.mdx` | `apps/docs/src/routes/features/toolbar/+page.svx` | ToolbarControls | 1 | ☑ done + tested |
+| `/features/tree-data` | Tree Data | `apps/docs/src/pages/features/tree-data.mdx` | `apps/docs/src/routes/features/tree-data/+page.svx` | TreeData, TreeDataOrgChart | — | ☑ done + tested |
+| `/features/virtualization` | Virtualization | `apps/docs/src/pages/features/virtualization.mdx` | `apps/docs/src/routes/features/virtualization/+page.svx` | Virtualization | — | ☑ done + tested |
+
+Notes on ready pages:
+
+- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): the shortcuts dialog on Toolbar
+  (`toolbarControls.shortcuts`), External Controls and Ref methods (`openShortcuts`), Props (`toolbarControls.shortcuts`,
+  `hotkeys.bindings.help`), Theming (`DataGridThemeProvider`, "For the whole app") and Config Persistence
+  (`bind:config`). The props and ref tables badge the unfinished members `Soon`.
+- Deliberate differences, each in D44: the overview's comparison table has no MUI X column (a React-only grid); the
+  Svelte Query example is `InfiniteSvelteQuery`; the Getting Started "Next.js and SSR" section is "SvelteKit and SSR";
+  React's package-history paragraphs (renames, "removed in 1.0") and its "Advanced · Phase 2" heading badges are
+  left out; Versioning and Contributing describe this package and this repo; the Phase 1 spike pages
+  (`/spikes/*`) are built only with `VITE_DOCS_SPIKES=1`.
 
 ---
 
 ## 12. Examples (62 examples + 3 support files)
 
 Each example is a real `.svelte` component running against the local package; the docs show that file's source.
+Ticked = the file exists, `apps/docs/tests/examples.test.ts` finds it shown on a page (an `<Example name>`, an
+`<Example files>` entry, a feature-tour tab or a direct import) and finds no page naming a missing example, and
+`e2e/site.spec.ts` loads every page it is on without console errors and with axe passing in light and dark. The
+support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical copies, checked by `pnpm check:drift`
+(`docs` section of `scripts/core-drift.json`).
 
 | React example | Svelte target (`apps/docs/src/examples/`) | Used on | Status |
 | --- | --- | --- | --- |
-| `Alignment.tsx` | `Alignment.svelte` | `/features/alignment` | ☐ todo |
-| `ApiStorage.tsx` | `ApiStorage.svelte` | `/api/storage` | ☐ todo |
-| `BasicGrid.tsx` | `BasicGrid.svelte` | `/getting-started` | ☐ todo |
-| `CellEditing.tsx` | `CellEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
-| `CellMenu.tsx` | `CellMenu.svelte` | `/features/header-menu` | ☐ todo |
-| `CellRange.tsx` | `CellRange.svelte` | `/features/cell-range` | ☐ todo |
-| `ColumnColors.tsx` | `ColumnColors.svelte` | `/features/column-colors` | ☐ todo |
-| `ControlledConfig.tsx` | `ControlledConfig.svelte` | `/api/config` | ☐ todo |
-| `CustomEditor.tsx` | `CustomEditor.svelte` | `/advanced/cell-editing` | ☐ todo |
-| `CustomTheme.tsx` | `CustomTheme.svelte` | `/theming` | ☐ todo |
-| `DragAndDrop.tsx` | `DragAndDrop.svelte` | `/features/drag-and-drop` | ☐ todo |
-| `EmptyLoading.tsx` | `EmptyLoading.svelte` | `/features/error-handling` | ☐ todo |
-| `ErrorHandling.tsx` | `ErrorHandling.svelte` | `/features/error-handling` | ☐ todo |
-| `Export.tsx` | `Export.svelte` | `/api/ref`, `/features/export` | ☐ todo |
-| `ExportAll.tsx` | `ExportAll.svelte` | `/features/export` | ☐ todo |
-| `ExternalControls.tsx` | `ExternalControls.svelte` | `/features/external-controls` | ☐ todo |
-| `FillHandle.tsx` | `FillHandle.svelte` | `/advanced/fill-handle` | ☐ todo |
-| `Filtering.tsx` | `Filtering.svelte` | `/features/filtering` | ☐ todo |
-| `FitColumns.tsx` | `FitColumns.svelte` | `/features/resizing` | ☐ todo |
-| `GridSize.tsx` | `GridSize.svelte` | `/getting-started` | ☐ todo |
-| `GroupPanelSizes.tsx` | `GroupPanelSizes.svelte` | `/advanced/row-grouping` | ☐ todo |
-| `GroupedColumns.tsx` | `GroupedColumns.svelte` | `/features/grouped-columns` | ☐ todo |
-| `HeaderMenu.tsx` | `HeaderMenu.svelte` | `/features/header-menu` | ☐ todo |
-| `Headless.tsx` | `Headless.svelte` | `/headless` | ☐ todo |
-| `Hotkeys.tsx` | `Hotkeys.svelte` | `/hotkeys` | ☐ todo |
-| `I18nRtl.tsx` | `I18nRtl.svelte` | `/features/i18n-rtl` | ☐ todo |
-| `InfiniteReactQuery.tsx` | `InfiniteSvelteQuery.svelte` | `/features/infinite-scroll` | ☐ todo |
-| `InfiniteScroll.tsx` | `InfiniteScroll.svelte` | `/features/infinite-scroll` | ☐ todo |
-| `KitchenSink.tsx` | `KitchenSink.svelte` | imported by other files | ☐ todo |
-| `KitchenSinkServer.tsx` | `KitchenSinkServer.svelte` | imported by other files | ☐ todo |
-| `MasterDetail.tsx` | `MasterDetail.svelte` | `/advanced/master-detail` | ☐ todo |
-| `MasterDetailForm.tsx` | `MasterDetailForm.svelte` | `/advanced/master-detail` | ☐ todo |
-| `MasterDetailSingle.tsx` | `MasterDetailSingle.svelte` | `/advanced/master-detail` | ☐ todo |
-| `MultiSort.tsx` | `MultiSort.svelte` | `/features/sorting` | ☐ todo |
-| `Pagination.tsx` | `Pagination.svelte` | `/features/pagination` | ☐ todo |
-| `PerfBench.tsx` | `PerfBench.svelte` | `/performance` | ☐ todo |
-| `Persistence.tsx` | `Persistence.svelte` | `/features/persistence` | ☐ todo |
-| `PinnedRows.tsx` | `PinnedRows.svelte` | `/features/pinned-rows` | ☐ todo |
-| `Pinning.tsx` | `Pinning.svelte` | `/features/pinning` | ☐ todo |
-| `Playground.tsx` | `Playground.svelte` | `/playground` | ☐ todo |
-| `QuickStart.tsx` | `QuickStart.svelte` | imported by other files | ☐ todo |
-| `Resizing.tsx` | `Resizing.svelte` | `/features/resizing` | ☐ todo |
-| `RowDrag.tsx` | `RowDrag.svelte` | `/features/row-drag` | ☐ todo |
-| `RowEditing.tsx` | `RowEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
-| `RowGroupingGrid.tsx` | `RowGroupingGrid.svelte` | `/advanced/row-grouping` | ☐ todo |
-| `RowSelection.tsx` | `RowSelection.svelte` | `/features/row-selection` | ☐ todo |
-| `SavedViews.tsx` | `SavedViews.svelte` | `/features/saved-views` | ☐ todo |
-| `SelectAcrossPages.tsx` | `SelectAcrossPages.svelte` | `/features/row-selection` | ☐ todo |
-| `ServerFilters.tsx` | `ServerFilters.svelte` | `/features/filtering` | ☐ todo |
-| `ServerGroupingGrid.tsx` | `ServerGroupingGrid.svelte` | `/advanced/row-grouping` | ☐ todo |
-| `ServerPagination.tsx` | `ServerPagination.svelte` | `/features/pagination` | ☐ todo |
-| `Sidebar.tsx` | `Sidebar.svelte` | `/features/sidebar` | ☐ todo |
-| `SpreadsheetEditing.tsx` | `SpreadsheetEditing.svelte` | `/advanced/cell-editing` | ☐ todo |
-| `Theming.tsx` | `Theming.svelte` | `/theming` | ☐ todo |
-| `ToolbarControls.tsx` | `ToolbarControls.svelte` | `/features/toolbar` | ☐ todo |
-| `TourCustom.tsx` | `TourCustom.svelte` | imported by other files | ☐ todo |
-| `TourTree.tsx` | `TourTree.svelte` | imported by other files | ☐ todo |
-| `TreeData.tsx` | `TreeData.svelte` | `/features/tree-data` | ☐ todo |
-| `TreeDataOrgChart.tsx` | `TreeDataOrgChart.svelte` | `/features/tree-data` | ☐ todo |
-| `TreeRowDrag.tsx` | `TreeRowDrag.svelte` | `/features/row-drag` | ☐ todo |
-| `UrlState.tsx` | `UrlState.svelte` | `/recipes` | ☐ todo |
-| `Virtualization.tsx` | `Virtualization.svelte` | `/features/virtualization` | ☐ todo |
-| `columns.ts` | `columns.ts` | imported by other files | ☐ todo |
-| `mockApi.ts` | `mockApi.ts` | imported by other files | ☐ todo |
-| `toolbar.ts` | `toolbar.ts` | imported by other files | ☐ todo |
+| `Alignment.tsx` | `Alignment.svelte` | `/features/alignment` | ☑ done + tested |
+| `ApiStorage.tsx` | `ApiStorage.svelte` | `/api/storage` | ☑ done + tested |
+| `BasicGrid.tsx` | `BasicGrid.svelte` | `/getting-started` | ☑ done + tested |
+| `CellEditing.tsx` | `CellEditing.svelte` | `/advanced/cell-editing` | ☑ done + tested |
+| `CellMenu.tsx` | `CellMenu.svelte` | `/features/header-menu` | ☑ done + tested |
+| `CellRange.tsx` | `CellRange.svelte` | `/features/cell-range` | ☑ done + tested |
+| `ColumnColors.tsx` | `ColumnColors.svelte` | `/features/column-colors` | ☑ done + tested |
+| `ControlledConfig.tsx` | `ControlledConfig.svelte` | `/api/config` | ☑ done + tested |
+| `CustomEditor.tsx` | `CustomEditor.svelte` | `/advanced/cell-editing` | ☑ done + tested |
+| `CustomTheme.tsx` | `CustomTheme.svelte` | `/theming` | ☑ done + tested |
+| `DragAndDrop.tsx` | `DragAndDrop.svelte` | `/features/drag-and-drop` | ☑ done + tested |
+| `EmptyLoading.tsx` | `EmptyLoading.svelte` | `/features/error-handling` | ☑ done + tested |
+| `ErrorHandling.tsx` | `ErrorHandling.svelte` | `/features/error-handling` | ☑ done + tested |
+| `Export.tsx` | `Export.svelte` | `/api/ref`, `/features/export` | ☑ done + tested |
+| `ExportAll.tsx` | `ExportAll.svelte` | `/features/export` | ☑ done + tested |
+| `ExternalControls.tsx` | `ExternalControls.svelte` | `/features/external-controls` | ☑ done + tested |
+| `FillHandle.tsx` | `FillHandle.svelte` | `/advanced/fill-handle` | ☑ done + tested |
+| `Filtering.tsx` | `Filtering.svelte` | `/features/filtering` | ☑ done + tested |
+| `FitColumns.tsx` | `FitColumns.svelte` | `/features/resizing` | ☑ done + tested |
+| `GridSize.tsx` | `GridSize.svelte` | `/getting-started` | ☑ done + tested |
+| `GroupPanelSizes.tsx` | `GroupPanelSizes.svelte` | `/advanced/row-grouping` | ☑ done + tested |
+| `GroupedColumns.tsx` | `GroupedColumns.svelte` | `/features/grouped-columns` | ☑ done + tested |
+| `HeaderMenu.tsx` | `HeaderMenu.svelte` | `/features/header-menu` | ☑ done + tested |
+| `Headless.tsx` | `Headless.svelte` | `/headless` | ☑ done + tested |
+| `Hotkeys.tsx` | `Hotkeys.svelte` | `/hotkeys` | ☐ todo: waits for the hotkeys page and the shortcuts dialog (Step C); the page is a `ComingSoon` page until then (D44) |
+| `I18nRtl.tsx` | `I18nRtl.svelte` | `/features/i18n-rtl` | ☑ done + tested |
+| `InfiniteReactQuery.tsx` | `InfiniteSvelteQuery.svelte` | `/features/infinite-scroll` | ☑ done + tested (renamed for Svelte Query, as Vue's `InfiniteVueQuery` and D1; D44) |
+| `InfiniteScroll.tsx` | `InfiniteScroll.svelte` | `/features/infinite-scroll` | ☑ done + tested |
+| `KitchenSink.tsx` | `KitchenSink.svelte` | imported by other files | ☑ done + tested |
+| `KitchenSinkServer.tsx` | `KitchenSinkServer.svelte` | imported by other files | ☑ done + tested |
+| `MasterDetail.tsx` | `MasterDetail.svelte` | `/advanced/master-detail` | ☑ done + tested |
+| `MasterDetailForm.tsx` | `MasterDetailForm.svelte` | `/advanced/master-detail` | ☑ done + tested |
+| `MasterDetailSingle.tsx` | `MasterDetailSingle.svelte` | `/advanced/master-detail` | ☑ done + tested |
+| `MultiSort.tsx` | `MultiSort.svelte` | `/features/sorting` | ☑ done + tested |
+| `Pagination.tsx` | `Pagination.svelte` | `/features/pagination` | ☑ done + tested |
+| `PerfBench.tsx` | `PerfBench.svelte` | `/performance` | ☑ done + tested |
+| `Persistence.tsx` | `Persistence.svelte` | `/features/persistence` | ☑ done + tested |
+| `PinnedRows.tsx` | `PinnedRows.svelte` | `/features/pinned-rows` | ☑ done + tested |
+| `Pinning.tsx` | `Pinning.svelte` | `/features/pinning` | ☑ done + tested |
+| `Playground.tsx` | `Playground.svelte` | `/playground` | ☑ done + tested |
+| `QuickStart.tsx` | `QuickStart.svelte` | imported by other files | ☑ done + tested |
+| `Resizing.tsx` | `Resizing.svelte` | `/features/resizing` | ☑ done + tested |
+| `RowDrag.tsx` | `RowDrag.svelte` | `/features/row-drag` | ☑ done + tested |
+| `RowEditing.tsx` | `RowEditing.svelte` | `/advanced/cell-editing` | ☑ done + tested |
+| `RowGroupingGrid.tsx` | `RowGroupingGrid.svelte` | `/advanced/row-grouping` | ☑ done + tested |
+| `RowSelection.tsx` | `RowSelection.svelte` | `/features/row-selection` | ☑ done + tested |
+| `SavedViews.tsx` | `SavedViews.svelte` | `/features/saved-views` | ☑ done + tested |
+| `SelectAcrossPages.tsx` | `SelectAcrossPages.svelte` | `/features/row-selection` | ☑ done + tested |
+| `ServerFilters.tsx` | `ServerFilters.svelte` | `/features/filtering` | ☑ done + tested |
+| `ServerGroupingGrid.tsx` | `ServerGroupingGrid.svelte` | `/advanced/row-grouping` | ☑ done + tested |
+| `ServerPagination.tsx` | `ServerPagination.svelte` | `/features/pagination` | ☑ done + tested |
+| `Sidebar.tsx` | `Sidebar.svelte` | `/features/sidebar` | ☑ done + tested |
+| `SpreadsheetEditing.tsx` | `SpreadsheetEditing.svelte` | `/advanced/cell-editing` | ☑ done + tested |
+| `Theming.tsx` | `Theming.svelte` | `/theming` | ☑ done + tested |
+| `ToolbarControls.tsx` | `ToolbarControls.svelte` | `/features/toolbar` | ☑ done + tested |
+| `TourCustom.tsx` | `TourCustom.svelte` | imported by other files | ☑ done + tested |
+| `TourTree.tsx` | `TourTree.svelte` | imported by other files | ☑ done + tested |
+| `TreeData.tsx` | `TreeData.svelte` | `/features/tree-data` | ☑ done + tested |
+| `TreeDataOrgChart.tsx` | `TreeDataOrgChart.svelte` | `/features/tree-data` | ☑ done + tested |
+| `TreeRowDrag.tsx` | `TreeRowDrag.svelte` | `/features/row-drag` | ☑ done + tested |
+| `UrlState.tsx` | `UrlState.svelte` | `/recipes` | ☑ done + tested |
+| `Virtualization.tsx` | `Virtualization.svelte` | `/features/virtualization` | ☑ done + tested |
+| — (inside `CustomEditor.tsx`) | `RatingEditor.svelte` (Svelte-only file, shown in its example's Code tab through `files`, D44) | `/advanced/cell-editing` | ☑ done + tested |
+| — (inside `MasterDetail.tsx`) | `CustomerDetail.svelte` (Svelte-only file, as above) | `/advanced/master-detail` | ☑ done + tested |
+| — (inside `MasterDetailForm.tsx`) | `EditPanel.svelte` (Svelte-only file, as above) | `/advanced/master-detail` | ☑ done + tested |
+| `columns.ts` | `columns.ts` | imported by other files | ☑ done + tested |
+| `mockApi.ts` | `mockApi.ts` | imported by other files | ☑ done + tested |
+| `toolbar.ts` | `toolbar.ts` | imported by other files | ☑ done + tested |
 
 ---
 
 ## 13. Docs site shell, scripts and brand
 
+Targets are under `apps/docs/`. Ticked = the file exists and a test covers it: `e2e/site.spec.ts` (every page of the
+public build under `/svelte-gridwise`, light and dark, 1400px and 390px), `e2e/site-shell.spec.ts` (coming-soon
+pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 404 in the public build),
+`e2e/spikes/docs-shell.spec.ts` (`/<slug>` with a 200, an example with its own source, sidebar navigation, noindex
+404) and the docs' Vitest suite (`apps/docs/tests/`). Svelte keeps shared site pieces in `src/lib/` (imported as
+`#lib/…`); the home page's sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
+`overview.css` are drift-checked copies (D44).
+
 | React file | Svelte target (`apps/docs/`) | Status |
 | --- | --- | --- |
-| `apps/docs/src/components/CodeBlock.tsx` | `src/components/CodeBlock.svelte` | ☐ todo |
-| `apps/docs/src/components/DocLayout.tsx` | `src/components/DocLayout.svelte` | ☐ todo |
-| `apps/docs/src/components/DocsSettings.tsx` | `src/components/DocsSettings.svelte` | ☐ todo |
-| `apps/docs/src/components/Example.tsx` | `src/components/Example.svelte` | ☐ todo |
-| `apps/docs/src/components/InstallTabs.tsx` | `src/components/InstallTabs.svelte` | ☐ todo |
-| `apps/docs/src/components/LiveExample.tsx` | `src/components/LiveExample.svelte` | ☐ todo |
-| `apps/docs/src/components/OtherFrameworks.tsx` | `src/components/OtherFrameworks.svelte` | ☐ todo |
-| `apps/docs/src/components/PropsTable.tsx` | `src/components/PropsTable.svelte` | ☐ todo |
-| `apps/docs/src/components/RepoLinks.tsx` | `src/components/RepoLinks.svelte` | ☐ todo |
-| `apps/docs/src/components/mdxComponents.tsx` | `mdsvex layout + component imports (`src/lib/mdsvex/`)` | ☐ todo |
-| `apps/docs/src/components/landing/Bento.tsx` | `src/components/landing/Bento.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/CodeToResult.tsx` | `src/components/landing/CodeToResult.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Community.tsx` | `src/components/landing/Community.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Comparison.tsx` | `src/components/landing/Comparison.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Frameworks.tsx` | `src/components/landing/Frameworks.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Hero.tsx` | `src/components/landing/Hero.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/LazyMount.tsx` | `src/components/landing/LazyMount.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/MiniDemos.tsx` | `src/components/landing/MiniDemos.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/PerfShowcase.tsx` | `src/components/landing/PerfShowcase.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Reveal.tsx` | `src/components/landing/Reveal.svelte` | ☐ todo |
-| `apps/docs/src/components/landing/Sponsors.tsx` | `src/components/landing/Sponsors.svelte` | ☐ todo |
-| `apps/docs/src/components/overview/FeatureTour.tsx` | `src/components/overview/FeatureTour.svelte` | ☐ todo |
-| `apps/docs/src/components/overview/LiveMarket.tsx` | `src/components/overview/LiveMarket.svelte` | ☐ todo |
-| `apps/docs/src/components/overview/Overview.tsx` | `src/components/overview/Overview.svelte` | ☐ todo |
-| `apps/docs/src/components/overview/StyledShowcase.tsx` | `src/components/overview/StyledShowcase.svelte` | ☐ todo |
-| `apps/docs/src/components/overview/market.ts` | `src/components/overview/market.ts` | ☐ todo |
-| `apps/docs/src/components/overview/overview.css` | `src/components/overview/overview.css` | ☐ todo |
-| `apps/docs/src/components/site/BrandLogo.tsx` | `src/components/site/BrandLogo.svelte` | ☐ todo |
-| `apps/docs/src/components/site/ExampleSettings.tsx` | `src/components/site/ExampleSettings.svelte` | ☐ todo |
-| `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/site/FrameworkIcon.svelte` | ☐ todo |
-| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | `src/components/site/FrameworkSwitcher.svelte` | ☐ todo |
-| `apps/docs/src/components/site/Icons.tsx` | `src/components/site/Icons.svelte` | ☐ todo |
-| `apps/docs/src/components/site/SiteFooter.tsx` | `src/components/site/SiteFooter.svelte` | ☐ todo |
-| `apps/docs/src/components/site/SiteHeader.tsx` | `src/components/site/SiteHeader.svelte` | ☐ todo |
-| `apps/docs/src/components/site/SponsorButton.tsx` | `src/components/site/SponsorButton.svelte` | ☐ todo |
-| `apps/docs/src/components/site/ThemeToggle.tsx` | `src/components/site/ThemeToggle.svelte` | ☐ todo |
-| `apps/docs/src/brand/frameworks.ts` | `src/brand/frameworks.ts` | ☐ todo |
-| `apps/docs/src/brand/gridTheme.ts` | `src/brand/gridTheme.ts` | ☐ todo |
-| `apps/docs/src/brand/links.ts` | `src/brand/links.ts` | ☐ todo |
-| `apps/docs/src/brand/sponsors.ts` | `src/brand/sponsors.ts` | ☐ todo |
-| `apps/docs/src/styles/tokens.css` | `src/styles/tokens.css` | ☐ todo |
-| `apps/docs/scripts/generate-api.ts` | `scripts/generate-api.ts` | ☐ todo |
-| `apps/docs/scripts/make-icons.mjs` | `scripts/make-icons.mjs` | ☐ todo |
-| `apps/docs/scripts/prerender.ts` | `replaced by SvelteKit prerendering (D3)` | ☐ todo |
-| `apps/docs/scripts/seo-pages.ts` | `SvelteKit prerender + `src/routes/sitemap.xml/+server.ts` + `<svelte:head>` (spec decision D3)` | ☐ todo |
-| `apps/docs/src/main.tsx` | `src/routes/+layout.svelte, +layout.ts (prerender, trailingSlash)` | ◐ in progress |
-| `apps/docs/src/nav.ts` | `src/nav.ts` | ☐ todo |
-| `apps/docs/src/index.css` | `src/index.css` | ☐ todo |
-| `apps/docs/index.html` | `src/app.html` | ◐ in progress |
-| `apps/docs/vite.config.ts` | `vite.config.ts` (`sveltekit({...})`, D20) | ◐ in progress |
+| `apps/docs/src/components/CodeBlock.tsx` | `src/lib/CodeBlock.svelte` (+ `src/lib/highlight.ts`, `src/lib/mdsvex/Pre.svelte`) | ☑ done + tested |
+| `apps/docs/src/components/DocLayout.tsx` | `src/routes/+layout.svelte` + `src/lib/{SideNav,Toc,Drawer}.svelte` + `src/lib/mdsvex/Page.svelte` | ☑ done + tested |
+| `apps/docs/src/components/DocsSettings.tsx` | `src/lib/exampleColorMode.ts`, `src/lib/ExampleFrame.svelte`, `src/lib/theme.svelte.ts` (the site's colour mode only) | ◐ colour mode done + tested (`site.spec` dark pass, `site-shell` theme toggle); React's theme preset and text-direction settings for every example wrap them in `DataGridThemeProvider`, which is coming soon (README; D44) |
+| `apps/docs/src/components/Example.tsx` | `src/lib/Example.svelte` (Preview/Code tabs, `files` for an example's own components, D44) | ☑ done + tested |
+| `apps/docs/src/components/InstallTabs.tsx` | `src/lib/InstallTabs.svelte` | ☑ done + tested |
+| `apps/docs/src/components/LiveExample.tsx` | `src/lib/Example.svelte` (one component for both) | ☑ done + tested |
+| `apps/docs/src/components/OtherFrameworks.tsx` | written into `src/routes/getting-started/+page.svx` from `src/lib/frameworks.ts` | ☑ done + tested |
+| `apps/docs/src/components/PropsTable.tsx` | `src/lib/PropsTable.svelte` (+ `src/lib/api.ts`, Soon badges from `src/lib/apiSoon.ts`) | ☑ done + tested |
+| `apps/docs/src/components/RepoLinks.tsx` | `src/lib/site/RepoLinks.svelte` (no live star/download counts, D44) | ☑ done + tested |
+| `apps/docs/src/components/mdxComponents.tsx` | `src/lib/mdsvex/` (`components.ts`, `Page.svelte`, `Pre.svelte`, `Table.svelte`, `Changelog.svelte`, `Nothing.svelte`) | ☑ done + tested |
+| `apps/docs/src/components/landing/Bento.tsx` | `src/components/landing/Bento.svelte` (+ `BentoCard.svelte`) | ☑ done + tested |
+| `apps/docs/src/components/landing/CodeToResult.tsx` | `src/components/landing/CodeToResult.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/Community.tsx` | `src/components/landing/Community.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/Comparison.tsx` | `src/components/landing/Comparison.svelte` (MUI X column dropped, D44) | ☑ done + tested |
+| `apps/docs/src/components/landing/Frameworks.tsx` | `src/components/landing/Frameworks.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/Hero.tsx` | `src/components/landing/Hero.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/LazyMount.tsx` | `src/components/landing/LazyMount.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/MiniDemos.tsx` | `src/components/landing/MiniDemos.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/PerfShowcase.tsx` | `src/components/landing/PerfShowcase.svelte` | ☑ done + tested |
+| `apps/docs/src/components/landing/Reveal.tsx` | `src/components/landing/Reveal.svelte` (fades only after a client navigation, as React's `.gw-prerendered` rule) | ☑ done + tested |
+| `apps/docs/src/components/landing/Sponsors.tsx` | `src/components/landing/Sponsors.svelte` (tiers inline) | ☑ done + tested |
+| `apps/docs/src/components/overview/FeatureTour.tsx` | `src/components/overview/FeatureTour.svelte` | ☑ done + tested |
+| `apps/docs/src/components/overview/LiveMarket.tsx` | `src/components/overview/LiveMarket.svelte` (+ `Flash.svelte`) | ☑ done + tested |
+| `apps/docs/src/components/overview/Overview.tsx` | `src/components/overview/Overview.svelte` | ☑ done + tested |
+| `apps/docs/src/components/overview/StyledShowcase.tsx` | `src/components/overview/StyledShowcase.svelte` | ☑ done + tested |
+| `apps/docs/src/components/overview/market.ts` | `src/components/overview/market.ts` (drift-checked `patch`: one oxlint comment) | ☑ done + tested |
+| `apps/docs/src/components/overview/overview.css` | `src/components/overview/overview.css` (drift-checked, `.dark ` → `[data-theme='dark'] `) | ☑ done + tested |
+| `apps/docs/src/components/site/BrandLogo.tsx` | `src/lib/site/BrandLogo.svelte` | ☑ done + tested |
+| `apps/docs/src/components/site/ExampleSettings.tsx` | — | ☐ todo: React's theme preset and RTL picker for every example needs `DataGridThemeProvider` (coming soon); examples follow the site's colour mode until then (D44) |
+| `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/landing/FrameworkIcon.svelte` (Svelte mark added) | ☑ done + tested |
+| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | — | ☐ todo: the header has no switcher yet; the overview's Frameworks section and Getting Started link the other sites. The switcher patches for the React, Vue and Angular sites wait until this site is public (D44) |
+| `apps/docs/src/components/site/Icons.tsx` | `src/lib/site/Icon.svelte` | ☑ done + tested |
+| `apps/docs/src/components/site/SiteFooter.tsx` | `src/lib/SiteFooter.svelte` | ☑ done + tested |
+| `apps/docs/src/components/site/SiteHeader.tsx` | `src/lib/SiteHeader.svelte` | ☑ done + tested |
+| `apps/docs/src/components/site/SponsorButton.tsx` | `src/lib/site/SponsorButton.svelte` | ☑ done + tested |
+| `apps/docs/src/components/site/ThemeToggle.tsx` | `src/lib/site/ThemeToggle.svelte` | ☑ done + tested |
+| `apps/docs/src/brand/frameworks.ts` | `src/lib/frameworks.ts` (Svelte added) | ☑ done + tested |
+| `apps/docs/src/brand/gridTheme.ts` | `src/lib/gridTheme.ts` (used by the hero's live market and the bento theme picker, as React) | ☑ done + tested |
+| `apps/docs/src/brand/links.ts` | `src/lib/site.ts` | ☑ done + tested |
+| `apps/docs/src/brand/sponsors.ts` | inline in `src/components/landing/Sponsors.svelte` | ☑ done + tested |
+| `apps/docs/src/styles/tokens.css` | `src/app.css` (brand tokens section) | ☑ done + tested |
+| `apps/docs/scripts/generate-api.ts` | `scripts/generate-api.ts` (imports `typescript5`, D44) | ☑ done + tested (`generateApi.test.ts`, committed `api.json` checked current) |
+| `apps/docs/scripts/make-icons.mjs` | — (React's rendered icons copied into `static/` byte for byte) | ⛔ not ported: the icon set is React's output, identical; regenerate in React and copy |
+| `apps/docs/scripts/prerender.ts` | replaced by SvelteKit prerendering (D3) | ☑ done + tested |
+| `apps/docs/scripts/seo-pages.ts` | SvelteKit prerender + `src/routes/sitemap.xml/+server.ts` + `<svelte:head>` (D3) | ☑ done + tested |
+| `apps/docs/src/main.tsx` | `src/routes/+layout.svelte`, `+layout.ts` (prerender, `trailingSlash: 'never'`) | ☑ done + tested |
+| `apps/docs/src/nav.ts` | `src/nav.ts` (+ `src/featureStatus.ts`) | ☑ done + tested (`nav.test.ts`, `featureStatus.test.ts`) |
+| `apps/docs/src/index.css` | `src/app.css` | ☑ done + tested |
+| `apps/docs/index.html` | `src/app.html` (stored theme applied before the page script) | ☑ done + tested |
+| `apps/docs/vite.config.ts` | `vite.config.ts` (`sveltekit({...})`, mdsvex, shiki, D20) | ☑ done + tested |
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3) | ◐ in progress |
-| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts`, adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ◐ in progress |
-| Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `brand/frameworks.ts` with `svelte`, `CURRENT_FRAMEWORK = 'svelte'`; patches for the React, Vue and Angular repos handed to the user | ☐ todo |
-| API tables generated from `types.ts` | `scripts/generate-api.ts` → `src/generated/api.json` | same script on our `types.ts` | ☐ todo |
-| Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte | ☐ todo |
+| `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3); `site.spec` crawls the public build under the base | ☑ done + tested |
+| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts` (ready pages only), adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ☑ done + tested |
+| Coming-soon pages: noindex, out of the sitemap, React's page linked as React | — (Svelte-only) | `src/lib/ComingSoon.svelte`, status from `src/featureStatus.ts` (D44) | ☑ done + tested |
+| Soon badges (sidebar, props/ref tables) and `<Soon>` callouts in ready pages | — (Svelte-only) | `src/lib/Soon.svelte`, `SideNav.svelte`, `apiSoon.ts`; `featureStatus.test.ts` scans every ready page (D44) | ☑ done + tested |
+| Spike pages kept out of the public site, their tests still run | — | `src/routes/spikes/` built only with `VITE_DOCS_SPIKES=1` (D44) | ☑ done + tested |
+| Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `src/lib/frameworks.ts` has `svelte`; no switcher in the header yet; patches for the React, Vue and Angular repos wait for the site to go public | ☐ todo (D44) |
+| API tables generated from `types.ts` | `scripts/generate-api.ts` → `src/generated/api.json` | same script on our `types.ts` | ☑ done + tested |
+| Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte; the sidebar filter reads `keywords` | ◐ in `nav.ts`; the overview's description is pinned (`site-shell.spec`), the keyword filter has no test, and pages without a nav `description` get no meta description (React derives one from the prose) |

@@ -17,9 +17,10 @@ grid's methods.
 > release may change the API; every change is in the
 > [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md).
 >
-> The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) is still being built and has only
-> a few pages. Until it is complete, the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/)
-> describes the same features and options; only the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
+> The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) has a page for every feature, with
+> live Svelte examples and their source. Pages and sections for the features still coming are marked "Soon" and link
+> the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/), which describes the same
+> options; only the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
 
 ## Install
 
@@ -188,14 +189,14 @@ Also not there yet:
 - **Keyboard navigation and accessibility aren't finished.** The keys listed above work and are tested. Home, End,
   PageUp, PageDown, Mod+Home, Mod+End and the shortcuts for copy, select all, search, alignment, pinning, the sidebar,
   redo and export are implemented but not yet verified, nor are arrow keys in right-to-left layouts or Alt+Enter on
-  group and tree rows. A full screen-reader and axe pass comes with the shortcuts dialog.
-- **No browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom), plus a hydration check
-  of a basic grid in a real browser. Dragging columns, group-panel chips and sidebar columns is tested with the
-  keyboard only; row drag and the fill handle with simulated pointer events and the keyboard.
+  group and tree rows. A full keyboard and screen-reader pass comes with the shortcuts dialog.
+- **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
+  basic grid's hydration is checked and every page of the docs site is loaded with its live examples (no console
+  errors, axe passing in light and dark), but dragging, scrolling and keyboard use aren't tested there yet. Dragging
+  columns, group-panel chips and sidebar columns is tested with the keyboard only; row drag and the fill handle with
+  simulated pointer events and the keyboard.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to
   come.
-- **The Svelte docs site is still being built;** use the [React documentation](https://normanaranez.github.io/react-gridwise/)
-  for the options, which keep their names.
 
 ## Other GridWise packages
 
@@ -203,7 +204,7 @@ Also not there yet:
 | --- | --- | --- |
 | [`@gridwise/react`](https://www.npmjs.com/package/@gridwise/react) | React 18+ | <https://normanaranez.github.io/react-gridwise/> |
 | [`@gridwise/vue`](https://www.npmjs.com/package/@gridwise/vue) | Vue 3.5+ | <https://normanaranez.github.io/vue-gridwise/> |
-| [`@gridwise/svelte`](https://www.npmjs.com/package/@gridwise/svelte) | Svelte 5.56+ | <https://normanaranez.github.io/svelte-gridwise/> (being built) |
+| [`@gridwise/svelte`](https://www.npmjs.com/package/@gridwise/svelte) | Svelte 5.56+ | <https://normanaranez.github.io/svelte-gridwise/> |
 
 ## Contributing
 

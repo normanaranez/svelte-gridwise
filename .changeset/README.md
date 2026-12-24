@@ -22,7 +22,7 @@ A Markdown file is created in this folder; commit it with your change.
 While the package is on `0.x`, breaking changes are released as `minor`.
 
 Docs-only, test-only or tooling-only changes don't need a changeset. The `docs`
-app and `examples/repro-template` are private and ignored.
+app is private and ignored.
 
 ## Releasing
 
