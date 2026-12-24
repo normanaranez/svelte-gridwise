@@ -1,8 +1,7 @@
 <!--
   React's `ColumnsSidebar.tsx`. AG Grid-style sidebar: a vertical strip with a button per tool panel (Columns, Filters,
   Views), always shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
-  Which panel is open is session state; the config only stores whether the sidebar is open. The row groups section
-  joins with grouping (group 9): FEATURE_PARITY §7.
+  Which panel is open is session state; the config only stores whether the sidebar is open.
 -->
 <script lang="ts">
   import { createDebouncer } from '@tanstack/svelte-pacer';
@@ -13,6 +12,7 @@
   import ViewsPanel from './ViewsPanel.svelte';
   import { inputClass } from '../../features/filter/filters/shared.svelte';
   import Icon from '../Icon.svelte';
+  import RowGroupsSection from './RowGroupsSection.svelte';
 
   let {
     options,
@@ -134,6 +134,7 @@
       <div class="min-h-0 flex-1 overflow-auto">
         {#if tab === 'columns'}
           <div class="flex flex-col gap-2 p-2">
+            {#if ui.grid.groupingEnabled && ui.props.showGroupPanel}<RowGroupsSection />{/if}
             <div class="flex gap-1">
               <input
                 type="search"

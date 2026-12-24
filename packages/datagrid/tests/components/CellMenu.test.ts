@@ -1,5 +1,4 @@
-// Twin of React's CellMenu.test.tsx. React's ref is the component `render` returns. Not here yet: 'a group row menu
-// has no Filter by value' lands with row grouping (9).
+// Twin of React's CellMenu.test.tsx. React's ref is the component `render` returns.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
@@ -136,6 +135,15 @@ describe('cell context menu', () => {
     await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(cell('b', 'name')));
+  });
+
+  it('a group row menu has no Filter by value', async () => {
+    renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+    const group = await waitFor(() => screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales') && r.hasAttribute('data-row-id'))!);
+    const groupCell = group.querySelector<HTMLElement>('[role="gridcell"]:not([data-col-id^="__"])')!;
+    await fireEvent.contextMenu(groupCell);
+    expect(within(menu()).queryByRole('menuitem', { name: /Filter by/ })).toBeNull();
+    expect(item('Copy')).toBeInTheDocument();
   });
 });
 

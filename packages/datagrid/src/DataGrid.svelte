@@ -61,6 +61,10 @@
   import { isServerNode } from './features/grouping/serverGroups';
   import FilterChips from './features/filter/FilterChips.svelte';
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
+  import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.svelte';
+  import FooterTotals from './features/grouping/FooterTotals.svelte';
+  import { groupInsertIndex } from './features/grouping/groupInsertIndex';
+  import type { DropRect } from './features/dnd/columnDrag';
   import { countVisible } from './features/tree/treeData';
   import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
   import { useStickyStacks } from './features/pinnedRows/useStickyStacks.svelte';
@@ -357,7 +361,21 @@
   };
 
   /** Header drop: reorders (the group panel's drop target arrives with grouping, group 9). */
-  const onHeaderDrop = (activeId: string, overId: string) => grid.actions.moveColumn(activeId, overId);
+  const groupPanelOn = $derived(!!props.showGroupPanel && grid.groupingEnabled);
+  const onHeaderDrop = (activeId: string, overId: string, dropRect?: DropRect | null) => {
+    if (overId === GROUP_PANEL_ID) {
+      const grouping = grid.config.grouping ?? [];
+      const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
+      if (!isLeaf || grouping.includes(activeId)) return false;
+      // This grid's panel comes before any nested grid's in the DOM; its chips are its direct children.
+      const panel = rootEl?.querySelector('[data-dg-group-panel]');
+      const chips = [...(panel?.querySelectorAll(':scope > [data-dg-group-chip]') ?? [])].map((c) => c.getBoundingClientRect());
+      const at = dropRect ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, isRtl) : grouping.length;
+      grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
+      return true;
+    }
+    return grid.actions.moveColumn(activeId, overId);
+  };
 
   let filterOpenFor = $state<string | null>(null);
 
@@ -1137,7 +1155,8 @@
   <!-- React passes `null` as the default toolbar when `showToolbar` is false; a snippet that renders nothing is ours. -->
   {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />{/if}{/snippet}
   {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
-  <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
+  <HeaderDndContext axis={groupPanelOn ? 'free' : 'horizontal'} onMove={onHeaderDrop} getLabel={grid.getLabel}>
+    {#if groupPanelOn}<GroupPanel />{/if}
     <FilterChips />
     {#if selectionBanner === 'offer'}
       <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
@@ -1204,6 +1223,8 @@
         {#if data.status === 'error' && rows.length > 0}
           <ErrorState error={data.error} retry={data.retry} render={props.errorState} />
         {/if}
+        <!-- Pinned bottom rows join this sticky stack with group 13. -->
+        {#if props.showFooterTotals}<FooterTotals />{/if}
       </div>
       {#if sidebarEnabled && !sidebarLeft}{@render sidebarPanel()}{/if}
     </div>
