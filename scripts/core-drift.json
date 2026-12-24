@@ -58,6 +58,7 @@
     "tests/unit/columnTree.test.ts": "same",
     "tests/unit/columns.test.ts": "same",
     "tests/unit/config.test.ts": "same",
+    "tests/unit/describeFilter.test.ts": "patch",
     "tests/unit/dropSlots.test.ts": "same",
     "tests/unit/editOverlay.test.ts": "same",
     "tests/unit/editParse.test.ts": "same",

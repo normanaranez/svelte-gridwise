@@ -6,6 +6,7 @@
 <script lang="ts">
   import { useGridUi } from '../GridContext';
   import HeaderGroupRow from './HeaderGroupRow.svelte';
+  import FilterRow from './FilterRow.svelte';
 
   const ui = useGridUi();
   const start = $derived(ui.grid.table.getStartHeaderGroups());
@@ -23,4 +24,5 @@
   {#each { length: levels }, level (level)}
     <HeaderGroupRow {level} start={start[level]} center={center[level]} end={end[level]} />
   {/each}
+  {#if ui.floatingFilters}<FilterRow />{/if}
 </div>

@@ -279,6 +279,31 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   React has no unit test for the indicator, the handle or pinned regions; `SortIndicator.test.ts`, `Resizing.test.ts`
   and `Pinning.test.ts` cover them in jsdom, and the real drag stays in e2e.
 
+- **D31 — Phase 4 group 3: filters, popover, toolbar** *(Phase 4)*: `Popover.svelte` moves its element into the grid's
+  portal element with the `portal` attachment (`components/Menu/portal.ts`, D9). Svelte removes a block's DOM by walking
+  siblings from its first node to its last *before* attachments tear down, so a portalled element must be the only node
+  of its own `{#if}` block: with a sibling, closing the popover removed the nodes between its old and new place (three of
+  four headers, in a mutation that `Filters.test.ts` catches). The popover focuses on open and again in the next frame,
+  as React's does. The header's filter button stops `pointerdown` and `keydown` with native listeners (`core/stopEvents.ts`,
+  shared with the resize handle; delegated `on…` handlers run after dnd-kit's sensors, D30). Today only the
+  `pointerdown` stop is observable (dnd-kit's keyboard sensor starts only from the header itself, and the header ignores
+  keys from its children, as React's does); the `keydown` stop mirrors React for the grid key handling of group 16.
+  `getFilterType` (`ColumnFilter.svelte`), `describeFilter` (`FilterChips.svelte`) and the editors' `inputClass` and
+  props type (`shared.svelte`) are module-script exports, so the copied `describeFilter.test.ts` changes only its import
+  (drift patch). React's inner `FloatingFilter` component is its own file, since a `.svelte` file holds one component.
+  `GlobalSearch` and `FloatingFilter` keep React's reset: an `$effect.pre` on the committed value drops the typed text
+  (and, for search, makes it the latest text, so a pending debounced commit can't overwrite a search set from outside).
+  Deriving it by comparing the committed value with the one seen when typing started showed stale text when the filter
+  was cleared back to that value (the review caught it; `Filters.test.ts` "inputs follow the committed filter").
+  Set-filter loading is derived (`loadedFor !== options`), with the abort in the effect cleanup, and its options track
+  only React's `useMemo` deps (the rest untracked), so ticking an open server list doesn't reload it. The operator
+  selects write the applied operator back after a change (`resync`), as React's controlled select snaps back when an
+  operator picked before any value leaves the filter empty. With `showToolbar={false}` the `toolbar` snippet gets a
+  default toolbar that renders nothing (React passes `null`). The toolbar is built now with search, undo/redo and
+  density so the search twins run; views (group 7), export (6), the shortcuts button and the shortcut hints in button
+  titles (16) arrive with their features. The filter button now renders, so autosize's measured header controls match
+  React's except the menu button (group 5).
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

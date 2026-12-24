@@ -1,10 +1,12 @@
 // Twin of React's ApiRenames.test.tsx. React's probe component becomes renderHook. Blocks land with their features
 // (Phase 4): column events with group 2 (here); cellSelection with group 4; detail props with group 11;
 // loadMoreThreshold with group 14; selectAll/expandAll with groups 4 and 9; default hotkeys with group 16;
-// getFilterOptions with group 3 (FEATURE_PARITY §9).
+// getFilterOptions context with group 3 (here); 'getFilterOptions context stays current' needs the sidebar's Filters
+// tab, group 5 (FEATURE_PARITY §9).
 import { describe, expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor as waitForDom } from '@testing-library/svelte';
 import { act, renderHook, waitFor } from '../renderHook.svelte';
-import { createDataGrid, type GridColumnDef, type UseDataGridOptions } from '../../src';
+import { createDataGrid, DataGrid, type GridColumnDef, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -45,5 +47,36 @@ describe('column events use the onXChange names', () => {
     const grid = renderHeadless({ onColumnSizingChange });
     act(() => grid().table.setColumnSizing({ a: 222 }));
     await waitFor(() => expect(onColumnSizingChange).toHaveBeenCalledWith(expect.objectContaining({ a: 222 })));
+  });
+});
+
+describe('getFilterOptions context', () => {
+  test('gets an abort signal and the other columns\' filters; closing the filter aborts the request', async () => {
+    const seen: { signal?: AbortSignal; columnFilters?: unknown; globalFilter?: string } = {};
+    const getFilterOptions = vi.fn((_id: string, ctx: { signal: AbortSignal; columnFilters: unknown; globalFilter: string }) => {
+      Object.assign(seen, ctx);
+      return new Promise<string[]>(() => undefined);
+    });
+    const setColumns: GridColumnDef<Item>[] = [
+      { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+      { accessorKey: 'b', header: 'B' },
+    ];
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    const aFilter = { id: 'a', value: { kind: 'set' as const, values: ['A1'] } };
+    render(DataGrid<Item>, {
+      columns: setColumns,
+      fetchPage: async () => ({ rows: data }),
+      getRowId: (r: Item) => r.id,
+      getFilterOptions,
+      initialConfig: { columnFilters: [aFilter, bFilter], globalFilter: 'x' },
+    });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
+    await waitForDom(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
+    expect(getFilterOptions.mock.calls[0]![0]).toBe('a');
+    expect(seen.columnFilters).toEqual([bFilter]);
+    expect(seen.globalFilter).toBe('x');
+    expect(seen.signal?.aborted).toBe(false);
+    await fireEvent.click(screen.getByRole('button', { name: 'Filter A' }));
+    await waitForDom(() => expect(seen.signal?.aborted).toBe(true));
   });
 });
