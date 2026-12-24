@@ -77,20 +77,39 @@ describe('tree data options in the grid', () => {
   });
 
   it('selectDescendants: false selects only the parent row', async () => {
+    interface Person {
+      id: string;
+      name: string;
+      managerId: string | null;
+    }
+    const people: Person[] = [
+      { id: '1', name: 'Ada', managerId: null },
+      { id: '2', name: 'Grace', managerId: '1' },
+    ];
     const onSelectionChange = vi.fn();
-    renderTree({
+    render(DataGrid<Person>, {
+      columns: [{ accessorKey: 'name', header: 'Name' }],
+      data: people,
+      getRowId: (r: Person) => r.id,
       selectionMode: 'multiple',
       checkboxSelection: true,
       onSelectionChange,
-      treeData: { getDataPath: (r) => r.path, defaultExpanded: -1, selectDescendants: false },
+      treeData: { getParentId: (r: Person) => r.managerId, getLabel: (r: Person) => r.name, defaultExpanded: -1, selectDescendants: false },
     });
-    const taxesRow = screen.getAllByRole('row').find((r) => r.textContent?.includes('Taxes') && r.hasAttribute('data-row-id'))!;
-    await fireEvent.click(within(taxesRow).getByRole('checkbox'));
-    const rows = onSelectionChange.mock.calls.at(-1)![1] as Item[];
-    // "Taxes" is a filler (no data row), so nothing data-backed is reported; its child stays unselected.
-    expect(rows).toEqual([]);
-    const taxRow = screen.getAllByRole('row').find((r) => r.textContent?.includes('2025.pdf'))!;
-    expect((within(taxRow).getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+    const adaRow = screen.getAllByRole('row').find((r) => r.getAttribute('data-row-id') === '1')!;
+    await fireEvent.click(within(adaRow).getByRole('checkbox'));
+    expect((onSelectionChange.mock.calls.at(-1)![1] as Person[]).map((p) => p.id)).toEqual(['1']);
+    const graceRow = screen.getAllByRole('row').find((r) => r.getAttribute('data-row-id') === '2')!;
+    expect((within(graceRow).getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('the tree column is 260px wide by default, and column.size sets its width', () => {
+    const width = () => (screen.getAllByRole('columnheader').find((h) => h.textContent?.includes('Group')) as HTMLElement).style.width;
+    const { unmount } = renderTree();
+    expect(width()).toBe('260px');
+    unmount();
+    renderTree({ treeData: { getDataPath: (r) => r.path, column: { size: 300 } } });
+    expect(width()).toBe('300px');
   });
 
   it('indents each level of the tree column by 18px', async () => {

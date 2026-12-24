@@ -194,7 +194,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `showFooterTotals` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ServerGrouping.test.ts` 'footer combines top-level aggregates…'; `ColumnColors.test.ts`; pinned bottom rows join it with group 13) |
 | `fetchGroups` | `FetchGroups` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ServerGrouping.test.ts` 36/36) |
 | `groupDefaultExpanded` | `number` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `treeData` | `TreeDataOptions<TData>` |  |  | prop; `column.renderLabel` is `Snippet<[row, label: string]>` | `src/DataGrid.svelte` | ☑ done (`TreeData.test.ts` 9/9, `TreeDataUi.test.ts`: the three input styles, `renderLabel` snippet, column options, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`) |
+| `treeData` | `TreeDataOptions<TData>` |  |  | prop; `column.renderLabel` is `Snippet<[row, label: string]>` | `src/DataGrid.svelte` | ☑ done (`TreeData.test.ts` 9/9: the three input styles; `TreeDataUi.test.ts`: `renderLabel` snippet, column options, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`) |
 | `aria-label` | `string` |  |  | prop `'aria-label'` (destructured as `ariaLabel`) | `src/DataGrid.svelte` | ☐ todo |
 
 ### 2.2 Imperative API (`DataGridRef<TData>`)
@@ -445,7 +445,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | Member | Type | Description | Svelte | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `column` | `{  header?: string;  size?: number;  minSize?: number;  showChildCount?: boolean;  renderLabel?: (row: GridRow<TData>, label: string) => ReactNode` | The automatic tree column (id `dg-tree`). | `renderLabel` is a `Snippet<[row, label]>` | `src/types.ts` | `src/types.ts` | ☑ done (`TreeDataUi.test.ts`: `renderLabel` snippet, `showChildCount`, `header`; size defaults through the column factory) |
+| `column` | `{  header?: string;  size?: number;  minSize?: number;  showChildCount?: boolean;  renderLabel?: (row: GridRow<TData>, label: string) => ReactNode` | The automatic tree column (id `dg-tree`). | `renderLabel` is a `Snippet<[row, label]>` | `src/types.ts` | `src/types.ts` | ☑ done (`TreeDataUi.test.ts`: `renderLabel` snippet, `showChildCount`, `header`, `size` and its 260px default; `minSize` only reaches TanStack's resize clamp, untested here as in React) |
 | `defaultExpanded` | `number` | How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `isOpenByDefault` | `(row: TData, depth: number) => boolean` | Decide per row whether it starts expanded. Overrides `defaultExpanded`. | same | `src/types.ts` | `src/types.ts` | ☑ done (`TreeDataUi.test.ts`) |
 | `excludeChildrenWhenFiltering` | `boolean` | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | same | `src/types.ts` | `src/types.ts` | ☑ done (`TreeDataUi.test.ts`, both settings) |
