@@ -1,7 +1,12 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import Kbd from '#lib/Kbd.svelte';
 </script>
 
 # Alignment
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/alignment">React docs</a> for now.</Callout>
+Numbers align right and everything else aligns left by default; group headers are centred. Header alignment and cell alignment are set separately, from the header menu, the sidebar, `meta.align` / `meta.headerAlign`, or the config.
+
+<Example name="Alignment" />
+
+Shortcuts on a focused header: <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>L</Kbd>, <Kbd>C</Kbd> or <Kbd>R</Kbd>.
