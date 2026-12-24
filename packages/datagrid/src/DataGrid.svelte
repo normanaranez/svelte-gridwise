@@ -10,6 +10,21 @@
   @example
   <DataGrid {columns} data={rows} getRowId={(r) => r.id} />
 -->
+<script lang="ts" module>
+  /**
+   * The whole pixels a scroll element's content can fill without overflowing (React's `innerWidth`). `clientWidth`
+   * rounds, sometimes up: at 150% display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858,
+   * and columns fitted to that showed a horizontal scrollbar. A block child's width is the unrounded inner width.
+   */
+  function innerWidth(el: HTMLElement): number {
+    const probe = el.appendChild(document.createElement('div'));
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    // No box means no layout (jsdom): fall back to the rounded width.
+    return width > 0 ? Math.floor(width) : el.clientWidth;
+  }
+</script>
+
 <script lang="ts" generics="TData extends RowData">
   import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
@@ -17,6 +32,7 @@
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
+  import { fitWidths } from './core/columnTree';
   import { setGridUi, type ElementRef, type GridUiContextValue } from './components/GridContext';
   import type { ColumnLayout } from './components/layout';
   import Header from './components/Header/Header.svelte';
@@ -238,6 +254,88 @@
 
   let filterOpenFor = $state<string | null>(null);
 
+  /* ------------------------------- autosize ------------------------------ */
+
+  // Called from handlers and the ref only; `untrack` keeps a caller's effect from subscribing to every column size.
+  const autosize = (columnIds?: string[]) =>
+    untrack(() => {
+      const root = scrollEl;
+      if (!root) return;
+      const ids = columnIds ?? navColumns.map((c) => c.id);
+      const sizes: Record<string, number> = {};
+      for (const id of ids) {
+        const col = table.getColumn(id);
+        if (!col || isSystemColumn(id) || col.columnDef.meta?.resizable === false) continue;
+        const selector = `[data-col-id="${CSS.escape(id)}"]`;
+        let max = 0;
+        root.querySelectorAll<HTMLElement>(`.dg-cell${selector} > .dg-cell-content`).forEach((el) => {
+          max = Math.max(max, el.scrollWidth);
+        });
+        const header = root.querySelector<HTMLElement>(`[role="columnheader"]${selector}`);
+        if (header) {
+          const label = header.firstElementChild?.nextElementSibling ?? header.firstElementChild;
+          max = Math.max(max, (label as HTMLElement | null)?.scrollWidth ?? 0, 0) + 48;
+        }
+        const padding = theme.density[density].cellPaddingX * 2 + 4;
+        const min = col.columnDef.minSize ?? 48;
+        const maxSize = col.columnDef.maxSize ?? 1000;
+        sizes[id] = Math.round(Math.min(maxSize, Math.max(min, max + padding)));
+      }
+      if (Object.keys(sizes).length) grid.actions.setColumnSizes(sizes);
+    });
+
+  /* ---------------------------- size to fit ----------------------------- */
+
+  // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't. Untracked like `autosize`: the
+  // fitColumns effect must not re-run because the sizes it just wrote changed.
+  const fitToWidth = (record: boolean) =>
+    untrack(() => {
+      const width = scrollEl ? innerWidth(scrollEl) : 0;
+      if (!width) return;
+      let available = width;
+      const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
+      for (const col of table.getVisibleLeafColumns()) {
+        const meta = col.columnDef.meta;
+        if (isSystemColumn(col.id) || meta?.fit === false || meta?.resizable === false) available -= col.getSize();
+        else fit.push({ id: col.id, size: col.getSize(), minSize: col.columnDef.minSize, maxSize: col.columnDef.maxSize });
+      }
+      const changed: Record<string, number> = {};
+      for (const [id, size] of Object.entries(fitWidths(fit, available))) {
+        if (size !== table.getColumn(id)?.getSize()) changed[id] = size;
+      }
+      const columnIds = Object.keys(changed);
+      if (!columnIds.length) return;
+      if (record) grid.actions.setColumnSizes(changed);
+      else {
+        grid.configApi.update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...changed } }), { type: 'resize', columnIds }, { history: false });
+      }
+    });
+
+  const visibleLeafKey = $derived(
+    table
+      .getVisibleLeafColumns()
+      .map((c) => c.id)
+      .join('\u0000'),
+  );
+  // Fit once the stored layout is read, then again when the grid's width or the visible columns change.
+  $effect(() => {
+    const el = scrollEl;
+    const on = !!props.fitColumns;
+    const hydrated = grid.configApi.hydrated;
+    void visibleLeafKey;
+    if (!on || !hydrated || !el) return;
+    fitToWidth(false);
+    let last = innerWidth(el);
+    const observer = new ResizeObserver(() => {
+      const width = innerWidth(el);
+      if (width === last) return;
+      last = width;
+      fitToWidth(false);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
+
   /* ------------------------------ ref API -------------------------------- */
   // Used through `bind:this` (D-mapping). The rest of `DataGridRef` arrives with its feature groups.
 
@@ -260,6 +358,18 @@
     const parsed = parseConfig(json);
     if (parsed && typeof parsed === 'object') grid.configApi.setConfig(parsed as Record<string, never>, 'import');
   }
+  export function undo(): void {
+    grid.history.undo();
+  }
+  export function redo(): void {
+    grid.history.redo();
+  }
+  export function canUndo(): boolean {
+    return editing.canUndoNow();
+  }
+  export function canRedo(): boolean {
+    return editing.canRedoNow();
+  }
   export function getSelectedRows(): TData[] {
     return grid.selection.selectedRows();
   }
@@ -271,6 +381,12 @@
   }
   export function setSearch(text: string): void {
     grid.actions.setGlobalFilter(text);
+  }
+  export function autosizeColumns(columnIds?: string[]): void {
+    autosize(columnIds);
+  }
+  export function sizeColumnsToFit(): void {
+    fitToWidth(true);
   }
   export function scrollToRow(index: number): void {
     virtual.rowVirtualizer.scrollToIndex(index, { align: 'start' });
@@ -331,9 +447,8 @@
     setFilterOpenFor: (id) => {
       filterOpenFor = id;
     },
-    // Autosize and size-to-fit arrive with resizing (group 2).
-    autosize: () => {},
-    sizeColumnsToFit: () => {},
+    autosize,
+    sizeColumnsToFit: () => fitToWidth(true),
     focusCell,
     get onRenderError() {
       return props.onRenderError;

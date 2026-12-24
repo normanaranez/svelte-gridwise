@@ -265,6 +265,16 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   an unbound `TData_1` for `export const f: DataGridRef<TData>['f']`; `tests/types/DataGridRefExports.test.ts` pins
   each against its `DataGridRef` member.
 
+- **D30 — Phase 4 group 2: sorting, resizing, pinning, fit, colours** *(Phase 4)*: `SortIndicator` and `ResizeHandle`
+  follow React's markup; the handle stops every event (pointer, mouse, touch, click, double-click) so the header never
+  sorts or starts a column drag. `autosize` and `fitToWidth` run inside `untrack`: React calls them from handlers and
+  one effect, and a tracked read of every column size would make the `fitColumns` effect re-run on the sizes it just
+  wrote. That effect tracks React's deps only (`fitColumns`, `hydrated`, the visible leaf ids, the scroll element).
+  `innerWidth` sits in `DataGrid.svelte`'s module script, as it sits in `DataGrid.tsx`. The ref gains `undo`, `redo`,
+  `canUndo`, `canRedo`, `autosizeColumns` and `sizeColumnsToFit`; `canUndo`/`canRedo` read live state (Phase 0 note).
+  React has no unit test for the indicator, the handle or pinned regions; `SortIndicator.test.ts`, `Resizing.test.ts`
+  and `Pinning.test.ts` cover them in jsdom, and the real drag stays in e2e.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

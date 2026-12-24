@@ -1,10 +1,10 @@
 // Twin of React's DataGridBehaviour.test.tsx. The blocks land with their feature groups (Phase 4): alignment, the
 // CellErrorBoundary and RTL with group 1; the header menu alignment tests and header popovers with group 5 (menus);
-// sorting from the header with group 2; global search with group 3 (FEATURE_PARITY §9).
-import { render, screen, within } from '@testing-library/svelte';
+// sorting from the header with group 2 (here); global search with group 3 (FEATURE_PARITY §9).
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { DataGrid, renderSnippet, type GridColumnDef } from '../../src';
-import { flatColumns, makePeople, type Person } from '../fixtures';
+import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 import BoundaryHost from './fixtures/BoundaryHost.svelte';
 
 /* --------------------------------- helpers -------------------------------- */
@@ -26,6 +26,12 @@ const cellAligns = (id: string) => {
   expect(cells.length).toBeGreaterThan(0);
   return [...new Set(cells.map(justifyOf))];
 };
+
+/** Text of one column's cells, in row order. */
+const columnText = (id: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
+    .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
+    .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
 
 const getRowId = (r: Person) => r.id;
 
@@ -132,5 +138,83 @@ describe('RTL', () => {
     render(DataGrid<Person>, { columns: flatColumns, data: makePeople(3), getRowId, dir: 'rtl' });
     const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
     expect(content?.className).toContain('text-start');
+  });
+});
+
+/* ------------------------- sorting from the header ------------------------ */
+
+describe('sorting from the header', () => {
+  // Ages 24, 23, 22, 21, 20 in data order.
+  const data = makePeople(5).reverse();
+
+  it('click on a text column toggles ascending, then descending, then unsorted', async () => {
+    const onSortChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, data, getRowId, onSortChange });
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'none');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+
+    await fireEvent.click(headerOf('lastName'));
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('lastName')).toEqual(['Last1', 'Last2', 'Last3', 'Last4', 'Last5']);
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'lastName', desc: false }]);
+
+    await fireEvent.click(headerOf('lastName'));
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'descending');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+
+    await fireEvent.click(headerOf('lastName'));
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'none');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+  });
+
+  it('a numeric column also sorts ascending first (no TanStack auto desc-first)', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data, getRowId });
+    await fireEvent.click(headerOf('age'));
+    expect(headerOf('age')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('age')).toEqual(['20', '21', '22', '23', '24']);
+    await fireEvent.click(headerOf('age'));
+    expect(headerOf('age')).toHaveAttribute('aria-sort', 'descending');
+    expect(columnText('age')).toEqual(['24', '23', '22', '21', '20']);
+  });
+
+  it('Enter on a focused header sorts it', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data, getRowId });
+    const header = headerOf('firstName');
+    header.focus();
+    await fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('firstName')).toEqual(['First1', 'First2', 'First3', 'First4', 'First5']);
+    await fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('Shift+Enter adds a column to a multi-sort', async () => {
+    const onSortChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, data, getRowId, onSortChange });
+    await fireEvent.keyDown(headerOf('city'), { key: 'Enter', code: 'Enter' });
+    await fireEvent.keyDown(headerOf('lastName'), { key: 'Enter', code: 'Enter', shiftKey: true });
+    expect(onSortChange).toHaveBeenLastCalledWith([
+      { id: 'city', desc: false },
+      { id: 'lastName', desc: false },
+    ]);
+    expect(headerOf('city')).toHaveAttribute('aria-sort', 'ascending');
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
+    // Plain Enter replaces the multi-sort.
+    await fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'firstName', desc: false }]);
+  });
+
+  it('does not sort a column with sortable: false, or a group header', async () => {
+    const columns: GridColumnDef<Person>[] = [
+      { accessorKey: 'age', header: 'Age', meta: { sortable: false } },
+      ...groupedColumns.slice(0, 1),
+    ];
+    const onSortChange = vi.fn();
+    render(DataGrid<Person>, { columns, data, getRowId, onSortChange });
+    await fireEvent.click(headerOf('age'));
+    await fireEvent.keyDown(headerOf('age'), { key: 'Enter', code: 'Enter' });
+    await fireEvent.click(headerOf('name'));
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(headerOf('age')).not.toHaveAttribute('aria-sort');
   });
 });
