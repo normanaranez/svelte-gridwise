@@ -19,11 +19,13 @@ test.describe('docs shell', () => {
     await page.goto('/getting-started');
     const example = page.locator('[data-example="BasicGrid"]');
     await expect(example.getByRole('grid')).toBeVisible();
-    await expect(example.getByRole('columnheader')).toHaveText(['Name', 'Role']);
-    await expect(example.locator('[data-row-id]')).toHaveCount(3);
+    // React's BasicGrid: seven person columns over 500 rows, of which only the visible ones are rendered.
+    await expect(example.getByRole('columnheader', { name: /^First name/ })).toBeVisible();
+    await expect(example.getByRole('columnheader', { name: /^Joined/ })).toBeVisible();
+    await expect(example.locator('[data-row-id="p1"]').first()).toBeVisible();
     await expect(example.getByText('BasicGrid.svelte')).toBeVisible();
     await example.getByRole('tab', { name: 'Code' }).click();
-    await expect(example.locator('pre code')).toContainText("import { DataGrid } from '@gridwise/svelte';");
+    await expect(example.locator('pre code')).toContainText("import { DataGrid, type GridColumnDef } from '@gridwise/svelte';");
     expect(errors).toEqual([]);
   });
 

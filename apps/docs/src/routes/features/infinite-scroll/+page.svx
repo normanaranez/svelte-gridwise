@@ -1,7 +1,53 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
 </script>
 
 # Infinite Scroll
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/infinite-scroll">React docs</a> for now.</Callout>
+Pass `fetchPage` and the grid loads the next page when the user scrolls within `loadMoreThreshold` rows of the end.
+
+<Example name="InfiniteScroll" />
+
+```ts
+type FetchPage<TData> = (params: FetchPageParams) => Promise<FetchPageResult<TData>>;
+```
+
+<PropsTable of="FetchPageParams" />
+
+<PropsTable of="FetchPageResult" />
+
+The cursor can be anything: an offset, a page number or an opaque token. Return `nextCursor: null` on the last page. An empty page whose `nextCursor` equals the cursor it was asked for (compared by value, so a rebuilt `{ page: 1 }` counts) stops paging with an error (the locale's `serverCursorStuck` text) and **Retry**, instead of asking forever.
+
+Give rows a stable id with `getRowId` based on the row itself (`(r) => r.id`), never its index: a row's index can change between loads, and selection is kept by id.
+
+The grid:
+
+- never sends two requests for the same page,
+- cancels in-flight requests (through `signal`) when sorting or filters change, and ignores late responses,
+- starts again from the first page when sorting or filters change,
+- shows a retry button when a page fails.
+
+## Svelte Query
+
+`createGridInfiniteQuery` (from `@gridwise/svelte/svelte-query`) stores the pages in Svelte Query's cache, so they are shared and cached like any other query. Install `@tanstack/svelte-query` and put a `QueryClientProvider` above the grid, for example in your root layout; it's an optional peer, so apps without it never load it.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
+
+  let { children } = $props();
+  const queryClient = new QueryClient();
+</script>
+
+<QueryClientProvider client={queryClient}>{@render children()}</QueryClientProvider>
+```
+
+<Example name="InfiniteSvelteQuery" />
+
+## Bring your own
+
+For any other data layer, pass `dataSource` instead: an object with `rows`, `hasNextPage`, `isFetching`, `isLoading`, `error`, `fetchNextPage` and `retry`.
+
+<PropsTable of="ExternalDataSource" />

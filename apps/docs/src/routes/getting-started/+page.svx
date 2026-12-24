@@ -1,13 +1,80 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
+  import InstallTabs from '#lib/InstallTabs.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Getting Started
 
-Install the package and render your first grid. The full page is ported from React's site in Phase 5.
+## Install
 
-```sh
-pnpm add @gridwise/svelte
+<InstallTabs />
+
+Using React, Vue or Angular? The same grid is available as <a href="https://normanaranez.github.io/react-gridwise/getting-started"><code>@gridwise/react</code></a>, <a href="https://normanaranez.github.io/vue-gridwise/getting-started"><code>@gridwise/vue</code></a> and <a href="https://normanaranez.github.io/angular-gridwise/getting-started"><code>@gridwise/angular</code></a>, each with its own docs.
+
+Svelte 5.56 or newer is required (the grid is tested with Svelte 5.63). It works in SvelteKit and in a plain Vite + Svelte app. `@tanstack/svelte-query` is an optional peer dependency, needed only for the Svelte Query adapter.
+
+## Import the styles
+
+The grid ships one stylesheet. It contains only the classes the grid uses and no global reset, so it won't change the rest of your app:
+
+```ts
+import '@gridwise/svelte/styles.css';
 ```
 
+If your app uses Tailwind v4 and you want to restyle the grid with utility classes, you can let your build scan the package as well:
+
+```css
+@import 'tailwindcss';
+@source '../node_modules/@gridwise/svelte/dist';
+```
+
+## Your first grid
+
+Define the columns once in the component's script (or in a module), not inline in the markup, so they keep the same identity between updates.
+
 <Example name="BasicGrid" />
+
+Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
+
+## Size
+
+The grid is 480px tall and as wide as its container. Set either with `height` and `width`: a number is pixels, a string is any CSS length.
+
+<Example name="GridSize" />
+
+```svelte
+<DataGrid {columns} data={rows} getRowId={(r) => r.id} width={360} height="100%" />
+```
+
+- The default width is `'100%'`, so the grid fills its container even inside a flex row. Pass `width="auto"` to size it by its content there instead.
+- `height="100%"` fills a container that has a height of its own, such as a flex column.
+- With <a href={href('features/resizing')}><code>fitColumns</code></a>, the columns fit whatever width the grid gets.
+
+## Server data
+
+Replace `data` with `fetchPage` to load pages as the user scrolls. See <a href={href('features/infinite-scroll')}>Infinite Scroll</a>.
+
+## SvelteKit and SSR
+
+The grid renders on the server (and when SvelteKit prerenders a page) and hydrates in the browser, where it measures itself. With `fetchPage` nothing is fetched on the server: the first page loads in the browser. Storage adapters do nothing on the server.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import '@gridwise/svelte/styles.css';
+
+  let { children } = $props();
+</script>
+
+{@render children()}
+```
+
+## Entry points
+
+| Import | What it gives you |
+| --- | --- |
+| `@gridwise/svelte` | `DataGrid`, themes, storage adapters, types |
+| `@gridwise/svelte/headless` | `createDataGrid` and the pure helpers, with no UI |
+| `@gridwise/svelte/svelte-query` | `createGridInfiniteQuery` |
+| `@gridwise/svelte/styles.css` | The stylesheet |

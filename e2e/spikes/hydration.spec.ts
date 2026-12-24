@@ -2,15 +2,18 @@ import { expect, test } from '@playwright/test';
 
 // Spike S5 (hydration half): a prerendered grid hydrates into exactly the DOM the server sent. Svelte 5 repairs a
 // mismatch silently (no warning, even in dev), so the test compares the server HTML with the live DOM.
-// The virtualizer spike is left out on purpose: its rows appear after mount, once the scroller is measured.
-const pages = ['/getting-started', '/spikes/column-dnd'];
+// The virtualizer spike is left out on purpose: its rows appear after mount, once the scroller is measured. For the same
+// reason the docs pages are: their example grids render more rows on the server than fit and drop the extra ones once
+// they measure themselves, so /spikes/hydration holds a grid whose rows and columns all fit.
+const pages = ['/spikes/hydration', '/spikes/column-dnd'];
 
 // Svelte's hydration markers are comments; drop them and whitespace between tags. dnd-kit's DOM layer sets these ARIA
 // attributes when a sortable attaches, on the client only (React's useSortable renders its attributes on the server:
 // a Phase 4 parity item, DECISIONS "Phase 1 spike results").
 const DND_CLIENT_ATTRS = / aria-(roledescription|describedby|grabbed|disabled)="[^"]*"/g;
 // Svelte's hydration also removes inputs' `value` attributes in an idle task, keeping the value as the property
-// (`remove_input_defaults`), so those attributes are dropped here and the values compared on their own.
+// (`remove_input_defaults`), so those attributes are dropped here and the values compared on their own: the parsed
+// server input's `value` property, which is its default (`on` for a checkbox) when the attribute is absent.
 const INPUT_VALUE = /(<input\b[^>]*?) value="[^"]*"/g;
 const normalize = (html: string) =>
   html
@@ -34,7 +37,7 @@ for (const path of pages) {
     const live = await page.locator('main').innerHTML();
     expect(normalize(live)).toBe(normalize(server));
     const serverValues = await page.evaluate(
-      (html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('main input')].map((i) => i.getAttribute('value') ?? ''),
+      (html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('main input')].map((i) => (i as HTMLInputElement).value),
       serverHtml,
     );
     expect(await page.locator('main input').evaluateAll((els) => els.map((i) => (i as HTMLInputElement).value))).toEqual(serverValues);

@@ -3,6 +3,7 @@
   import '@gridwise/svelte/styles.css';
   import '../app.css';
   import { page } from '$app/state';
+  import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
   import type { Snippet } from 'svelte';
   import { statusOf } from '../featureStatus';
   import { pageBySlug, pageTitle, siteUrl } from '../nav';
@@ -26,6 +27,9 @@
   const noindex = $derived(!current || statusOf(current.slug) === 'soon');
   const full = $derived(current?.layout === 'full');
 
+  // The Svelte Query example's cache (React's docs wrap the app in a QueryClientProvider), kept across pages.
+  const queryClient = new QueryClient();
+
   let menuOpen = $state(false);
   const closeMenu = () => (menuOpen = false);
 
@@ -43,24 +47,26 @@
   {#if noindex}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
-  <a
-    href="#content"
-    class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-page focus:px-4 focus:py-2 focus:font-semibold focus:text-heading focus:shadow-lg"
-    >Skip to content</a
-  >
-  <SiteHeader {menuOpen} onopenmenu={() => (menuOpen = true)} />
-  <Drawer open={menuOpen} onclose={closeMenu} />
-  {#if full}
-    <main id="content" class="flex-1">{@render children()}</main>
-  {:else}
-    <div class="mx-auto flex w-full max-w-[90rem] flex-1 gap-10 px-4 sm:px-6">
-      <aside class="hidden w-60 shrink-0 lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-4rem)] lg:overflow-auto lg:py-8 lg:pe-2">
-        <SideNav />
-      </aside>
-      <main id="content" class="min-w-0 flex-1 py-10">{@render children()}</main>
-      <div class="py-10"><Toc /></div>
-    </div>
-  {/if}
-  <SiteFooter />
-</div>
+<QueryClientProvider client={queryClient}>
+  <div class="flex min-h-screen flex-col">
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-page focus:px-4 focus:py-2 focus:font-semibold focus:text-heading focus:shadow-lg"
+      >Skip to content</a
+    >
+    <SiteHeader {menuOpen} onopenmenu={() => (menuOpen = true)} />
+    <Drawer open={menuOpen} onclose={closeMenu} />
+    {#if full}
+      <main id="content" class="flex-1">{@render children()}</main>
+    {:else}
+      <div class="mx-auto flex w-full max-w-[90rem] flex-1 gap-10 px-4 sm:px-6">
+        <aside class="hidden w-60 shrink-0 lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-4rem)] lg:overflow-auto lg:py-8 lg:pe-2">
+          <SideNav />
+        </aside>
+        <main id="content" class="min-w-0 flex-1 py-10">{@render children()}</main>
+        <div class="py-10"><Toc /></div>
+      </div>
+    {/if}
+    <SiteFooter />
+  </div>
+</QueryClientProvider>

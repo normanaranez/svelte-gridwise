@@ -1,7 +1,17 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
 </script>
 
 # Grouped Columns
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/grouped-columns">React docs</a> for now.</Callout>
+A column with `columns: [...]` becomes a header group. Groups can be nested.
+
+<Example name="GroupedColumns" />
+
+Rules:
+
+- A child column can only be moved **among its siblings** (within the same parent).
+- Moving a group moves all of its children together.
+- Pinning a child pins its whole top-level group, so a group is never split across the pinned and scrolling areas.
+- Resizing a group spreads the change over its children, in proportion to their widths.
+- In exports, group headers become an extra header row; in Excel they become merged cells.

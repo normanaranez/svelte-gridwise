@@ -236,6 +236,9 @@ importers:
       '@gridwise/svelte':
         specifier: workspace:*
         version: link:../../packages/datagrid
+      '@tanstack/svelte-query':
+        specifier: ^6.4.12
+        version: 6.4.12(svelte@5.63.0)
       '@tanstack/svelte-virtual':
         specifier: ^3.14.4
         version: 3.14.4(svelte@5.63.0)
