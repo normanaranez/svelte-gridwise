@@ -1,5 +1,4 @@
 // Twin of React's FillHandle.test.tsx.
-// Not here yet: 'Mod+D on the first row of a page does not copy from the page before' needs the pager (group 14).
 // React's ref is the component `render` returns and a sync `act` is `flushSync`. Events are awaited (Svelte flushes
 // after each). `fireEvent.mouseEnter` dispatches a real `mouseenter` here (React's also fires `mouseover`), so the
 // fill target listens with `onmouseenter`.
@@ -204,6 +203,16 @@ describe('fill handle', () => {
     const edits = editsOf(onCellsEdit);
     expect(edits).toContain('d.price=10:fill');
     expect(edits.every((e) => /^[a-d]\./.test(e))).toBe(true);
+  });
+
+  test('Mod+D on the first row of a page does not copy from the page before', async () => {
+    const { onCellsEdit } = renderGrid({ pagination: true, pageSize: 2 } as Partial<DataGridProps<Item>>);
+    await fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await waitFor(() => expect(cellEl('c', 'price')).toBeTruthy());
+    await focusCell(cellEl('c', 'price'));
+    await fireEvent.keyDown(gridEl(), { key: 'd', ctrlKey: true });
+    await flush();
+    expect(onCellsEdit).not.toHaveBeenCalled();
   });
 
   test('no handle while a cell is being edited', async () => {

@@ -432,6 +432,15 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `tests/unit/useStickyStacks.svelte.test.ts` stubs the heights. `PinnedRowsUi.test.ts` checks updates from the app,
   row indexes, column visibility and alignment, system columns, paging and editing.
 
+- **D42 — Phase 4 group 14: pagination and infinite scroll** *(Phase 4)*: `Pager.svelte` is React's pager bar, with its
+  chevrons as a snippet. A page change scrolls to the top and keeps keyboard focus on the new page's first row only when
+  the grid had focus: React reads that during render, before the old rows leave the DOM, so the Svelte port reads it in
+  an `$effect.pre` and acts in an `$effect`. `ref.setPagination` forwards to `grid.pagination`, as React does. The
+  pagination and infinite-loading logic itself came with `createDataGrid` in Phase 3; this group's twins
+  (`Pagination.test.ts` 25, `InfiniteCursor.test.ts` 2, the paged Mod+D fill test, `loadMoreThreshold`) cover it.
+  `PaginationUi.test.ts` adds `onScrollEnd`, a page size missing from the options, the empty range, the scroll reset,
+  the focus rule when focus is elsewhere and when the focused row is past the new page's end (which pins the `$effect.pre`), the chevrons' direction classes and `ref.scrollToRow`.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
