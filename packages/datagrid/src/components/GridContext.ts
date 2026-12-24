@@ -1,0 +1,62 @@
+/**
+ * What `<DataGrid>` gives the components inside it (React's `GridContext.tsx`, D6). React passes a fresh object each
+ * render; here one object is set once and every value member is a getter, so a component reading it in its template or
+ * a `$derived` stays current. Fields arrive with their feature groups (Phase 4), as React's context lists them.
+ */
+import { getContext, setContext } from 'svelte';
+import type { RowData } from '@tanstack/svelte-table';
+import type { DataGridInstance } from '../core/useDataGrid.svelte';
+import type { ClassNameSlot, DataGridProps } from '../types';
+import type { ColumnLayout } from './layout';
+import type { GridVirtualizer } from '../features/virtual/useGridVirtualizer.svelte';
+
+/** An element the grid renders, read where React reads `ref.current`. */
+export interface ElementRef<T extends HTMLElement> {
+  readonly current: T | null;
+}
+
+export interface GridUiContextValue<TData extends RowData = RowData> {
+  grid: DataGridInstance<TData>;
+  /** All of `<DataGrid>`'s props, including the UI-only ones `createDataGrid` doesn't take. */
+  props: DataGridProps<TData>;
+  rootRef: ElementRef<HTMLDivElement>;
+  scrollRef: ElementRef<HTMLDivElement>;
+  searchRef: ElementRef<HTMLInputElement>;
+  /** The grid's own portal element (inside the root, so theme variables apply). */
+  portal: HTMLElement | null;
+  layout: ColumnLayout<TData>;
+  /**
+   * The virtualizers. svelte-virtual emits the same mutated object, so read what you need from it
+   * (`ui.rowVirtualizer.getVirtualItems()`), never put the object itself through `$derived` (CLAUDE.md).
+   */
+  rowVirtualizer: GridVirtualizer;
+  columnVirtualizer: GridVirtualizer;
+  dynamicRowHeight: boolean;
+  headerRowCount: number;
+  classNames: Partial<Record<ClassNameSlot, string>>;
+  rowHeight: number;
+  headerHeight: number;
+  isRtl: boolean;
+  floatingFilters: boolean;
+  /** Opens a header's filter popover. */
+  filterOpenFor: string | null;
+  setFilterOpenFor: (id: string | null) => void;
+  autosize: (columnIds?: string[]) => void;
+  /** Sizes the visible columns to fill the grid's width (an undo step). */
+  sizeColumnsToFit: () => void;
+  /** Focuses a grid cell (e.g. after an editor closes). */
+  focusCell: (rowId: string, columnId: string) => void;
+  onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
+}
+
+const KEY = Symbol('dgGridUi');
+
+export function setGridUi<TData extends RowData>(value: GridUiContextValue<TData>): void {
+  setContext(KEY, value as unknown as GridUiContextValue);
+}
+
+export function useGridUi<TData extends RowData = RowData>(): GridUiContextValue<TData> {
+  const ctx = getContext<GridUiContextValue | undefined>(KEY);
+  if (!ctx) throw new Error('[datagrid] Grid components must be rendered inside <DataGrid>.');
+  return ctx as unknown as GridUiContextValue<TData>;
+}

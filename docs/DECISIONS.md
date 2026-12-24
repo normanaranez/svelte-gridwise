@@ -244,6 +244,22 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   TanStack renderers (Q5); `DataGridThemeProvider` joins in Phase 4. `describeFilter` moves to Phase 4: the function
   lives in `FilterChips`. The tree column's cell gets the locale through a `getLocale` parameter of `createTreeColumn`
   until Phase 4's grid context replaces it.
+- **D29 — Phase 4 group 1: the shell, header and body** *(Phase 4)*: the grid context is one object set once with
+  getters (`components/GridContext.ts`, `useGridUi()`), its fields growing group by group as React's list does; inner
+  components take `RowData` (only `DataGrid.svelte` is generic, as Vue's are). The virtualizers are read through
+  `fromStore` getters (`useGridVirtualizer.svelte.ts`), options synced in `$effect.pre` on `get(store)`; the default
+  `measureElement` is passed back explicitly because svelte-virtual merges options into the previous ones. React's
+  `Overlays.tsx` is four components (`Center`, `Loading`, `Empty`, `ErrorState`); `windowHeaders` and the column drag
+  helpers live in `.ts` siblings (`windowHeaders.ts`, `columnDrag.ts`), as a `.svelte` file exports components only.
+  `CellErrorBoundary` keeps a rendered cell (no `{#key}` remount) and calls the boundary's `reset` only when a failed
+  cell's `resetKey` changes, compared by value (a parent update can re-run the effect with the same key). `dir` is
+  set through a spread: Svelte 5.63 follows a `dir` attribute with `el.dir = el.dir`, which writes `dir=""` when the
+  prop is unset. React's header `SortableContext`s are the sortables' `group`/`accept` (D14). React tests column drag
+  in e2e only; `ColumnDrag.test.ts` adds the jsdom part (Space lifts, Enter sorts, a locked column stays) and
+  `Virtualization.test.ts` the grid-level store checks.
+  The `bind:this` functions are `export function` declarations with written signatures, because svelte2tsx emits
+  an unbound `TData_1` for `export const f: DataGridRef<TData>['f']`; `tests/types/DataGridRefExports.test.ts` pins
+  each against its `DataGridRef` member.
 
 ## Phase 1 spike results (2026-12-22)
 

@@ -271,7 +271,7 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | React | Svelte | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
 | Return a string or JSX | Return a string, `renderSnippet(snippet, params)` or `renderComponent(Component, props)` (from `@gridwise/svelte`, re-exported from `@tanstack/svelte-table`), rendered by `FlexRender` | `src/components/Body/Cell.tsx`, `Header/HeaderCell.tsx` | `Cell.svelte`, `HeaderCell.svelte` | ☐ todo |
-| A throwing renderer shows the error mark and calls `onRenderError` | `<svelte:boundary>` around each custom cell | `src/components/Body/CellErrorBoundary.tsx` | `CellErrorBoundary.svelte` | ☐ todo |
+| A throwing renderer shows the error mark and calls `onRenderError` | `<svelte:boundary>` around each custom cell | `src/components/Body/CellErrorBoundary.tsx` | `CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block) |
 
 ### 2.5 `CellEditorProps` (custom editor contract)
 
@@ -457,7 +457,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 | --- | --- | --- | --- | --- |
 | `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it; internal `getThemeContext()` reads it; getters keep it reactive (D6) | ☐ todo |
 | `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.ts` (D22) (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
-| `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.svelte.ts` (`setGridUi(ctx)` / `getGridUi()`, throws outside a grid; members are getters) | ☐ todo |
+| `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.ts` (`setGridUi(ctx)` / `useGridUi()`, throws outside a grid; members are getters) | ◐ in progress (group 1 fields; later groups add theirs, as React lists them) |
 
 ---
 
@@ -533,15 +533,15 @@ from the locale in a test (or pinned by `locale.test`).
 | --- | --- | --- | --- | --- |
 | `root` | the grid root | `src/DataGrid.tsx` | `src/DataGrid.svelte` | ☐ todo |
 | `toolbar` | the toolbar | `src/components/Toolbar/Toolbar.tsx` | `src/components/Toolbar/Toolbar.svelte` | ☐ todo |
-| `header` | the header block | `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | ☐ todo |
-| `headerCell` | each header cell | `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | ☐ todo |
+| `header` | the header block | `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | ◐ in progress (applied; the slot test in `ClassNames` lands with groups 3/5) |
+| `headerCell` | each header cell | `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | ◐ in progress (applied; tested with `ClassNames`, groups 3/5) |
 | `filterCell` | each floating filter cell | `src/components/Header/FilterRow.tsx` | `src/components/Header/FilterRow.svelte` | ☐ todo |
-| `body` | the body | `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | ☐ todo |
-| `row` | each data row | `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | ☐ todo |
-| `cell` | each data cell | `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | ☐ todo |
+| `body` | the body | `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | ◐ in progress (applied; untested) |
+| `row` | each data row | `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | ◐ in progress (applied; untested) |
+| `cell` | each data cell | `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | ◐ in progress (applied; untested) |
 | `sidebar` | the sidebar | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | ☐ todo |
 | `menu` | menus | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | ☐ todo |
-| `overlay` | loading/empty/error overlays | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Overlays.svelte` | ☐ todo |
+| `overlay` | loading/empty/error overlays | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Center.svelte` | ◐ in progress (applied in `Overlay/Center.svelte`; untested) |
 | `editor` | the built-in editor input | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | ☐ todo |
 | `pager` | the pager bar | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | ☐ todo |
 | `pinnedRow` | each pinned row | `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | ☐ todo |
@@ -623,7 +623,7 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | Paste event | Pastes TSV through the browser's paste event (no clipboard permission); `hotkeys.bindings.paste` can only be `null` | `src/DataGrid.tsx` | same | ☐ todo |
 | ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☐ todo |
 | Space, arrows, Escape on the row-drag grip | Lift, move, drop, cancel a row | `src/features/rowDrag/useRowDrag.ts` | `useRowDrag.svelte.ts` | ☐ todo |
-| Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☐ todo |
+| Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☑ done + tested (`ColumnDrag.test.ts`: Space lifts, Enter sorts, locked columns stay; real moves in the header e2e, Phase 6) |
 | Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☐ todo |
 | Menu keys (arrows, Home, End, Escape, typeahead) | Menu navigation | `src/components/Menu/Menu.tsx` | `Menu.svelte` | ☐ todo |
 
@@ -637,12 +637,12 @@ Each row is ported from the named React source and verified by the tests in §9 
 | --- | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data; `loadMoreThreshold` (10); `onScrollEnd` once at the end; rows held in `$state.raw`, never deep-proxied | `core/useDataGrid.ts, features/infinite` | `core/useDataGrid.svelte.ts, features/infinite` | ☐ todo |
 | **Pagination** | Pager, `pageSizeOptions`, `pageSize` 25 with pagination, page index sent to `fetchPage`, back to page 1 on query change, clamps past the end, focus kept on page change, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination, core/useDataGrid.ts` | `features/pagination/Pager.svelte` | ☐ todo |
-| **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, `scrollPaddingEnd` from measured sticky stacks, skeleton rows while loading more | `features/virtual, components/Body/VirtualBody.tsx` | `useGridVirtualizer.svelte.ts (store adapter, trap 1), VirtualBody.svelte` | ☐ todo |
+| **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, `scrollPaddingEnd` from measured sticky stacks, skeleton rows while loading more | `features/virtual, components/Body/VirtualBody.tsx` | `useGridVirtualizer.svelte.ts (store adapter, trap 1), VirtualBody.svelte` | ◐ in progress (rows and columns window, scroll, new data: `Virtualization.test.ts`; `scrollToRow`, dynamic heights, sticky padding with groups 11/13 and e2e) |
 | **Sorting** | Click and Enter sort, Shift for multi-sort in priority order, `sortable: false`, `sortDescFirst: false`, `onSortChange`, sort indicator with priority | `features/sort, core/useDataGrid.ts` | `features/sort` | ☐ todo |
 | **Filtering** | Text/number/date/set filters with object values `{ kind, op, value }`, floating filter row (debounced), quick search (debounced), filter chips, `getFilterOptions` with abort and the other columns' filters, set options derived on the client, `null` never matches a number filter, set-filter options rebuilt only on React's keys | `features/filter` | `features/filter` | ☐ todo |
 | **Columns** | Header groups (a column outside any group spans every header row, centred), drag reorder with `movable`/`lockPosition`/same-parent rule, cross-pin-zone moves for top-level columns, resize (throttled 16 ms) and debounced `onColumnSizingChange` (200 ms), autosize, pin and cycle, show/hide, per-column alignment, `defaultColumn` (150/48/1000), system columns | `core/columnTree.ts, core/columns.ts, features/dnd, features/resize` | `same folders` | ☐ todo |
 | **Fit columns** | `fitColumns` on first render and on width or visible-column change (ResizeObserver), within min/max, `meta.fit: false`, no undo steps; `sizeColumnsToFit` records one; `scrollbar-gutter: stable`; floor of a block child's width (high-DPI) | `DataGrid.tsx, core/columnTree.ts (`fitWidths`)` | `DataGrid.svelte` | ☐ todo |
-| **Grid size** | `height` (480) and `width` (`'100%'`), numbers become px, `box-sizing: border-box`, works in a flex row | `DataGrid.tsx` | `DataGrid.svelte` | ☐ todo |
+| **Grid size** | `height` (480) and `width` (`'100%'`), numbers become px, `box-sizing: border-box`, works in a flex row | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`height`/`width`/`box-sizing` tested in `DataGrid.test.ts`; the flex-row case is `grid-size.spec`, Phase 6) |
 | **Column colours** | `meta.headerBgColor`, `meta.cellBgColor` (colour or function of value and source row), not on group rows or totals, hover/selection/range paint over it | `components/Body/Cell.tsx, Header/HeaderCell.tsx` | `Cell.svelte, HeaderCell.svelte` | ☐ todo |
 | **Header menu** | Sort/pin/align/hide/group/autosize/size-to-fit/reset items, `getContextMenuItems` (`kind: 'header'`), keyboard-operable `menuitem`/`menuitemcheckbox`, popover focus on open and again in a frame | `components/Header/HeaderMenu.tsx, components/Menu` | `HeaderMenu.svelte, Menu/*.svelte` | ☐ todo |
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ☐ todo |
@@ -665,12 +665,12 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Persistence and views** | `storage` (sync/async), `storageKey`, `configVersion` + `migrate`, `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig`, built-in read-only views, default view applied after hydration, `configsEqual` ignoring `schemaVersion`, views panel (compact rows, tags, modified dot, rename, two-click delete), no storage on the server; a config saved by the React grid loads unchanged | `features/persistence, components/Sidebar/ViewsPanel.tsx` | `features/persistence` | ☐ todo |
 | **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☐ todo |
 | **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `useGridHotkeys.svelte.ts` | ☐ todo |
-| **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ☐ todo |
-| **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☐ todo |
+| **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ◐ in progress (loading skeleton, `loadingState`, empty, error and footer count render; their tests come with groups 3, 14 and 9) |
+| **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block; resets only a failed cell, D29) |
 | **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ☐ todo |
 | **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☐ todo |
 | **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☐ todo |
-| **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ☐ todo |
+| **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ◐ in progress (`ssr.test.ts` 5/5 with the real grid; the hydration check moves to the real grid with the docs, Phase 5) |
 | **Performance** | Throttled scroll and pointer handlers, debounced saves and callbacks, O(1) per-row checks, no option objects rebuilt per row (trap 7), bench budgets | `bench/run.ts` | `bench/run.ts` | ☐ todo |
 | **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ☐ todo |
 
@@ -684,29 +684,29 @@ Each row is ported from the named React source and verified by the tests in §9 
 
 | React file | Svelte target | How | Status |
 | --- | --- | --- | --- |
-| `src/DataGrid.tsx` | `src/DataGrid.svelte` | rewrite as component | ☐ todo |
+| `src/DataGrid.tsx` | `src/DataGrid.svelte` | rewrite as component | ◐ in progress (group 1 shell: model, theme, layout, virtualization, header, body, overlays, focus, column drag, first ref members; the rest group by group) |
 | `src/headless.ts` | `src/headless.ts` | patch in Phase 3: re-exports `createDataGrid` (D1) and the hooks; not byte-identical | ☑ done + tested (drift patch: createDataGrid; publicSurface) |
 | `src/index.ts` | `src/index.ts` | rewrite (drift `exempt`): `.svelte` exports, render helpers (Q5); pure exports since Phase 2, `createDataGrid` in Phase 3 | ◐ in progress |
 | `src/publicTypes.ts` | `src/publicTypes.ts` | copy in Phase 3 (re-exports types from hook files; patched if a hook moves to `.svelte.ts`) | ☑ done + tested (drift patch: `.svelte` hook paths; publicSurface, publicTypes) |
 | `src/reactQuery.ts` | `src/svelteQuery.svelte.ts` | rewrite on `@tanstack/svelte-query` (`createGridInfiniteQuery`) | ☑ done + tested (SvelteQueryAdapter) |
 | `src/styles.css` | `src/styles.css` | copy; header names the package (drift `patch`; Tailwind v4 `@source` already scans `.svelte`) | ☑ done + tested |
 | `src/types.ts` | `src/types.ts` | patch: `ReactNode`→`Snippet`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` | ☑ done + tested |
-| `src/components/Announcer.tsx` | `src/components/Announcer.svelte` | rewrite as component | ☐ todo |
-| `src/components/GridContext.tsx` | `src/components/GridContext.svelte.ts` | `setContext`/`getContext` with getters | ☐ todo |
+| `src/components/Announcer.tsx` | `src/components/Announcer.svelte` | rewrite as component | ◐ in progress (written; tested with editing and row drag, groups 8/12) |
+| `src/components/GridContext.tsx` | `src/components/GridContext.ts` | `setContext`/`getContext` with getters | ◐ in progress (group 1 fields) |
 | `src/components/Icons.tsx` | `src/components/Icon.svelte` | icons as snippets exported from a module script, or one file each | ◐ in progress (one `Icon.svelte` with a `name` prop, D25; rendered by TreeCell, the rest in Phase 4) |
-| `src/components/layout.ts` | `src/components/layout.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
-| `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | rewrite as component | ☐ todo |
-| `src/components/Body/CellErrorBoundary.tsx` | `src/components/Body/CellErrorBoundary.svelte` | rewrite as component | ☐ todo |
-| `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | rewrite as component | ☐ todo |
-| `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | rewrite as component | ☐ todo |
+| `src/components/layout.ts` | `src/components/layout.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested (through `DataGrid.test.ts`, `Virtualization.test.ts`) |
+| `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | rewrite as component | ◐ in progress (display, renderer boundary, range handlers; editing and fill parts with group 8) |
+| `src/components/Body/CellErrorBoundary.tsx` | `src/components/Body/CellErrorBoundary.svelte` | rewrite as component | ☑ done + tested |
+| `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | rewrite as component | ◐ in progress (group rows, detail and drag markers with groups 9/11/12) |
+| `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | rewrite as component | ◐ in progress (group/status/detail rows with groups 9/11; load-more checked with group 14) |
 | `src/components/Header/FilterRow.tsx` | `src/components/Header/FilterRow.svelte` | rewrite as component | ☐ todo |
-| `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | rewrite as component | ☐ todo |
-| `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | rewrite as component | ☐ todo |
-| `src/components/Header/HeaderGroupRow.tsx` | `src/components/Header/HeaderGroupRow.svelte` | rewrite as component | ☐ todo |
+| `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | rewrite as component | ◐ in progress (floating filter row with group 3) |
+| `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | rewrite as component | ◐ in progress (sort indicator and resize with group 2, filter with 3, menu with 5) |
+| `src/components/Header/HeaderGroupRow.tsx` | `src/components/Header/HeaderGroupRow.svelte` | rewrite as component | ☑ done + tested (`DataGrid.test.ts`; `windowHeaders` in `HeaderGroupRow`'s sibling `windowHeaders.ts`) |
 | `src/components/Header/HeaderMenu.tsx` | `src/components/Header/HeaderMenu.svelte` | rewrite as component | ☐ todo |
 | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | rewrite as component | ☐ todo |
 | `src/components/Menu/Popover.tsx` | `src/components/Menu/Popover.svelte` | rewrite as component | ☐ todo |
-| `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Overlays.svelte` | Empty/ErrorState/Loading as one file per component if needed | ☐ todo |
+| `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/{Center,Loading,Empty,ErrorState}.svelte` | Empty/ErrorState/Loading as one file per component if needed | ◐ in progress (`Center`/`Loading`/`Empty`/`ErrorState.svelte`, one component per file) |
 | `src/components/Overlay/ShortcutsDialog.tsx` | `src/components/Overlay/ShortcutsDialog.svelte` | rewrite as component | ☐ todo |
 | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | rewrite as component | ☐ todo |
 | `src/components/Sidebar/FiltersPanel.tsx` | `src/components/Sidebar/FiltersPanel.svelte` | rewrite as component | ☐ todo |
@@ -723,7 +723,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/core/warnOnce.ts` | `src/core/warnOnce.ts` | plain `.ts` (path rule, D22): `warnOnce` and `resetWarnings` copied (drift `patch`); components warn from their own effects | ◐ in progress |
 | `src/features/detail/DetailRow.tsx` | `src/features/detail/DetailRow.svelte` | rewrite as component | ☐ todo |
 | `src/features/detail/useMasterDetail.tsx` | `src/features/detail/useMasterDetail.svelte.ts` | rewrite (logic) + expand-column cell component | ☐ todo |
-| `src/features/dnd/HeaderDndContext.tsx` | `src/features/dnd/HeaderDndContext.svelte` | rewrite as component | ☐ todo |
+| `src/features/dnd/HeaderDndContext.tsx` | `src/features/dnd/HeaderDndContext.svelte` | rewrite as component | ◐ in progress (provider, sensors, announcements; group panel drops with group 9; helpers in `columnDrag.ts`) |
 | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | rewrite as component | ☐ todo |
 | `src/features/editing/editHistory.ts` | `src/features/editing/editHistory.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/editing/overlay.ts` | `src/features/editing/overlay.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
@@ -768,7 +768,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/persistence/useGridConfig.ts` | `src/features/persistence/useGridConfig.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (useGridConfig twin) |
 | `src/features/persistence/views.ts` | `src/features/persistence/views.ts` | view helpers and `ViewsApi` since Phase 2 (drift `patch`); the hook in Phase 3 (plain `.ts`, or a `.svelte.ts` sibling if it needs runes, D22) | ☑ done + tested (helpers here; `useViews` in `views.svelte.ts`, D22; views twin) |
 | `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | rewrite as component | ☐ todo |
-| `src/features/pinnedRows/useStickyStacks.ts` | `src/features/pinnedRows/useStickyStacks.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/pinnedRows/useStickyStacks.ts` | `src/features/pinnedRows/useStickyStacks.svelte.ts` | rewrite with runes (getters in, live getters out) | ◐ in progress (written; tested with pinned rows, group 13) |
 | `src/features/range/clipboard.ts` | `src/features/range/clipboard.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/range/useCellRange.ts` | `src/features/range/useCellRange.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested |
 | `src/features/resize/ResizeHandle.tsx` | `src/features/resize/ResizeHandle.svelte` | rewrite as component | ☐ todo |
@@ -782,8 +782,8 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/tree/treeColumns.tsx` | `src/features/tree/treeColumns.ts` | rewrite (column factory) + `TreeCell.svelte` | ◐ in progress (`treeColumns.ts` + `TreeCell.svelte`; `getLocale` parameter until GridContext, Phase 4) |
 | `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ◐ in progress (implemented; EditingCore covers filler rows; TreeData twins in Phase 4) |
-| `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ☐ todo |
+| `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (`Virtualization.test.ts`) |
+| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ◐ in progress (context helpers in `theme/ThemeProvider.ts`; the component with group 15) |
 | `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
@@ -832,8 +832,8 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ColumnColors.test.tsx` | 5 | `tests/components/ColumnColors.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
+| `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (9/25: alignment config/meta, CellErrorBoundary, RTL; menus with group 5, sorting with 2, search with 3) |
 | `tests/components/EditUndo.test.tsx` | 11 | `tests/components/EditUndo.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/EditingCore.test.tsx` | 19 | `tests/components/EditingCore.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
 | `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
@@ -857,7 +857,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/ToolbarControls.test.tsx` | 5 | `tests/components/ToolbarControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/ssr/ssr.test.tsx` | 5 | `tests/ssr/ssr.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (5/5; Phase 1 spike tests moved to `tests/ssr/rendering.test.ts`) |
 | `tests/fixtures.ts` | — | `tests/fixtures.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☑ done + tested |
 

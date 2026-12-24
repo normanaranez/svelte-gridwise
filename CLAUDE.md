@@ -152,6 +152,10 @@ This file is the project's memory. Keep it true:
 - 2026-12-22: `@tanstack/svelte-table` 9.3.5 keeps the table options in a deep `$state`: a plain `data` array reaches TanStack (and `getSubRows`, `row.original`) as proxies of the app's rows, so identity lookups fail silently (tree fillers were editable). Pass `data`/`columns` through `rawArray` and `state` through `rawRecord` (`core/raw.ts`, D26).
 - 2026-12-22: An `$effect` whose synchronous body spreads and writes the same `$state` (`userState = { ...userState, ...loaded }`) loops (`effect_update_depth_exceeded`). Track only the real deps and `untrack` the body.
 - 2026-12-22: An action called from an `$effect` subscribes that effect to everything the action reads (`version++` reads `version`), so it loops; React handlers never subscribe. Wrap mutating actions in `handler` (`core/getter.ts`) and keep read-only helpers tracked (D27).
+- 2026-12-24: Svelte 5.63 compiles `dir={x}` to `set_attribute` plus `el.dir = el.dir`, so an unset `dir` still renders `dir=""`. Spread it (`{...(dir ? { dir } : {})}`), as `DataGrid.svelte` does.
+- 2026-12-24: `{@const}` is deprecated in Svelte 5.63 runes mode (svelte-check fails on warnings). Use a declaration tag: `{const x = $derived(expr)}`.
+- 2026-12-24: dnd-kit starts a keyboard drag asynchronously: right after Space the header isn't dragging yet. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
+- 2026-12-24: svelte2tsx renames a generic `TData` to `TData_1` inside the type annotation of an `export const` in a generic component, so the shipped `.d.svelte.ts` names an unbound type and apps fail to type-check (only `test:pack` saw it). Export ref functions as `export function f(...): T` (`buildOutput.test.ts` pins it).
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

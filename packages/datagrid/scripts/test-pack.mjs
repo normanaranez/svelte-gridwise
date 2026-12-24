@@ -45,7 +45,7 @@ try {
   // Vite app: the grid and its column headers are in the bundle, and the CSS entry resolved.
   const viteOut = join(root, 'vite-app/dist');
   const js = readdirSync(join(viteOut, 'assets')).filter((f) => f.endsWith('.js'));
-  assert.ok(js.some((f) => readFileSync(join(viteOut, 'assets', f), 'utf8').includes('data-dg-grid')), 'grid in bundle');
+  assert.ok(js.some((f) => readFileSync(join(viteOut, 'assets', f), 'utf8').includes('data-dg-density')), 'grid in bundle');
   assert.ok(readdirSync(join(viteOut, 'assets')).some((f) => f.endsWith('.css')), 'styles.css bundled');
 
   // SvelteKit app: the page prerenders the grid with its rows (the svelte export condition and SSR both work).
