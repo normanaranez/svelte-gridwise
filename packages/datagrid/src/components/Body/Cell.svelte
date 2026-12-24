@@ -57,6 +57,12 @@
       e.preventDefault();
       ui.props.onCellContextMenu({ row: cell.row, columnId: column.id, value, event: e });
     }
+    if (ui.props.cellContextMenu && !isSystemColumn(column.id)) {
+      e.preventDefault();
+      // Outside the selected range, the menu is about this cell: make it the focused one.
+      if (!selected) ui.grid.table.setFocusedCell(cell.row.id, column.id);
+      ui.openCellMenu({ rowId: cell.row.id, columnId: column.id, anchor: e.currentTarget as HTMLElement });
+    }
   };
 </script>
 

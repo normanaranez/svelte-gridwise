@@ -5,7 +5,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
-import { DataGrid, renderSnippet, type GridColumnDef } from '../../src';
+import { DataGrid, renderSnippet, type ConfigChangeMeta, type GridColumnDef, type GridConfig } from '../../src';
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 import BoundaryHost from './fixtures/BoundaryHost.svelte';
 
@@ -39,6 +39,11 @@ const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
 
 const getRowId = (r: Person) => r.id;
 
+const openColumnMenu = async (label: string) => {
+  await userEvent.click(screen.getByRole('button', { name: `${label} column menu` }));
+  return screen.findByRole('menu');
+};
+
 /* -------------------------------- alignment ------------------------------- */
 
 describe('alignment independence', () => {
@@ -48,6 +53,27 @@ describe('alignment independence', () => {
     expect(cellAligns('age')).toEqual(['end']);
     expect(headerAlign('firstName')).toBe('start');
     expect(cellAligns('firstName')).toEqual(['start']);
+  });
+
+  it('changing cell alignment from the header menu does not move the header label', async () => {
+    const changes: ConfigChangeMeta[] = [];
+    let last: GridConfig | undefined;
+    render(DataGrid<Person>, {
+      columns: flatColumns,
+      data: makePeople(5),
+      getRowId,
+      onConfigChange: (c: GridConfig, change: ConfigChangeMeta) => {
+        last = c;
+        changes.push(change);
+      },
+    });
+    const menu = await openColumnMenu('Age');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align left/ }));
+
+    expect(cellAligns('age')).toEqual(['start']);
+    expect(headerAlign('age')).toBe('end');
+    expect(changes.find((c) => c.type === 'align')).toEqual({ type: 'align', columnId: 'age', target: 'cell', from: 'right', to: 'left' });
+    expect(last?.alignment).toEqual({ age: { align: 'left' } });
   });
 
   it('a header alignment in config does not change the cells, and vice versa', () => {
@@ -71,11 +97,49 @@ describe('alignment independence', () => {
     expect(headerAlign('firstName')).toBe('center');
     expect(cellAligns('firstName')).toEqual(['end']);
   });
+
+  it('aligning a group header from its menu changes only that group header', async () => {
+    render(DataGrid<Person>, { columns: groupedColumns, data: makePeople(5), getRowId });
+    expect(headerAlign('name')).toBe('center');
+    const menu = await openColumnMenu('Name');
+    // Group menus have no sort/filter entries and align the header itself.
+    expect(within(menu).queryByRole('menuitemcheckbox', { name: /Sort ascending/ })).toBeNull();
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align right/ }));
+
+    expect(headerAlign('name')).toBe('end');
+    expect(headerAlign('firstName')).toBe('start');
+    expect(headerAlign('lastName')).toBe('start');
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(cellAligns('lastName')).toEqual(['start']);
+  });
+
+  it('undo restores the previous alignment', async () => {
+    // sortable: false isolates this from the menu-click-sorts bug below.
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
+    render(DataGrid<Person>, { columns, data: makePeople(5), getRowId, toolbarControls: { undoRedo: true } });
+    const menu = await openColumnMenu('First name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(cellAligns('firstName')).toEqual(['center']);
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(headerAlign('firstName')).toBe('start');
+  });
 });
 
 /* ---------------------------- CellErrorBoundary ---------------------------- */
 
 describe('header popovers', () => {
+  // React's regression: a click inside the menu or the filter popover reached the header's onClick and sorted the
+  // column. Here the popovers are portalled outside the header, so the DOM click never reaches it.
+  it('choosing a header menu item does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(5), getRowId, onSortChange });
+    const menu = await openColumnMenu('First name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
+  });
+
   // Same root cause as React's menu regression, for the column filter popover: a click inside it must not reach the
   // header's onclick and sort the column.
   it('clicking inside the column filter popover does not sort the column', async () => {
@@ -85,6 +149,16 @@ describe('header popovers', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
     await userEvent.click(dialog);
     expect(onSortChange).not.toHaveBeenCalled();
+  });
+
+  it('the menu sort items sort as labelled', async () => {
+    const onSortChange = vi.fn();
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'lastName', header: 'Last name' }];
+    render(DataGrid<Person>, { columns, data: makePeople(3), getRowId, onSortChange });
+    const menu = await openColumnMenu('Last name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Sort descending/ }));
+    // The first call is the menu action; see the click-through bug above for any extra call.
+    expect(onSortChange.mock.calls[0]?.[0]).toEqual([{ id: 'lastName', desc: true }]);
   });
 });
 

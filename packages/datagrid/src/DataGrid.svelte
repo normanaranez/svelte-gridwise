@@ -11,6 +11,15 @@
   <DataGrid {columns} data={rows} getRowId={(r) => r.id} />
 -->
 <script lang="ts" module>
+  const INTERACTIVE =
+    '[data-dg-detail], .dg-editor-wrap, input, select, textarea, button, a[href], [contenteditable="true"], [tabindex]:not([role="gridcell"]):not([role="grid"]):not([role="treegrid"])';
+  /** A key or paste meant for the grid itself, not for a control, editor or detail panel inside it (React's). */
+  function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
+    if (!(target instanceof HTMLElement) || !grid.contains(target)) return false;
+    const hit = target.closest(INTERACTIVE);
+    return !hit || !grid.contains(hit);
+  }
+
   /**
    * The whole pixels a scroll element's content can fill without overflowing (React's `innerWidth`). `clientWidth`
    * rounds, sometimes up: at 150% display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858,
@@ -28,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState } from './types';
+  import type { DataGridProps, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
@@ -57,6 +66,12 @@
   import { defaultTheme } from './theme/presets/default';
   import { parseConfig } from './features/persistence/config';
   import type { EditingInternal } from './features/editing/useCellEditing.svelte';
+  import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.svelte';
+  import { getFormatForDisplay } from '@tanstack/svelte-hotkeys';
+  import { resolveHotkeys } from './features/hotkeys/useGridHotkeys';
+  import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
+  import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.svelte';
+  import { useWarnOnce } from './core/warnOnce.svelte';
 
   function sumSizes(cols: GridColumn<TData>[]): number {
     let s = 0;
@@ -95,6 +110,21 @@
   // A spread, not `dir={...}`: Svelte 5.63 follows a `dir` attribute with `el.dir = el.dir`, which writes `dir=""` when
   // the prop is unset (React leaves the attribute out).
   const dirAttribute = $derived(props.dir ? { dir: props.dir } : {});
+
+  const sidebarTabs = $derived(resolveSidebarTabs(props.sidebar));
+  // With every tab off there is nothing to show, so there is no sidebar or toggle.
+  const sidebarEnabled = $derived((props.sidebar?.enabled ?? true) && sidebarTabs.length > 0);
+  // The panel shown lives here, not in the sidebar, so `openSidebar(tab)` can choose it. React's `useState` reads
+  // `defaultTab` once.
+  let chosenTab = $state<SidebarTab | undefined>(untrack(() => props.sidebar?.defaultTab));
+  // A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
+  const sidebarTab = $derived<SidebarTab>(chosenTab && sidebarTabs.includes(chosenTab) ? chosenTab : (sidebarTabs[0] ?? 'columns'));
+  // Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
+  let sidebarOpener: HTMLElement | null = null;
+  useWarnOnce(
+    () => props.toolbarControls?.sidebarToggle !== undefined,
+    '[svelte-gridwise] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use openSidebar() for your own control.',
+  );
 
   /* ------------------------------ grid model ----------------------------- */
 
@@ -467,6 +497,15 @@
   export function sizeColumnsToFit(): void {
     fitToWidth(true);
   }
+  export function openSidebar(tab?: SidebarTab): void {
+    if (!untrack(() => sidebarEnabled)) return;
+    sidebarOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (tab) chosenTab = tab;
+    grid.actions.toggleSidebar(true);
+  }
+  export function closeSidebar(): void {
+    grid.actions.toggleSidebar(false);
+  }
   export function scrollToRow(index: number): void {
     virtual.rowVirtualizer.scrollToIndex(index, { align: 'start' });
   }
@@ -476,6 +515,38 @@
   export function focus(): void {
     scrollEl?.focus();
   }
+
+  /* ------------------------------- hotkeys ------------------------------- */
+
+  // React's `formatHotkey`: the provider's platform and keyboard layout (getFormatForDisplay must run during init).
+  const format = getFormatForDisplay();
+  const bindings = $derived(resolveHotkeys(props.hotkeys));
+  const formatHotkey = (action: string): string | undefined => {
+    const k = bindings[action as keyof typeof bindings];
+    return k && props.hotkeys?.enabled !== false ? format(k as Parameters<typeof format>[0]) : undefined;
+  };
+
+  /* ------------------------------ cell menu ------------------------------ */
+
+  let cellMenu = $state.raw<CellMenuTarget | null>(null);
+  // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+  $effect(() => {
+    const el = scrollEl;
+    if (!el || !props.cellContextMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+      if (!isGridTarget(e.target, el) || grid.editing.active) return;
+      const f = table.getFocusedCell();
+      const anchor = f
+        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        : null;
+      if (!f || !anchor) return;
+      e.preventDefault();
+      cellMenu = { rowId: f.row.id, columnId: f.column.id, anchor };
+    };
+    el.addEventListener('keydown', onKeyDown);
+    return () => el.removeEventListener('keydown', onKeyDown);
+  });
 
   /* -------------------------------- render ------------------------------- */
 
@@ -535,6 +606,14 @@
     get getFilterOptions() {
       return props.getFilterOptions;
     },
+    formatHotkey,
+    copyRange: (withHeaders) => copyRange(withHeaders),
+    openCellMenu: (target) => {
+      cellMenu = target;
+    },
+    get getContextMenuItems() {
+      return props.getContextMenuItems;
+    },
   };
   setGridUi(ctx);
 
@@ -549,6 +628,8 @@
     if (!moreThanLoaded) return null;
     return rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id)) ? 'offer' : null;
   });
+  const showSidebar = $derived(sidebarEnabled && !!grid.config.sidebarOpen);
+  const sidebarLeft = $derived(props.sidebar?.position === 'left');
   const isEmpty = $derived(!isInitialLoading && rows.length === 0 && data.status !== 'error');
   const editing = grid.editing as EditingInternal<TData>;
   const showAnnouncer = $derived(editing.hasEditableColumns || !!props.rowDrag);
@@ -574,6 +655,16 @@
   class="dg-root relative flex flex-col overflow-hidden border border-dg-border {classNames.root ?? ''}"
   style={rootStyle}
 >
+  {#snippet sidebarPanel()}
+    <ColumnsSidebar
+      options={props.sidebar ?? {}}
+      tabs={sidebarTabs}
+      open={showSidebar}
+      tab={sidebarTab}
+      onTabChange={(t) => (chosenTab = t)}
+      returnFocus={() => (sidebarOpener?.isConnected ? sidebarOpener : scrollEl)}
+    />
+  {/snippet}
   <!-- React passes `null` as the default toolbar when `showToolbar` is false; a snippet that renders nothing is ours. -->
   {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} />{/if}{/snippet}
   {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
@@ -596,6 +687,7 @@
       </div>
     {/if}
     <div class="flex min-h-0 flex-1">
+      {#if sidebarEnabled && sidebarLeft}{@render sidebarPanel()}{/if}
       <!-- The role is a grid or treegrid, both interactive; the checker can't see through the expression. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
@@ -643,6 +735,7 @@
           <ErrorState error={data.error} retry={data.retry} render={props.errorState} />
         {/if}
       </div>
+      {#if sidebarEnabled && !sidebarLeft}{@render sidebarPanel()}{/if}
     </div>
   </HeaderDndContext>
   <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
@@ -655,4 +748,5 @@
   </div>
   {#if showAnnouncer}<Announcer />{/if}
   <div bind:this={portalEl}></div>
+  <CellMenu target={cellMenu} onClose={() => (cellMenu = null)} />
 </div>

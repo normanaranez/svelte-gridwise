@@ -1,5 +1,5 @@
 // Twin of React's ApiRenames.test.tsx. React's probe component becomes renderHook. Blocks land with their features
-// (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' needs the sidebar's
+// (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' with the sidebar's
 // Filters tab, group 5); 'cellSelection={false}…' and 'selectAll takes an options object' with group 4; the detail
 // props with group 11, loadMoreThreshold with 14, expandAll with 9, default hotkeys with 16 (FEATURE_PARITY §9).
 import { describe, expect, test, vi } from 'vitest';
@@ -77,6 +77,30 @@ describe('getFilterOptions context', () => {
     expect(seen.signal?.aborted).toBe(false);
     await fireEvent.click(screen.getByRole('button', { name: 'Filter A' }));
     await waitForDom(() => expect(seen.signal?.aborted).toBe(true));
+  });
+});
+
+describe('getFilterOptions context stays current', () => {
+  test('an open set filter asks again when another filter or the search changes', async () => {
+    const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
+    const { component: ref } = render(DataGrid<Item>, {
+      columns: [
+        { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+        { accessorKey: 'b', header: 'B' },
+      ],
+      // A data source that keeps its rows while it refetches (React Query's placeholderData): the row count never changes.
+      dataSource: { rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined },
+      getRowId: (r: Item) => r.id,
+      getFilterOptions,
+      sidebar: { filters: true, defaultTab: 'filters' },
+      initialConfig: { sidebarOpen: true },
+    });
+    await waitForDom(() => expect(getFilterOptions).toHaveBeenCalled());
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    act(() => ref.setConfig({ columnFilters: [bFilter], globalFilter: 'q' }));
+    await waitForDom(() =>
+      expect(getFilterOptions).toHaveBeenLastCalledWith('a', expect.objectContaining({ columnFilters: [bFilter], globalFilter: 'q' })),
+    );
   });
 });
 

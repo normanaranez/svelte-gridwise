@@ -1,6 +1,6 @@
-// Twin of React's ClassNames.test.tsx. 'classNames.menu styles the grid menus' lands with the column menu (Phase 4
-// group 5).
-import { render } from '@testing-library/svelte';
+// Twin of React's ClassNames.test.tsx.
+import { render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { DataGrid, type GridColumnDef } from '../../src';
 
@@ -9,6 +9,13 @@ interface Item {
   name: string;
 }
 const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
+
+test('classNames.menu styles the grid menus', async () => {
+  render(DataGrid<Item>, { columns, data: [{ id: 'a', name: 'Ada' }], getRowId: (r: Item) => r.id, height: 300, classNames: { menu: 'my-menu' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+  const menu = await screen.findByRole('menu');
+  expect(menu.closest('.my-menu')).not.toBeNull();
+});
 
 test('classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)', () => {
   const { unmount } = render(DataGrid<Item>, {

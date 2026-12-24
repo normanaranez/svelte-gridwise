@@ -1,7 +1,6 @@
 // Twin of React's FitColumns.test.tsx. React's `ref` is the component `render` returns (the `bind:this` exports) and
-// `act` is `flushSync`. Two tests land later: 'meta.fit false, unresizable and built-in columns keep their widths…'
-// with the checkbox column (Phase 4 group 4), 'the header menu's "Size columns to fit"…' with the menu (group 5).
-import { render, waitFor } from '@testing-library/svelte';
+// `act` is `flushSync`.
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
 
@@ -49,6 +48,24 @@ describe('size columns to fit', () => {
     expect(width('name') + width('email') + width('age')).toBe(WIDTH);
   });
 
+  it('meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others', () => {
+    const ref = renderGrid({
+      selectionMode: 'multiple',
+      checkboxSelection: true,
+      columns: [
+        { accessorKey: 'name', header: 'Name', size: 100, meta: { fit: false } },
+        { accessorKey: 'email', header: 'Email', size: 200 },
+        { accessorKey: 'age', header: 'Age', size: 80, meta: { resizable: false } },
+      ],
+    });
+    const checkbox = width('__select__');
+    flushSync(() => ref.sizeColumnsToFit());
+    expect(width('name')).toBe(100);
+    expect(width('age')).toBe(80);
+    expect(width('__select__')).toBe(checkbox);
+    expect(width('email')).toBe(WIDTH - 100 - 80 - checkbox);
+  });
+
   it('hidden columns take no part', () => {
     const ref = renderGrid({ initialConfig: { columnVisibility: { age: false } } });
     flushSync(() => ref.sizeColumnsToFit());
@@ -66,5 +83,14 @@ describe('size columns to fit', () => {
     await waitFor(() => expect(width('age')).toBe(300));
     flushSync(() => ref.setConfig({ columnVisibility: { age: false } }));
     await waitFor(() => expect(width('name') + width('email')).toBe(WIDTH));
+  });
+
+  it('the header menu’s "Size columns to fit" fits the columns, and undo restores the widths', async () => {
+    const ref = renderGrid();
+    await fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    await fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Size columns to fit' }));
+    expect(width('name') + width('email') + width('age')).toBe(WIDTH);
+    flushSync(() => ref.undo());
+    expect([width('name'), width('email'), width('age')]).toEqual([100, 200, 100]);
   });
 });

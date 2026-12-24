@@ -9,6 +9,7 @@ import type { DataGridInstance } from '../core/useDataGrid.svelte';
 import type { ClassNameSlot, DataGridProps } from '../types';
 import type { ColumnLayout } from './layout';
 import type { GridVirtualizer } from '../features/virtual/useGridVirtualizer.svelte';
+import type { CellMenuTarget } from '../features/menu/CellMenu.svelte';
 
 /** An element the grid renders, read where React reads `ref.current`. */
 export interface ElementRef<T extends HTMLElement> {
@@ -52,6 +53,14 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
+  /** Copies the selected range (or rows, or the focused cell) as TSV; returns the text. */
+  copyRange: (withHeaders?: boolean) => Promise<string>;
+  /** Opens the cell menu (`cellContextMenu`) on a cell. */
+  openCellMenu: (target: CellMenuTarget) => void;
+  /** Display label for a hotkey action's binding (`⌘⇧L`), or `undefined` when unbound or hotkeys are off. */
+  formatHotkey: (action: string) => string | undefined;
+  /** The app's `getContextMenuItems`, applied to the header and cell menus. */
+  getContextMenuItems?: DataGridProps<TData>['getContextMenuItems'];
   /** The app's server loader for set-filter values (`getFilterOptions`), used when the grid's data is on a server. */
   getFilterOptions?: DataGridProps<TData>['getFilterOptions'];
 }
