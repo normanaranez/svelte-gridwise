@@ -1,8 +1,7 @@
 // Twin of React's ApiRenames.test.tsx. React's probe component becomes renderHook. Blocks land with their features
-// (Phase 4): column events with group 2 (here); cellSelection with group 4; detail props with group 11;
-// loadMoreThreshold with group 14; selectAll/expandAll with groups 4 and 9; default hotkeys with group 16;
-// getFilterOptions context with group 3 (here); 'getFilterOptions context stays current' needs the sidebar's Filters
-// tab, group 5 (FEATURE_PARITY §9).
+// (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' needs the sidebar's
+// Filters tab, group 5); 'cellSelection={false}…' and 'selectAll takes an options object' with group 4; the detail
+// props with group 11, loadMoreThreshold with 14, expandAll with 9, default hotkeys with 16 (FEATURE_PARITY §9).
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor as waitForDom } from '@testing-library/svelte';
 import { act, renderHook, waitFor } from '../renderHook.svelte';
@@ -78,5 +77,20 @@ describe('getFilterOptions context', () => {
     expect(seen.signal?.aborted).toBe(false);
     await fireEvent.click(screen.getByRole('button', { name: 'Filter A' }));
     await waitForDom(() => expect(seen.signal?.aborted).toBe(true));
+  });
+});
+
+describe('renamed props', () => {
+  test('cellSelection={false} turns cell range selection off', () => {
+    const grid = renderHeadless({ cellSelection: false });
+    expect(grid().table.options.enableCellSelection).toBe(false);
+  });
+});
+
+describe('ref selectAll and expandAll', () => {
+  test('selectAll takes an options object', () => {
+    const { component: ref } = render(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id, height: 300, selectionMode: 'multiple' });
+    act(() => ref.selectAll({ acrossPages: false }));
+    expect(ref.getSelectedRows().map((r) => r.id)).toEqual(['1', '2']);
   });
 });

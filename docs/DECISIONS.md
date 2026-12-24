@@ -304,6 +304,18 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   titles (16) arrive with their features. The filter button now renders, so autosize's measured header controls match
   React's except the menu button (group 5).
 
+- **D32 — Phase 4 group 4: row selection, banners, copy** *(Phase 4)*: React's `SelectionColumn.tsx` becomes a factory
+  (`SelectionColumn.ts`) that renders `SelectAllCheckbox.svelte` and `RowCheckbox.svelte` with `renderComponent`, as
+  `treeColumns.ts` does; `Checkbox.svelte` is its own file because group rows (group 9) use it too. The checkbox is
+  controlled like React's: after `onChange` it writes the live `checked`/`indeterminate` back to the element, so a click
+  the grid rejects doesn't stay ticked (no `preventDefault`, Vue's lesson); `indeterminate` is set by an attachment, as
+  it is a DOM property only. Its `mousedown`/`click` stops stay delegated: the handlers they keep out (the cell's range
+  start, the row's click selection) are delegated too, and Svelte's delegation honours `stopPropagation`.
+  `copySelection` takes no arguments (React's ref wraps its callback the same way), so it works as a click handler, and
+  reads the table untracked at call time. The banners derive from one value (`selectionBanner`). Range by drag and
+  Shift+click and row-click selection were ported with the body in group 1 and are tested here; Shift+arrows and the
+  Mod+C/Mod+A shortcuts arrive with keyboard navigation (group 16), and e2e twins (grid.spec's range copy) with Phase 6.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
