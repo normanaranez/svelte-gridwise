@@ -468,6 +468,18 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `prepublishOnly` build make a hand `npm publish` public and fresh; `pnpm release` (build, then `changeset publish`)
   stays the way to publish.
 
+- **D45 — Step B: ARIA fixes the docs crawl found** *(Step B, 2026-12-24; D44 is the site structure, Task 11)*:
+  `e2e/site.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) over every docs page in light and dark, where React's a11y spec
+  scans only grids that have finished loading. Three of React's structures fail it, and differ here on purpose: the
+  empty, loading and error overlays (`Center.svelte`, `ErrorState.svelte`) sit inside the grid element, whose children
+  must be rows, so each is wrapped in a `role="row"` > `role="gridcell"` (the `sticky start-0` moves to the row,
+  `classNames.overlay` stays on the status); the default skeleton block is `aria-hidden` instead of `aria-busy` (the
+  grid element is already `aria-busy` while it fetches, and an `aria-busy` child is one the grid may not contain); and
+  the sidebar's column tree levels are plain `<ul>`s, not `role="group"`, so their `<li>` items sit in lists.
+  `AxeStructure.test.ts` (Svelte-only) runs axe-core's structural rules over each in jsdom. The docs' code blocks swap
+  github-light's `#e36209` for `#b54708` (as Vue's do) and github-dark's comment `#6a737d` for `#959da5` (3.0:1 →
+  5.3:1 on `#24292e`).
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
