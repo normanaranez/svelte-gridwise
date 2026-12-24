@@ -136,7 +136,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `columnOverscan` | `number` |  | 2 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `height` | `number \| string` |  | 480 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `width` | `number \| string` |  | '100%' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `fitColumns` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`FitColumns.test.ts`: first render, hidden column, no undo step) |
+| `fitColumns` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`FitColumns.test.ts`: first render, hidden column, no undo step; refit on a width change is `fit-columns.spec`, Phase 6) |
 | `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `selectionMode` | `SelectionMode` |  | 'none' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `checkboxSelection` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
@@ -219,8 +219,8 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | `export function selectAll` | `src/DataGrid.svelte` | ☐ todo |
 | `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | `export function exportData` | `src/DataGrid.svelte` | ☐ todo |
 | `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | `export function copySelection` | `src/DataGrid.svelte` | ☐ todo |
-| `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | `export function autosizeColumns` | `src/DataGrid.svelte` | ☑ done + tested (`Resizing.test.ts`: double-click autosize through the same function) |
-| `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | `export function sizeColumnsToFit` | `src/DataGrid.svelte` | ☑ done + tested (`FitColumns.test.ts`) |
+| `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | `export function autosizeColumns` | `src/DataGrid.svelte` | ☑ done + tested (`Resizing.test.ts`: the ref with and without ids, and double-click) |
+| `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | `export function sizeColumnsToFit` | `src/DataGrid.svelte` | ☑ done + tested (`FitColumns.test.ts`; undo step in `Resizing.test.ts`) |
 | `setSearch` | `(text: string) => void` | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | `export function setSearch` | `src/DataGrid.svelte` | ☐ todo |
 | `openSidebar` | `(tab?: SidebarTab) => void` | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | `export function openSidebar` | `src/DataGrid.svelte` | ☐ todo |
 | `closeSidebar` | `() => void` | Closes the sidebar. | `export function closeSidebar` | `src/DataGrid.svelte` | ☐ todo |
@@ -245,7 +245,7 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `label` | `string` | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
 | `pinnable` | `boolean` | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
 | `movable` | `boolean` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `resizable` | `boolean` | Set to `false` to stop users resizing or autosizing the column. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Resizing.test.ts`: no separator, kept by size-to-fit) |
+| `resizable` | `boolean` | Set to `false` to stop users resizing or autosizing the column. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Resizing.test.ts`: no separator, skipped by autosize and size-to-fit) |
 | `sortable` | `boolean` | Set to `false` to stop users sorting by the column. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`DataGridBehaviour.test.ts` sorting block) |
 | `filterable` | `boolean` | Set to `false` to hide the column's filter. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
 | `filterType` | `FilterType` | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | `src/types.ts` | `src/types.ts` | ☐ todo |

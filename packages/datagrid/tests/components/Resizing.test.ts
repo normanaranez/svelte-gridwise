@@ -1,6 +1,7 @@
 // Svelte-only: React covers the resize handle in e2e (grid.spec) and the docs; jsdom checks its ARIA, a mouse drag
 // (TanStack's handler listens on the document), RTL direction, double-click autosize and that it never sorts. Also
-// the part of FitColumns' 'meta.fit false, unresizable and built-in columns…' that needs no checkbox column yet.
+// the part of FitColumns' 'meta.fit false, unresizable and built-in columns…' that needs no checkbox column yet, and
+// the ref paths React tests through the header menu (group 5): size-to-fit's undo step and autosizeColumns().
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
@@ -83,5 +84,26 @@ describe('resizing', () => {
     expect(width('name')).toBe(100);
     expect(width('age')).toBe(80);
     expect(width('email')).toBe(1200 - 100 - 80);
+  });
+
+  it('ref.sizeColumnsToFit() records one undo step, and undo restores the widths', () => {
+    const ref = renderGrid();
+    expect(ref.canUndo()).toBe(false);
+    flushSync(() => ref.sizeColumnsToFit());
+    expect(width('name')).not.toBe(100);
+    expect(ref.canUndo()).toBe(true);
+    flushSync(() => ref.undo());
+    expect([width('name'), width('email'), width('age')]).toEqual([100, 200, 100]);
+    expect(ref.canUndo()).toBe(false);
+  });
+
+  it('ref.autosizeColumns() sizes every resizable column and leaves an unresizable one alone', () => {
+    const ref = renderGrid();
+    flushSync(() => ref.autosizeColumns());
+    const autosized = Math.round(48 + defaultTheme.density.standard.cellPaddingX * 2 + 4);
+    expect([width('name'), width('email')]).toEqual([autosized, autosized]);
+    expect(width('age')).toBe(100);
+    flushSync(() => ref.autosizeColumns(['age']));
+    expect(width('age')).toBe(100);
   });
 });
