@@ -422,6 +422,16 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   outside keys during a pointer drag, the pointer guards (own row, own children, `canDropRow`, release position),
   keyboard scrolling, edge auto-scroll, grouping, or teardown mid-drag; `RowDragUi.test.ts` checks each.
 
+- **D41 — Phase 4 group 13: pinned rows** *(Phase 4)*: `PinnedRows.svelte` renders React's core-only table with
+  `createTable` from `@tanstack/svelte-table`, its `data` and `columns` passed through `rawArray` getters (D26), so an
+  app's `$state` array is followed one level deep, as Vue watches it. Cells render through `FlexRender` when the column
+  has a `cell`, else `formatValue`, as React does, and are written flush because Svelte keeps markup whitespace and a
+  row's text must read as React's. The top block wraps the header and the top rows, and the bottom block wraps the bottom
+  rows and the totals, as in React, both direct children of the scroll element, where `useStickyStacks` measures them
+  (`:scope >`, so a nested grid's blocks in a detail panel don't count). React tests the stacks only in e2e;
+  `tests/unit/useStickyStacks.svelte.test.ts` stubs the heights. `PinnedRowsUi.test.ts` checks updates from the app,
+  row indexes, column visibility and alignment, system columns, paging and editing.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
