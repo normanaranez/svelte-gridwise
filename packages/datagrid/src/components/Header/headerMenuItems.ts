@@ -8,6 +8,7 @@ import type { GridUiContextValue } from '../GridContext';
 import type { MenuEntry } from '../Menu/menu';
 import { getLeafIds } from '../../core/columnTree';
 import { TREE_COLUMN_ID } from '../../features/tree/treeData';
+import { untrack } from 'svelte';
 
 export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TData>, column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {
   const { grid, formatHotkey } = ui;
@@ -85,7 +86,9 @@ export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TD
 
   const custom = ui.getContextMenuItems;
   if (!custom) return items;
-  return custom({ kind: 'header', columnId: id, defaultItems: toContextItems(items) }).map((i) => {
+  // Untracked: the menu builds its entries in a `$derived`, where an app callback that writes its own state would throw
+  // (React calls it during render, where a write only warns).
+  return untrack(() => custom({ kind: 'header', columnId: id, defaultItems: toContextItems(items) })).map((i) => {
     const original = items.find((x) => x.id === i.id);
     return { ...original, ...i };
   });

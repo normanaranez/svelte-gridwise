@@ -322,7 +322,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   its buttons hold no template whitespace, so an item's `textContent` is its label as in React. React's
   `useHeaderMenuItems` is a plain function (`headerMenuItems.ts`) of the grid context. React mounts the header and
   cell menus only while open; here they stay mounted with `open` / a nullable `target`, because a portalled popover must
-  be alone in its block (D31), and they build their entries only while open, so closed menus cost nothing per header.
+  be alone in its block (D31), and they build their entries only while open: a closed menu builds no entries, though each
+  header still mounts its (idle) menu and popover. `getContextMenuItems` runs untracked, so an app callback may write its
+  own state (React calls it during render), and menu items are keyed by position and id, so two items with one id both
+  render (React warns and renders both).
   `formatHotkey` uses `getFormatForDisplay()` from `@tanstack/svelte-hotkeys` (the provider's platform and keyboard
   layout, React's `useFormatForDisplay`); toolbar title hints stay with hotkeys (group 16), since a server render can't
   know the platform and the titles would hydrate differently on a Mac. The cell menu's Export CSV / Excel items join

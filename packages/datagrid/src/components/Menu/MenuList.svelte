@@ -11,7 +11,8 @@
 <!-- React puts the label here too (parity, D33); the menu itself is named by the popover. -->
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_role_supports_aria_props -->
 <div role="none" onkeydown={onMenuKeyDown} aria-label={label} class="flex flex-col">
-  {#each items as item (item.id)}
+  <!-- Keyed by position too: an app may return two items with one id, which React renders (with a key warning). -->
+  {#each items as item, i (`${i}:${item.id}`)}
     <div role="none">
       {#if item.separatorBefore}<div role="separator" class="my-1 h-px bg-dg-border"></div>{/if}
       <button

@@ -135,6 +135,14 @@ describe('cell menu keys and focus', () => {
     await waitFor(() => expect(document.activeElement).toBe(cell('a', 'name')));
   });
 
+  it('Shift+F10 opens the menu on the focused cell too', async () => {
+    renderGrid({ cellContextMenu: true });
+    await fireEvent.mouseDown(cell('b', 'age'));
+    await fireEvent.mouseUp(cell('b', 'age'));
+    await fireEvent.keyDown(screen.getByRole('grid'), { key: 'F10', shiftKey: true });
+    expect(screen.getByRole('menu', { name: 'Age: 40' })).toBeInTheDocument();
+  });
+
   it('the ContextMenu key in a control inside the grid (a floating filter) opens no cell menu', async () => {
     renderGrid({ cellContextMenu: true, floatingFilters: true });
     await fireEvent.mouseDown(cell('a', 'name'));

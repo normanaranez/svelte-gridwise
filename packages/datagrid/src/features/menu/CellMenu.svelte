@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts" generics="TData extends RowData">
+  import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { ContextMenuItem } from '../../types';
   import { useGridUi } from '../../components/GridContext';
@@ -87,8 +88,9 @@
     }
 
     const custom = ui.getContextMenuItems;
+    // Untracked: an app callback that writes its own state would throw inside this `$derived` (headerMenuItems.ts).
     const shownItems = custom
-      ? custom({
+      ? untrack(() => custom({
           kind: 'cell',
           columnId: id,
           row,
@@ -102,7 +104,7 @@
               ...(i.separatorBefore ? { separatorBefore: i.separatorBefore } : {}),
             }),
           ),
-        }).map((i) => ({ ...items.find((x) => x.id === i.id), ...i }))
+        })).map((i) => ({ ...items.find((x) => x.id === i.id), ...i }))
       : items;
     return {
       items: shownItems,
