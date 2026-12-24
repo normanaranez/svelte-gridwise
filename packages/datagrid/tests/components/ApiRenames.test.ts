@@ -1,13 +1,13 @@
 // Twin of React's ApiRenames.test.tsx. React's probe component becomes renderHook. Blocks land with their features
 // (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' with the sidebar's
 // Filters tab, group 5); 'cellSelection={false}…' and 'selectAll takes an options object' with group 4; the detail
-// props test and expandAll are ported (master-detail lands with group 11); loadMoreThreshold with 14, default hotkeys
+// props test and expandAll are ported (master-detail lands with group 11); loadMoreThreshold with 14 (ported), default hotkeys
 // with 16 (FEATURE_PARITY §9). The JSX `renderDetail` is a `createRawSnippet`.
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor as waitForDom, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { act, renderHook, waitFor } from '../renderHook.svelte';
-import { createDataGrid, DataGrid, type GridColumnDef, type GridRow, type UseDataGridOptions } from '../../src';
+import { createDataGrid, DataGrid, type FetchPageParams, type GridColumnDef, type GridRow, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -129,6 +129,13 @@ describe('renamed props', () => {
     expect(screen.queryByText('Detail A1')).toBeNull();
     expect(screen.getByText('Detail A2')).toBeInTheDocument();
     expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
+  });
+
+  test('loadMoreThreshold asks for the next page earlier', async () => {
+    const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
+    const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + 60 }));
+    render(DataGrid<Item>, { columns, fetchPage, getRowId: (r: Item) => r.id, height: 300, loadMoreThreshold: 100 });
+    await waitForDom(() => expect(fetchPage).toHaveBeenCalledTimes(2));
   });
 });
 

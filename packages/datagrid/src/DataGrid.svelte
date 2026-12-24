@@ -37,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, GridRow, SelectionState, SidebarTab } from './types';
+  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, GridRow, PaginationState, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
@@ -80,6 +80,7 @@
   import { useFillHandle } from './features/fill/useFillHandle.svelte';
   import { useRowDrag } from './features/rowDrag/useRowDrag.svelte';
   import PinnedRows from './features/pinnedRows/PinnedRows.svelte';
+  import Pager from './features/pagination/Pager.svelte';
   import { createDragColumn } from './features/rowDrag/DragColumn';
   import RowDragPreview from './features/rowDrag/RowDragPreview.svelte';
   import { formatValue } from './core/format';
@@ -373,6 +374,30 @@
     });
   };
 
+  // A new page: start at its top, and keep keyboard focus on a row that is on screen. Whether the grid had focus is read
+  // before the DOM updates (React reads it during render): by the time the after-effect runs, the focused row has left
+  // the DOM and taken focus with it.
+  const pageKey = $derived(grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : '');
+  let lastPageKey = untrack(() => pageKey);
+  let gridHadFocus = false;
+  $effect.pre(() => {
+    const key = pageKey;
+    untrack(() => {
+      if (key !== lastPageKey) gridHadFocus = !!scrollEl?.contains(document.activeElement);
+    });
+  });
+  $effect(() => {
+    const key = pageKey;
+    untrack(() => {
+      if (key === lastPageKey) return;
+      lastPageKey = key;
+      if (scrollEl) scrollEl.scrollTop = 0;
+      const cell = table.getFocusedCell();
+      const first = rows[0];
+      if (cell && first && gridHadFocus) focusCell(first.id, cell.column.id, 0);
+    });
+  });
+
   /** Header drop: reorders (the group panel's drop target arrives with grouping, group 9). */
   const groupPanelOn = $derived(!!props.showGroupPanel && grid.groupingEnabled);
   const onHeaderDrop = (activeId: string, overId: string, dropRect?: DropRect | null) => {
@@ -611,6 +636,9 @@
   }
   export function scrollToRow(index: number): void {
     virtual.rowVirtualizer.scrollToIndex(index, { align: 'start' });
+  }
+  export function setPagination(next: Partial<PaginationState>): void {
+    grid.pagination?.setPagination(next);
   }
   export function refresh(): void {
     grid.data.refresh();
@@ -1292,6 +1320,7 @@
       {#if sidebarEnabled && !sidebarLeft}{@render sidebarPanel()}{/if}
     </div>
   </HeaderDndContext>
+  <Pager />
   <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
     <span>
       {grid.pagination ? grid.locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined) : footerCount(grid.tree, rows.length, data.totalCount, grid.locale)}

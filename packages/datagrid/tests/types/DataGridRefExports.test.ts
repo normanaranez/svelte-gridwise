@@ -26,6 +26,7 @@ test('the bind:this exports match DataGridRef', () => {
   expectTypeOf<Exports['autosizeColumns']>().toEqualTypeOf<Ref['autosizeColumns']>();
   expectTypeOf<Exports['sizeColumnsToFit']>().toEqualTypeOf<Ref['sizeColumnsToFit']>();
   expectTypeOf<Exports['scrollToRow']>().toEqualTypeOf<Ref['scrollToRow']>();
+  expectTypeOf<Exports['setPagination']>().toEqualTypeOf<Ref['setPagination']>();
   expectTypeOf<Exports['refresh']>().toEqualTypeOf<Ref['refresh']>();
   expectTypeOf<Exports['focus']>().toEqualTypeOf<Ref['focus']>();
   expectTypeOf<Exports['selectAll']>().toEqualTypeOf<Ref['selectAll']>();
