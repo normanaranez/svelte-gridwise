@@ -37,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
+  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
@@ -54,7 +54,9 @@
   import { createSelectionColumn } from './features/selection/SelectionColumn';
   import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
   import { toTsv, writeClipboard } from './features/range/clipboard';
-  import { getCopyValue } from './features/export/buildExportTable';
+  import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
+  import { exportCsv } from './features/export/exportCsv';
+  import type { ExportTable } from './features/export/exportModel';
   import { isServerNode } from './features/grouping/serverGroups';
   import FilterChips from './features/filter/FilterChips.svelte';
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
@@ -488,6 +490,9 @@
   export function copySelection(): Promise<string> {
     return copyRange();
   }
+  export function exportData(options: ExportOptions): Promise<void> {
+    return runExport(options);
+  }
   export function setSearch(text: string): void {
     grid.actions.setGlobalFilter(text);
   }
@@ -524,6 +529,91 @@
   const formatHotkey = (action: string): string | undefined => {
     const k = bindings[action as keyof typeof bindings];
     return k && props.hotkeys?.enabled !== false ? format(k as Parameters<typeof format>[0]) : undefined;
+  };
+
+  /* -------------------------------- export ------------------------------- */
+
+  let exportProgress = $state.raw<{ loaded: number; total?: number } | null>(null);
+  let exportMenuOpen = $state(false);
+  let exportAbort: AbortController | null = null;
+
+  // React's `exportData`: reads the columns, rows, selection and config as they are when it is called (untracked).
+  const runExport = async (options: ExportOptions): Promise<void> => {
+    const snap = untrack(() => {
+      const isServer = data.isServer;
+      const scope = options.scope ?? (isServer ? 'loaded' : 'all');
+      const cols = navColumns.filter((c) => c.columnDef.meta?.exportable !== false);
+      const leaves = cols.map((c) => {
+        const path: { id: string; label: string }[] = [];
+        let cur = grid.columnIndex.get(c.id);
+        while (cur) {
+          path.unshift({ id: cur.id, label: grid.getLabel(cur.id) });
+          cur = cur.parentId ? grid.columnIndex.get(cur.parentId) : undefined;
+        }
+        return { id: c.id, path };
+      });
+      const fetchAll = scope === 'all' && isServer ? props.fetchAllForExport : undefined;
+      // With fetchAllForExport the rows arrive below; otherwise they are the rows shown now.
+      let originals: TData[] | null = null;
+      if (fetchAll) originals = null;
+      // Server grouping: loaded rows, whether their group is open or not.
+      else if (grid.serverGroups) originals = scope === 'selected' ? grid.selection.selectedRows() : grid.serverGroups.loadedRows();
+      else if (scope === 'selected') originals = dataRowsInOrder().filter((r) => grid.selection.isSelected(r.id)).map((r) => r.original);
+      else originals = dataRowsInOrder().map((r) => r.original);
+      const config = grid.config;
+      return {
+        scope,
+        cols,
+        leaves,
+        fetchAll,
+        originals,
+        query: { sorting: config.sorting, columnFilters: config.columnFilters, globalFilter: config.globalFilter ?? '' },
+        selection: grid.selection.state,
+        getRowId: props.getRowId,
+      };
+    });
+    const { scope, cols, leaves } = snap;
+    const valueOf = (original: TData, index: number, col: GridColumn<TData>) =>
+      getExportValue(col.accessorFn ? col.accessorFn(original, index) : undefined, original, col.columnDef.meta);
+
+    let originals: TData[];
+    if (snap.fetchAll) {
+      const controller = new AbortController();
+      exportAbort = controller;
+      exportProgress = { loaded: 0 };
+      try {
+        originals = await snap.fetchAll({
+          ...snap.query,
+          signal: controller.signal,
+          onProgress: (loaded, total) => (exportProgress = total === undefined ? { loaded } : { loaded, total }),
+        });
+      } finally {
+        exportProgress = null;
+        exportAbort = null;
+      }
+      if (controller.signal.aborted) return;
+      if (snap.selection.mode === 'all' && options.scope === 'selected') {
+        const excluded = new Set(snap.selection.excludedIds);
+        originals = originals.filter((o, i) => !excluded.has(snap.getRowId(o, i)));
+      }
+    } else {
+      originals = snap.originals as TData[];
+    }
+
+    const exportTable: ExportTable = {
+      headerRows: buildExportHeaderRows(leaves),
+      columns: cols.map((c) => ({ id: c.id, label: untrack(() => grid.getLabel(c.id)), width: c.getSize() })),
+      rows: originals.map((o, i) => cols.map((c) => valueOf(o, i, c))),
+    };
+    const fileName = options.fileName ?? 'export';
+    const includeHeaders = options.includeHeaders ?? true;
+    if (options.format === 'xlsx') {
+      const { exportExcel } = await import('./features/export/exportExcel');
+      await exportExcel(exportTable, fileName, includeHeaders);
+    } else {
+      exportCsv(exportTable, fileName, includeHeaders);
+    }
+    props.onExport?.({ ...options, scope });
   };
 
   /* ------------------------------ cell menu ------------------------------ */
@@ -608,6 +698,17 @@
     },
     formatHotkey,
     copyRange: (withHeaders) => copyRange(withHeaders),
+    exportData: (options) => runExport(options),
+    get exportProgress() {
+      return exportProgress;
+    },
+    cancelExport: () => exportAbort?.abort(),
+    get exportMenuOpen() {
+      return exportMenuOpen;
+    },
+    setExportMenuOpen: (open) => {
+      exportMenuOpen = open;
+    },
     openCellMenu: (target) => {
       cellMenu = target;
     },

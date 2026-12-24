@@ -337,6 +337,17 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   React's `useState` does. The row-groups section (group 9) and the Views panel's content (group 7) join with their
   groups; until then the Views tab shows its title and an empty panel.
 
+- **D34 — Phase 4 group 6: export** *(Phase 4)*: `ExportMenu.svelte` is React's, inside the toolbar, so the menu
+  (and Mod+E, group 16) needs the toolbar, as in React. Its format and scope read their first value once, as React's
+  `useState` does. `exportData` reads the columns, rows, selection, config and `getRowId` untracked when it is called
+  (React's callback sees its last render), then awaits `fetchAllForExport` outside that snapshot, so progress updates
+  and Cancel work while it runs. The Excel writer stays a lazy `import()`. React has no component tests of the export
+  menu or `exportData` beyond the grouping, pinned-row and editing twins (groups 8, 9, 13); `Export.test.ts` covers
+  them here. The toolbar's 'shows each control' twin and the export-shortcut twin wait for the shortcuts button and
+  hotkeys (group 16). Size (D19): the measured build no longer inlines lazy imports, which had added the Excel writer
+  (21 kB) to the eager bundle; the entry plus the chunks it imports statically (`eager-*`, e.g. `exportModel`) is
+  "DataGrid (all features)", and the lazy chunks get their own line.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

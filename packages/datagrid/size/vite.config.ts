@@ -19,8 +19,9 @@ export default defineConfig({
     lib: { entry: fileURLToPath(new URL(`./entries/${name}.ts`, import.meta.url)), formats: ['es'], fileName: () => `${name}.js` },
     rolldownOptions: {
       external: [/^svelte($|\/)/, /^@tanstack\/svelte-query/],
-      // Measure the eager bundle; lazily imported chunks (write-excel-file later) are reported separately.
-      output: { codeSplitting: false },
+      // The entry file is the eager bundle; a lazily imported module (the Excel writer) becomes its own `lazy-*` chunk,
+      // reported separately (.size-limit.json), as React's budget leaves its lazy import out.
+      output: { chunkFileNames: `lazy-${name}-[name].js` },
     },
   },
 });

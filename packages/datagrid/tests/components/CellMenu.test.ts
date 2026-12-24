@@ -1,6 +1,5 @@
-// Twin of React's CellMenu.test.tsx. React's ref is the component `render` returns. Not here yet: 'right-clicking a
-// cell opens the cell menu with the default items' needs the export items (group 6), 'Shift+F10 on the focused cell…'
-// needs arrow-key navigation (group 16) and 'a group row menu has no Filter by value' needs row grouping (group 9).
+// Twin of React's CellMenu.test.tsx. React's ref is the component `render` returns. Not here yet: 'Shift+F10 on the
+// focused cell…' needs arrow-key navigation (group 16) and 'a group row menu has no Filter by value' row grouping (9).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
@@ -46,6 +45,16 @@ describe('cell context menu', () => {
     cell('a', 'name').dispatchEvent(e);
     expect(e.defaultPrevented).toBe(false); // not prevented: the browser's menu opens
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('right-clicking a cell opens the cell menu with the default items', async () => {
+    renderGrid();
+    await fireEvent.contextMenu(cell('a', 'name'));
+    expect(menu().getAttribute('aria-label')).toBe('Name: Ada');
+    const names = Array.from(menu().querySelectorAll('[role^=menuitem]')).map((b) => b.textContent);
+    for (const n of ['Copy', 'Copy with headers', 'Filter by “Ada”', 'Pin left', 'Pin right', 'Unpin', 'Autosize this column', 'Export CSV', 'Export Excel']) {
+      expect(names.some((t) => t?.includes(n))).toBe(true);
+    }
   });
 
   // A key pressed straight after the right-click (before the next frame) must reach the menu, or Escape

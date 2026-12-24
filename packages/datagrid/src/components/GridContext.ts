@@ -6,7 +6,7 @@
 import { getContext, setContext } from 'svelte';
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataGridInstance } from '../core/useDataGrid.svelte';
-import type { ClassNameSlot, DataGridProps } from '../types';
+import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
 import type { GridVirtualizer } from '../features/virtual/useGridVirtualizer.svelte';
 import type { CellMenuTarget } from '../features/menu/CellMenu.svelte';
@@ -55,6 +55,13 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
   /** Copies the selected range (or rows, or the focused cell) as TSV; returns the text. */
   copyRange: (withHeaders?: boolean) => Promise<string>;
+  /** Downloads a CSV or Excel file (`ref.exportData`). */
+  exportData: (options: ExportOptions) => Promise<void>;
+  /** Progress of a server-wide export (`fetchAllForExport`), or null. */
+  exportProgress: { loaded: number; total?: number } | null;
+  cancelExport: () => void;
+  exportMenuOpen: boolean;
+  setExportMenuOpen: (open: boolean) => void;
   /** Opens the cell menu (`cellContextMenu`) on a cell. */
   openCellMenu: (target: CellMenuTarget) => void;
   /** Display label for a hotkey action's binding (`⌘⇧L`), or `undefined` when unbound or hotkeys are off. */
