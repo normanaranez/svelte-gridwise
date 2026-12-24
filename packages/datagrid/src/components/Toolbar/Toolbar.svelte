@@ -1,6 +1,6 @@
 <!--
-  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts. The shortcuts button and the shortcut hints in button titles with hotkeys (group 16).
-  FEATURE_PARITY §7 tracks them.
+  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts. The shortcuts button and the
+  shortcut hints in button titles arrive with hotkeys (group 16). FEATURE_PARITY §7 tracks them.
 -->
 <script lang="ts">
   import type { Density, ToolbarControls } from '../../types';

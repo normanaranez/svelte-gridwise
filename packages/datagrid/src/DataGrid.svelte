@@ -35,7 +35,7 @@
 </script>
 
 <script lang="ts" generics="TData extends RowData">
-  import { untrack } from 'svelte';
+  import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
@@ -469,8 +469,32 @@
   export function resetConfig(): void {
     grid.configApi.reset();
   }
-  /** The grid's own views object: its fields read live and its actions apply at once (React's `liveViews`, D35). */
-  export const views: ViewsApi = grid.views;
+  // React's `liveViews` (D35): the fields read the grid's live views, and each action commits at once, so a ref call
+  // right after it (`exportData`, `scrollToRow`) sees the new rows. TanStack takes new state in an effect, hence the
+  // flush; inside an app's own effect Svelte forbids flushing, and that effect's batch commits it anyway.
+  const commitNow = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
+    if ($effect.tracking()) fn(...args);
+    else flushSync(() => fn(...args));
+  };
+  export const views: ViewsApi = {
+    get state() {
+      return grid.views.state;
+    },
+    get activeView() {
+      return grid.views.activeView;
+    },
+    get modified() {
+      return grid.views.modified;
+    },
+    apply: commitNow((id: string) => grid.views.apply(id)),
+    saveAsNew: commitNow((name: string) => grid.views.saveAsNew(name)),
+    saveActive: commitNow(() => grid.views.saveActive()),
+    rename: commitNow((id: string, name: string) => grid.views.rename(id, name)),
+    duplicate: commitNow((id: string) => grid.views.duplicate(id)),
+    remove: commitNow((id: string) => grid.views.remove(id)),
+    setDefault: commitNow((id: string | null) => grid.views.setDefault(id)),
+    clearActive: commitNow(() => grid.views.clearActive()),
+  };
   export function exportConfig(): string {
     return JSON.stringify(grid.config, null, 2);
   }

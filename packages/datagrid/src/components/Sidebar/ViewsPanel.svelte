@@ -26,6 +26,18 @@
 
   const focusOnMount = (el: HTMLElement) => el.focus();
 
+  // Svelte removes a closing panel's DOM before its teardown runs, and Chrome blurs the focused rename field as it
+  // goes; React's root listener never sees that blur, so React drops the half-typed name. A blur saves a microtask
+  // later, only if the panel is still mounted and still renaming that view.
+  let mounted = true;
+  $effect(() => () => {
+    mounted = false;
+  });
+  const blurRename = (id: string) =>
+    queueMicrotask(() => {
+      if (mounted && renaming === id) submitRename(id);
+    });
+
   const submitRename = (id: string) => {
     if (renameText.trim()) views.rename(id, renameText.trim());
     renaming = null;
@@ -50,8 +62,7 @@
               submitRename(v.id);
             }}
           >
-            <!-- Chrome blurs an input as it is removed and Svelte sees it (React doesn't): only a blur while still
-                 renaming saves, so Escape and Enter, which end renaming first, don't save again. -->
+            <!-- Escape and Enter end renaming first, so the blur that follows as the field goes saves nothing. -->
             <input
               {@attach focusOnMount}
               class={inputClass}
@@ -63,9 +74,7 @@
                 e.stopPropagation();
                 renaming = null;
               }}
-              onblur={() => {
-                if (renaming === v.id) submitRename(v.id);
-              }}
+              onblur={() => blurRename(v.id)}
             />
           </form>
         {:else}
