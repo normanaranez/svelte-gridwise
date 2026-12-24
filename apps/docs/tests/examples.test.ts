@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exampleRefs } from './exampleRefs';
 
 const src = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -15,24 +16,12 @@ function walk(dir: string): string[] {
 
 // Pages, and the overview's components (its feature tour shows examples; its code-to-grid section imports one).
 const pages = [...walk(join(src, 'routes')), ...walk(join(src, 'components'))].filter((f) => f.endsWith('.svx') || f.endsWith('.svelte'));
-/** `[page, example name]` for every `<Example name="…">` on a page. */
-const uses = pages.flatMap((page) =>
-  [...readFileSync(page, 'utf8').matchAll(/<Example\b[^>]*?\bname="([^"]+)"/g)].map((m) => [relative(src, page), m[1]!] as const),
-);
-/** `[page, file name]` for every component an `<Example files={[…]}>` shows next to its example. */
-const parts = pages.flatMap((page) =>
-  [...readFileSync(page, 'utf8').matchAll(/<Example\b[^>]*?\bfiles=\{\[([^\]]*)\]\}/g)].flatMap((m) =>
-    [...m[1]!.matchAll(/'([^']+)'/g)].map((f) => [relative(src, page), f[1]!] as const),
-  ),
-);
-/** `[file, example name]` for the feature tour's tabs (`example: 'KitchenSink'`), which pass the name to <Example>. */
-const tabs = pages.flatMap((page) =>
-  [...readFileSync(page, 'utf8').matchAll(/\bexample: '(\w+)'/g)].map((m) => [relative(src, page), m[1]!] as const),
-);
-/** `[file, example name]` for every example a component imports directly (`../../examples/QuickStart.svelte`). */
-const imports = pages.flatMap((page) =>
-  [...readFileSync(page, 'utf8').matchAll(/from '[./]*examples\/(\w+)\.svelte(?:\?raw)?'/g)].map((m) => [relative(src, page), m[1]!] as const),
-);
+/** `[page, example name]` for each way a page renders an example (exampleRefs.ts). */
+const refs = pages.map((page) => [relative(src, page), exampleRefs(readFileSync(page, 'utf8'))] as const);
+const uses = refs.flatMap(([page, r]) => r.uses.map((name) => [page, name] as const));
+const parts = refs.flatMap(([page, r]) => r.parts.map((name) => [page, name] as const));
+const tabs = refs.flatMap(([page, r]) => r.tabs.map((name) => [page, name] as const));
+const imports = refs.flatMap(([page, r]) => r.imports.map((name) => [page, name] as const));
 const examples = readdirSync(join(src, 'examples'))
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => f.slice(0, -'.svelte'.length));
