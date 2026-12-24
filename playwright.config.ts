@@ -17,10 +17,12 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: chrome }],
   webServer: {
-    // Built site served the way GitHub Pages serves it (apps/docs/scripts/serve.mjs).
-    command: `pnpm --filter docs build && pnpm --filter docs preview ${port}`,
+    // Two builds: the public site into build-public, under the base path GitHub Pages serves it from (site.spec crawls
+    // it there; site-shell.spec checks the spike pages 404 in it), then the e2e site with the spike pages
+    // (VITE_DOCS_SPIKES=1) at the root into build, served the way GitHub Pages serves it (serve.mjs).
+    command: `DOCS_BASE=/svelte-gridwise DOCS_OUT=build-public pnpm --filter docs build && VITE_DOCS_SPIKES=1 pnpm --filter docs build && pnpm --filter docs preview ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    timeout: 300_000,
   },
 });

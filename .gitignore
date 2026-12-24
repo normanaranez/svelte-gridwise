@@ -18,3 +18,4 @@ packages/datagrid/README.md
 # SvelteKit (docs)
 .svelte-kit/
 apps/docs/build/
+apps/docs/build-public/

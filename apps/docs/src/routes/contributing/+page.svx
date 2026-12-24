@@ -1,0 +1,27 @@
+# Contributing &amp; Support
+
+## Found a bug?
+
+Please [open an issue](https://github.com/normanaranez/svelte-gridwise/issues/new/choose) with a **minimal reproduction**: a StackBlitz or CodeSandbox project, or a public GitHub repository, with a small Svelte or SvelteKit app that shows the bug. Issues without a reproduction are labelled `needs-repro` and closed after 14 days without one.
+
+## Questions
+
+Ask in [GitHub Discussions](https://github.com/normanaranez/svelte-gridwise/discussions).
+
+## Contributing code
+
+See `CONTRIBUTING.md` in the repository for setup, tests and the release process. In short, with Node 24 and pnpm:
+
+```bash
+pnpm install
+pnpm dev          # this docs site, running the library's source
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+`pnpm build` builds the library and then this site; `pnpm test:e2e:docker` runs the Playwright and axe tests in the same Docker image CI uses. Add a changeset (`pnpm changeset`) for anything a user of `@gridwise/svelte` could notice. Commits follow [Conventional Commits](https://www.conventionalcommits.org), and pull requests are squash-merged.
+
+Changes to the public API are discussed in an issue or a Discussion first.
+
+## Security
+
+Report vulnerabilities privately, as described in `SECURITY.md`.

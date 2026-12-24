@@ -1,0 +1,27 @@
+<script lang="ts">
+  import Example from '#lib/Example.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
+</script>
+
+# Headless
+
+`createDataGrid` from `@gridwise/svelte/headless` is the grid without its UI. You get the TanStack table, the rows, the config with persistence, undo and redo, selection, views and all the column actions, and you render whatever markup you like. Call it while a component initialises; its members are live, so markup that reads them updates on its own. Pass a function (`createDataGrid(() => ({ columns, data: rows }))`) when the options change over time.
+
+<Example name="Headless" />
+
+<PropsTable of="DataGridInstance" />
+
+<PropsTable of="GridActions" />
+
+## Undo and redo
+
+`grid.history` is the same timeline the built-in grid uses: cell edits and layout changes, in the order they happened.
+
+```svelte
+<button disabled={!grid.history.canUndo} onclick={grid.history.undo}>Undo</button>
+<button disabled={!grid.history.canRedo} onclick={grid.history.redo}>Redo</button>
+```
+
+## Helpers
+
+The headless entry also exports the pure helpers: filter matching (`matchFilter`, `matchGlobal`, …), row selection helpers, CSV and TSV writers (`toCsv`, `toTsv`, `parseTsv`), `configsEqual` and the storage adapters. Every type on the instance (`GridConfigApi`, `RowSelectionApi`, `TreeState`, …) is exported too.

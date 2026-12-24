@@ -14,9 +14,9 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `packages/datagrid/src/DataGrid.svelte` | The styled component: layout, keyboard navigation, export, ref API (exports used through `bind:this`) |
 | `packages/datagrid/src/features/<area>/` | One folder per feature, mirroring React's folders |
 | `packages/datagrid/tests/{unit,components,contracts,ssr,types}` | Vitest + Testing Library Svelte (jsdom); `contracts/` pins the official Svelte libraries' behaviour |
-| `apps/docs/` | Docs site (SvelteKit + adapter-static + mdsvex, D3 in `docs/DECISIONS.md`) |
-| `apps/docs/src/examples/*.svelte` | Live examples; the docs show each file's own source |
-| `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
+| `apps/docs/` | Docs site (SvelteKit + adapter-static + mdsvex, D3; structure D44): React's 46 pages as `src/routes/<slug>/+page.svx`, nav in `src/nav.ts`, `ready`/`soon` statuses in `src/featureStatus.ts`, shared pieces in `src/lib/` (`#lib/…`), tests in `apps/docs/tests/` |
+| `apps/docs/src/examples/*.svelte` | Live examples; the docs show each file's own source (`<Example name files>`) |
+| `e2e/` | Playwright: `site.spec` crawls every docs page of the public build (links, console, axe light/dark), `site-shell.spec`, `spikes/` (Phase 1 spike pages, built only with `VITE_DOCS_SPIKES=1`) |
 | `docs/FEATURE_PARITY.md` | Row-by-row parity inventory with React; keep statuses true |
 | `docs/DECISIONS.md` | Every dependency choice and every intentional difference from React |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
@@ -33,7 +33,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` members, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry), locale keys, CSS variables, `classNames` slots, default hotkeys, snippet and callback prop signatures. Show the TypeScript signature and a usage example, and wait for a yes.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`. Standing exception (user, 2026-12-22): when a phase is finished and the full check is green, commit it, push the branch, open the PR and squash-merge it, then stop for review. Releases, tags and npm publishes still need a yes.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`. Standing exception (user, 2026-12-22): when a phase is finished and the full check is green, commit it, push the branch, open the PR and squash-merge it, then stop for review. Except: `docs.yml` deploys the public docs site on every push to `master`, so a PR that touches the paths it deploys on (`apps/docs/`, `packages/datagrid/`, `pnpm-lock.yaml`, `docs.yml` itself) is opened but not merged until the user says yes to deploying it (rule 14). Releases, tags and npm publishes still need a yes.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it. If a push fails on authentication, say so; never ask for a token.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix. Never delete, skip or loosen a test to get to green.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change.
@@ -47,11 +47,13 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 
 ## Commands
 
-Run from the repo root unless noted. `check:drift` arrives in Phase 2.
+Run from the repo root unless noted.
 
 | Command | When |
 | --- | --- |
-| `pnpm dev` | Docs site with the live library |
+| `pnpm dev` | Docs site with the live library (`VITE_DOCS_SPIKES=1 pnpm dev` adds the spike pages) |
+| `pnpm --filter docs test` | Docs tests: nav, statuses vs README and the unfinished list, examples shown, `api.json` current |
+| `pnpm --filter docs api` | Regenerate `apps/docs/src/generated/api.json` after changing `types.ts` (commit it) |
 | `pnpm --filter @gridwise/svelte exec vitest run [file]` | Library tests; pass a file while iterating |
 | `pnpm typecheck` | `svelte-check` in every package |
 | `pnpm lint` | oxlint |
@@ -63,16 +65,16 @@ Run from the repo root unless noted. `check:drift` arrives in Phase 2.
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm --filter @gridwise/svelte test:pack && pnpm check:drift` (drift from Phase 2), then `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm --filter @gridwise/svelte test:pack && pnpm check:drift`, then `pnpm test:e2e:docker` when UI, keyboard, focus, layout, ARIA or the docs changed.
 
 ## Testing standards
 
 - **Test behaviour through the public surface.** Render `<DataGrid>` with `@testing-library/svelte`, act like a user, and assert on what's on screen (roles, names, text, ARIA attributes) and on callback arguments (`onSelectionChange`, `onConfigChange`). Unit-test pure modules directly.
 - **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
-- **Where tests go:** `tests/components/<Feature>.test.ts` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `tests/contracts/` for adapter behaviour we rely on, `tests/ssr/` for server rendering and hydration, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout). Add new pages with grids to the `pages` list in `e2e/a11y.spec.ts`.
+- **Where tests go:** `tests/components/<Feature>.test.ts` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `tests/contracts/` for adapter behaviour we rely on, `tests/ssr/` for server rendering and hydration, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout). A new docs page goes in `apps/docs/src/nav.ts` and `featureStatus.ts`; `e2e/site.spec.ts` crawls every page in the nav.
 - **Snippets in tests:** render through a small test component, or `createRawSnippet` for a one-off.
 - **`.svelte.ts` functions in tests:** `renderHook`/`act`/`waitFor` from `tests/renderHook.svelte.ts`, React Testing Library's shape (synchronous flushes, `context` in place of `wrapper`). The function runs **once** (React re-runs the callback each render), so a twin passes options through a getter: `renderHook((p) => createX(() => ({ query: p.query })))`, and a React test that mutates a closure variable before `rerender()` moves it into `initialProps`. A `props.x` read while the function runs throws unless a getter, `$derived` or `$effect` also reads that prop (`eagerProps: true` for a deliberate initial value). Assertions stay React's. A test file that uses runes is named `*.svelte.test.ts`.
-- **Copied tests and modules** stay byte-identical except the adapter import; list each in `scripts/core-drift.json`. A React hook file whose Svelte port needs no runes keeps its `.ts` path (D22).
+- **Copied tests and modules** stay byte-identical except the adapter import; list each in `scripts/core-drift.json` (files copied from React's docs site, such as `apps/docs/src/examples/mockApi.ts`, go in its `docs` section, by repo-root path). A React hook file whose Svelte port needs no runes keeps its `.ts` path (D22).
 - **Server data in tests:** fake `fetchPage`/`fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
 - **jsdom gotchas** (inherited; all hit for real in React or Vue):
   - `fireEvent.click` does not focus a cell. Focus it with `fireEvent.mouseDown(cell); fireEvent.mouseUp(cell);`, then send keys to the grid element (`screen.getByRole('grid' | 'treegrid')`).
@@ -169,6 +171,10 @@ This file is the project's memory. Keep it true:
 - 2026-12-24: Two branches of an `{#if}` that both render the same component (`<Row>` with and without its detail) are two instances: switching re-creates it and its DOM, so a focused cell lost focus to `<body>` and the grid's keys stopped. Keep one instance and switch the prop (a snippet or `undefined`), as React's keyed element does.
 - 2026-12-24: The row virtualizer scrolls with `element.scrollTo`, not `scrollTop`, and jsdom's `scrollTo` can't be assigned. Spy on it with `Object.defineProperty(el, 'scrollTo', { configurable: true, value: vi.fn() })` (`RowDragUi.test.ts`). It also clamps to `scrollHeight - clientHeight`, which is 0 in jsdom: stub both to see a non-zero offset (`PaginationUi.test.ts`).
 - 2026-12-24: Apps compile our shipped `.svelte` files with their own Svelte, so the `svelte` peer minimum is set by the syntax we use, not by our dependencies: declaration tags made `^5.40.0` false (5.55 can't parse them). After adopting new template syntax, compile `dist/src` with the peer minimum (`packageManifest.test.ts` guards the tags).
+- 2026-12-24: mdsvex 1 has its own parser, not unified: no remark/rehype plugins (`rehype-slug`, `@shikijs/rehype`). Use its options: `heading_ids: true`, `highlight` (a *synchronous* function, so `await createHighlighter` at the top of `vite.config.ts`), `links.base` for the base path, and `components` to replace `pre` (it gets `code`, `lang` and the highlighted `<pre>` as children).
+- 2026-12-24: TypeScript 7 has no JS compiler API, so `apps/docs/scripts/generate-api.ts` imports `typescript5` (`npm:typescript@5.9.3`, as React). Its output `src/generated/api.json` is committed because CI typechecks before it builds; after changing `types.ts` run `pnpm --filter docs api` (`generateApi.test.ts` fails on a stale file).
+- 2026-12-24: The docs' `@source` of the library generates none of the grid's `dg-*` colours (their `@theme` is in the library's `styles.css`), so grids on the site were unstyled until the root layout imported `@gridwise/svelte/styles.css`, as an app does. Examples get the site's light/dark mode from `exampleColorMode()` (call it in the script; `getContext` throws in markup) until `DataGridThemeProvider` lands.
+- 2026-12-24: A reduced-motion rule of `transition-duration: 0.01ms` on `*` turns on transitions for every property (the initial `transition-property` is `all`), so a theme switch repainted text a frame late and axe read light text on a dark page now and then. Use `transition: none` there (`app.css`). Axe's structural rules (`aria-required-children`, `listitem`) run in jsdom too: `AxeStructure.test.ts`.
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)
@@ -184,7 +190,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: `@playwright/test` must match the Docker image tag exactly (`1.65.2`).
 - 2026-12-14: A filesystem test (reading `dist/`) needs `// @vitest-environment node`.
 - 2026-12-14: Measure bundle size with `size-limit` itself, not a hand-rolled bundle (lazy chunks and unreplaced `NODE_ENV` overstate it).
-- 2026-12-14: `changeset publish` runs on every push to `master` and publishes any non-private package not yet on npm; `docs` and `repro-template` stay `"private": true`.
+- 2026-12-14: `changeset publish` runs on every push to `master` and publishes any non-private package not yet on npm; `docs` stays `"private": true`.
 - 2026-12-14: A local `dist/` hides CI failures (package names resolve to `dist` through `exports`). Map the package names to `src` in each tsconfig, and before a release run CI's steps in a fresh clone.
 - 2026-12-14: Docs pages fade in; an axe scan mid-fade reports colour-contrast failures. Scan with `page.emulateMedia({ reducedMotion: 'reduce' })`.
 - 2026-12-15: pnpm 12 asks before a dependency installs agent `skills` (`svelte-table`, `svelte-hotkeys` ship them). Deny them under `permissions` in `pnpm-workspace.yaml`.

@@ -19,16 +19,20 @@ test.describe('docs shell', () => {
     await page.goto('/getting-started');
     const example = page.locator('[data-example="BasicGrid"]');
     await expect(example.getByRole('grid')).toBeVisible();
-    await expect(example.getByRole('columnheader')).toHaveText(['Name', 'Role']);
-    await expect(example.locator('[data-row-id]')).toHaveCount(3);
-    await example.getByText('BasicGrid.svelte').click();
-    await expect(example.locator('pre code')).toContainText("import { DataGrid } from '@gridwise/svelte';");
+    // React's BasicGrid: seven person columns over 500 rows, of which only the visible ones are rendered.
+    await expect(example.getByRole('columnheader', { name: /^First name/ })).toBeVisible();
+    await expect(example.getByRole('columnheader', { name: /^Joined/ })).toBeVisible();
+    await expect(example.locator('[data-row-id="p1"]').first()).toBeVisible();
+    await expect(example.getByText('BasicGrid.svelte')).toBeVisible();
+    await example.getByRole('tab', { name: 'Code' }).click();
+    await expect(example.locator('pre code')).toContainText("import { DataGrid, type GridColumnDef } from '@gridwise/svelte';");
     expect(errors).toEqual([]);
   });
 
   test('navigates between pages from the sidebar', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Getting Started' }).click();
+    // The overview is full width (no sidebar), as React's; start on a docs page.
+    await page.goto('/features/sorting');
+    await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Getting Started' }).click();
     await expect(page).toHaveURL(/\/getting-started$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting Started');
     await expect(page).toHaveTitle('Getting Started · GridWise for Svelte');

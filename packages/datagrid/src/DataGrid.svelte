@@ -1292,7 +1292,9 @@
           {#if props.loadingState}
             <Loading content={props.loadingState} />
           {:else}
-            <div aria-busy="true" class="relative" style:height="{rowHeight * 8}px">
+            <!-- Decorative: the grid element is aria-busy while it fetches. React marks this block aria-busy, which
+                 makes it an element the grid may not contain (axe aria-required-children, DECISIONS D45). -->
+            <div aria-hidden="true" class="relative" style:height="{rowHeight * 8}px">
               {#each { length: 8 }, i (i)}
                 <div
                   class="absolute start-0 flex items-center border-b border-dg-border"

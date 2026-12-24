@@ -7,6 +7,6 @@
   "access": "public",
   "baseBranch": "master",
   "updateInternalDependencies": "patch",
-  "ignore": ["docs", "repro-template"],
+  "ignore": ["docs"],
   "privatePackages": { "version": false, "tag": false }
 }

@@ -1,0 +1,13 @@
+<script lang="ts">
+  import { href } from '#lib/href.ts';
+  // Changesets writes this file on each release; it is rendered here at build time (vite.config.ts), not copied.
+  import PackageChangelog from '../../../../../packages/datagrid/CHANGELOG.md';
+</script>
+
+# Changelog
+
+Releases are made with [Changesets](https://github.com/changesets/changesets). The full history is in `packages/datagrid/CHANGELOG.md` and on the [GitHub releases page](https://github.com/normanaranez/svelte-gridwise/releases).
+
+`@gridwise/svelte` is on 0.x: until 1.0.0, a minor release may change the API, and a patch release only fixes bugs. See <a href={href('versioning')}>Versioning &amp; Upgrading</a> for what to check when you upgrade.
+
+<PackageChangelog />

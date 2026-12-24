@@ -1,0 +1,15 @@
+<script lang="ts">
+  import Example from '#lib/Example.svelte';
+</script>
+
+# Virtualization
+
+Rows and columns are both virtualized: only what is visible (plus a small `overscan`) is in the DOM. Pinned columns are always rendered.
+
+<Example name="Virtualization" title="100,000 rows × 49 columns" />
+
+Tips:
+
+- Keep `columns` and `data` stable: define them once in the component's script or in a module, not inline in the markup, and assign a new array when the rows change.
+- Cell renderers should be cheap; avoid heavy work in `cell` functions and in the snippets or components they render.
+- `rowHeight` is fixed by default. Set `dynamicRowHeight` when rows wrap text: rows are then measured, which costs some speed.

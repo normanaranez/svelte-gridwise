@@ -35,6 +35,7 @@ recommendation on 2026-12-22 ("approve all recommendations"), including the answ
 | `write-excel-file` ^4.1 | same | ^4.1.10 | Framework-free; kept behind a lazy `import()` |
 | Testing Library React | `@testing-library/svelte` | ^5.4.2 | Official counterpart; same queries keep assertions identical |
 | MDX + React | mdsvex | ^1.2.0 | MDX has no Svelte runtime; mdsvex is Svelte's Markdown-with-components preprocessor |
+| `typescript5` (`npm:typescript@5.9.3`, docs dev) | same | `5.9.3` | Docs only, as React's: `scripts/generate-api.ts` reads `types.ts` with the compiler API, which TypeScript 7 doesn't have. `src/generated/api.json` is committed (typecheck runs before build in CI) and a test checks it is current |
 
 - **`svelte` peer range: `^5.56.0`** *(decided; raised from `^5.40.0` on 2026-12-24 before the first release)*: apps
   compile the shipped `.svelte` files with their own Svelte, so the minimum is the oldest compiler that accepts our
@@ -466,6 +467,68 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   (`warnOnceProduction.test.ts`; `warnOnce.ts` patch in `core-drift.json`). `publishConfig.access: public` and a
   `prepublishOnly` build make a hand `npm publish` public and fresh; `pnpm release` (build, then `changeset publish`)
   stays the way to publish.
+
+- **D44 — Step B: the docs site's structure** *(Step B, 2026-12-24)*: the site has React's 46 pages at React's slugs,
+  titles, sections and order (React `apps/docs/src/nav.ts` at `aed373c`; `apps/docs/tests/nav.test.ts` writes the list
+  out). Page titles are `<Title> · GridWise for Svelte` and the overview's is the site title.
+  - **Statuses.** Each page is `ready` or `soon` in `apps/docs/src/featureStatus.ts`. `featureStatus.test.ts` keeps
+    them in step with the README's "Available now"/"Coming soon" lists and the library's unfinished list
+    (`src/core/comingSoon.ts`, D43): a soon page only for something the README lists as coming, every coming item on a
+    soon page or a ready page that says it is coming, and no unfinished name (or `DataGridThemeProvider`,
+    `bind:config`) on a ready page outside a `<Soon>` block. It scans the `.svx` sources and, for the overview, its
+    `src/components/{landing,overview}/` files; a self-test proves the scanner finds a stray name. Today only
+    `/hotkeys` is soon (the shortcuts dialog); unfinished parts of ready pages are `<Soon>` callouts (Toolbar, External
+    Controls, Props, Ref methods, Theming, Config Persistence) and `Soon` badges in the props and ref tables
+    (`src/lib/apiSoon.ts`).
+  - **Coming-soon pages** render `src/lib/ComingSoon.svelte`: React's intro, `<meta name="robots" content="noindex">`,
+    no entry in `sitemap.xml`, a link to React's page labelled "See it in the React docs", and never a fake demo. The
+    sidebar badges them `Soon` (`site-shell.spec`).
+  - **Spike pages** (`/spikes/*`, Phase 1) leave the public site: `src/routes/spikes/+layout.ts` prerenders them only
+    when `VITE_DOCS_SPIKES=1`. The e2e web server builds the public site (no flag, `DOCS_BASE=/svelte-gridwise`) into
+    `build-public` and a second build with the flag at the root, so the spike specs keep running and
+    `site-shell.spec` checks the public build answers `/spikes/*` with a 404.
+  - **The crawl.** `e2e/site.spec.ts` serves `build-public` under `/svelte-gridwise` the way GitHub Pages does
+    (`apps/docs/scripts/server.mjs`: unknown paths 404) and loads every page: a 200, no console or page errors, every
+    internal link resolving under the base path, axe (WCAG 2.0/2.1 A and AA) in light and dark, and the first ten
+    pages again at 390px with the nav collapsed. A link written without `href()` misses the base and fails it. Examples
+    on a dark page are `visibility: hidden` until the page has its colour mode (the prerendered HTML is light), and a
+    no-JS reader gets the light page.
+  - **API tables** are generated from `types.ts` by React's `scripts/generate-api.ts`, which imports `typescript5`
+    (`npm:typescript@5.9.3`, as React) because TypeScript 7 has no JS compiler API. `src/generated/api.json` is
+    committed (CI typechecks before it builds) and `generateApi.test.ts` fails on a stale file.
+  - **Examples.** `Example.svelte` shows a live example and its own source; `files={['RatingEditor']}` adds components
+    that example needs in its Code tab (a Svelte editor or stateful panel is its own file where React defines it inside
+    the example: `RatingEditor`, `CustomerDetail`, `EditPanel`). `examples.test.ts` checks every example is shown on a
+    page and no page names a missing one. React's `InfiniteReactQuery` is `InfiniteSvelteQuery` (as Vue's
+    `InfiniteVueQuery`, D1), with the `QueryClientProvider` in the root layout. Examples follow the site's colour mode
+    through `exampleColorMode()`; React's per-site theme preset and RTL settings (`DocsSettings`, `ExampleSettings`)
+    wrap examples in `DataGridThemeProvider`, which is coming soon, so they wait for it. `ToolbarControls`,
+    `ExternalControls`, `TourCustom` and the playground's generated code leave out the shortcuts button.
+  - **Code blocks** keep React's shiki themes with `colorReplacements` for contrast (D45), and lose shiki's
+    `<pre tabindex="0">`: the scrolling box around a code block or a table is the one tab stop.
+  - **Overview.** Its sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
+    `overview.css` are drift-checked copies. The comparison table drops React's MUI X column (a React-only grid)
+    rather than add an unverified Svelte competitor; AG Grid Community and TanStack keep React's 2026-12-11 facts. The
+    bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. Not ported
+    yet: the header's framework switcher (the patches for the other sites wait until this one is public) and the live
+    npm/GitHub counts in `RepoLinks`.
+  - **Prose.** Pages keep React's headings; snippets are rewritten in Svelte (`bind:this` for ref calls, snippets for
+    render props). React's package history (the `@gridwise/react` rename, "removed in 1.0") and its "Advanced · Phase 2"
+    badges are left out, and Filtering's "Before 0.6" note is worded as React's history; "Next.js and SSR" is "SvelteKit and SSR"; Versioning, Contributing and
+    Performance describe this package and repo (no headless benchmark yet). The changelog page compiles
+    `packages/datagrid/CHANGELOG.md` with mdsvex.
+
+- **D45 — Step B: ARIA fixes the docs crawl found** *(Step B, 2026-12-24; D44 is the site structure, Task 11)*:
+  `e2e/site.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) over every docs page in light and dark, where React's a11y spec
+  scans only grids that have finished loading. Three of React's structures fail it, and differ here on purpose: the
+  empty, loading and error overlays (`Center.svelte`, `ErrorState.svelte`) sit inside the grid element, whose children
+  must be rows, so each is wrapped in a `role="row"` > `role="gridcell"` (the `sticky start-0` moves to the row,
+  `classNames.overlay` stays on the status); the default skeleton block is `aria-hidden` instead of `aria-busy` (the
+  grid element is already `aria-busy` while it fetches, and an `aria-busy` child is one the grid may not contain); and
+  the sidebar's column tree levels are plain `<ul>`s, not `role="group"`, so their `<li>` items sit in lists.
+  `AxeStructure.test.ts` (Svelte-only) runs axe-core's structural rules over each in jsdom. The docs' code blocks swap
+  github-light's `#e36209` for `#b54708` (as Vue's do) and github-dark's comment `#6a737d` for `#959da5` (3.0:1 →
+  5.3:1 on `#24292e`).
 
 ## Phase 1 spike results (2026-12-22)
 

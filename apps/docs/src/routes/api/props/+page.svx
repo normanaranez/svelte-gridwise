@@ -1,0 +1,14 @@
+<script lang="ts">
+  import PropsTable from '#lib/PropsTable.svelte';
+  import Soon from '#lib/Soon.svelte';
+</script>
+
+# Props
+
+All props of `<DataGrid>`. Only `columns` and `getRowId` are required, plus one data source: `data`, `fetchPage` or `dataSource`. Props typed `Snippet` (`emptyState`, `loadingState`, `errorState`, `toolbar`, `renderDetail`) take a snippet where React takes an element or a render function; callbacks (`onRowClick`, `onConfigChange`, …) are plain props, as in React.
+
+<PropsTable of="DataGridProps" />
+
+<Soon react="hotkeys">
+  <p>Two fields inside these props belong to the keyboard shortcuts dialog, which is coming to the Svelte grid: <code>toolbarControls.shortcuts</code> (the toolbar's shortcuts button) and <code>hotkeys.bindings.help</code> (the key that opens the dialog). Until then they do nothing and warn once in development.</p>
+</Soon>

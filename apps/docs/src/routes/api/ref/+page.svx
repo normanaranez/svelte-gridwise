@@ -1,0 +1,28 @@
+<script lang="ts">
+  import Example from '#lib/Example.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
+  import Soon from '#lib/Soon.svelte';
+</script>
+
+# Ref methods
+
+Bind the grid with `bind:this` to control it from outside. The bound component is typed `DataGridRef`; its methods are the ones React's ref gives.
+
+```svelte
+<script lang="ts">
+  import { DataGrid, type DataGridRef } from '@gridwise/svelte';
+
+  let grid: DataGridRef<Person> | undefined = $state();
+</script>
+
+<DataGrid bind:this={grid} {columns} data={rows} getRowId={(r) => r.id} />
+<button onclick={() => grid?.exportData({ format: 'xlsx' })}>Export</button>
+```
+
+<PropsTable of="DataGridRef" />
+
+<Soon react="hotkeys">
+  <p><code>openShortcuts()</code> opens the keyboard shortcuts dialog, which is coming to the Svelte grid. Until then it does nothing and warns once in development.</p>
+</Soon>
+
+<Example name="Export" title="Calling the ref" />

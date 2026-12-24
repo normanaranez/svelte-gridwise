@@ -1,3 +1,301 @@
-/* Docs shell styles. The full design (tokens, fonts, landing page) is ported from React's site in Phase 5. */
+/*
+ * Docs site styles, ported from React's apps/docs/src/index.css and styles/tokens.css. One difference: the theme is
+ * `data-theme="dark"` on <html> (set before paint by app.html), where React toggles a `.dark` class.
+ */
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
 @source '../../../packages/datagrid/src';
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* GridWise brand tokens. Every colour on the site comes from the logo (React's tokens.css). */
+@theme {
+  --color-gw-navy-950: #010a21;
+  --color-gw-navy-900: #01154c;
+  --color-gw-navy-800: #002474;
+  --color-gw-blue-900: #0a3574;
+  --color-gw-blue-800: #0c499a;
+  --color-gw-blue-700: #136cd7;
+  --color-gw-blue-600: #016bf8;
+  --color-gw-blue-500: #027cfe;
+  --color-gw-blue-400: #009af9;
+  --color-gw-mint-500: #01d6b8;
+  --color-gw-mint-400: #30f5c4;
+  --color-gw-ink: #0b1b3f;
+  --color-gw-tint: #f5f8ff;
+
+  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Semantic tokens: components use these, so light and dark switch in one place. */
+@theme inline {
+  --color-page: var(--gw-page);
+  --color-surface: var(--gw-surface);
+  --color-surface-2: var(--gw-surface-2);
+  --color-line: var(--gw-line);
+  --color-line-strong: var(--gw-line-strong);
+  --color-fg: var(--gw-fg);
+  --color-fg-muted: var(--gw-fg-muted);
+  --color-heading: var(--gw-heading);
+  --color-link: var(--gw-link);
+  --color-focus: var(--gw-focus);
+  --color-hover: var(--gw-hover);
+  --color-selected: var(--gw-selected);
+}
+
+:root {
+  --gw-navy-950: #010a21;
+  --gw-blue-800: #0c499a;
+  --gw-blue-600: #016bf8;
+  --gw-blue-500: #027cfe;
+  --gw-blue-400: #009af9;
+  --gw-mint-500: #01d6b8;
+  --gw-mint-400: #30f5c4;
+  --gw-ink: #0b1b3f;
+  --gw-gradient-primary: linear-gradient(135deg, #016bf8 0%, #027cfe 50%, #009af9 100%);
+  --gw-gradient-growth: linear-gradient(135deg, #01d6b8 0%, #30f5c4 100%);
+  --gw-gradient-button: linear-gradient(135deg, #136cd7 0%, #016bf8 100%);
+  --gw-gradient-card: linear-gradient(180deg, #01154c 0%, #010a21 100%);
+  --gw-shadow-card: 0 1px 2px rgb(11 27 63 / 0.06), 0 8px 24px -12px rgb(11 27 63 / 0.18);
+  --gw-shadow-glow: 0 0 0 1px rgb(2 124 254 / 0.35), 0 8px 32px -6px rgb(2 124 254 / 0.55);
+
+  /* Light mode */
+  --gw-page: #ffffff;
+  --gw-surface: #f5f8ff;
+  --gw-surface-2: #ffffff;
+  --gw-line: rgb(11 27 63 / 0.1);
+  --gw-line-strong: rgb(11 27 63 / 0.18);
+  --gw-fg: #0b1b3f;
+  --gw-fg-muted: rgb(11 27 63 / 0.7);
+  --gw-heading: #0b1b3f;
+  --gw-link: #136cd7;
+  --gw-focus: #136cd7;
+  --gw-hover: rgb(1 107 248 / 0.06);
+  --gw-selected: rgb(2 124 254 / 0.1);
+  --gw-glow-opacity: 0.1;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --gw-page: #010a21;
+  --gw-surface: #01154c;
+  --gw-surface-2: #01154c;
+  --gw-line: #002474;
+  --gw-line-strong: #0a3574;
+  --gw-fg: rgb(255 255 255 / 0.8);
+  --gw-fg-muted: rgb(255 255 255 / 0.62);
+  --gw-heading: #ffffff;
+  --gw-link: #009af9;
+  --gw-focus: #30f5c4;
+  --gw-hover: rgb(10 53 116 / 0.55);
+  --gw-selected: rgb(2 124 254 / 0.15);
+  --gw-glow-opacity: 0.18;
+  --gw-shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.8);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    background: var(--gw-page);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--gw-page);
+    color: var(--gw-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--gw-heading);
+    letter-spacing: -0.02em;
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-mono);
+  }
+  :focus-visible {
+    outline: 2px solid var(--gw-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(2 124 254 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* none, not the usual 0.01ms: the initial transition-property is `all`, so a duration alone made every element
+       transition every property, and a theme switch repainted text a frame late (axe saw light text on dark). */
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Gradient text for the highlight word in headlines (large text only: it is 3:1, not 4.5:1, on white). */
+.gw-gradient-text {
+  background: var(--gw-gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary call to action: brand gradient, white text, blue glow on hover. */
+.gw-btn-primary {
+  background: var(--gw-gradient-button);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset;
+  transition:
+    background-position 0.6s var(--ease-out-soft),
+    box-shadow 0.25s ease,
+    transform 0.25s var(--ease-out-soft);
+}
+.gw-btn-primary:hover {
+  background-position: 100% 50%;
+  box-shadow: var(--gw-shadow-glow);
+  transform: translateY(-1px);
+}
+
+/* Cards: the example frame (React's .gw-card). */
+.gw-card {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--radius-card);
+  background: var(--gw-surface-2);
+  box-shadow: var(--gw-shadow-card);
+}
+/*
+ * Examples are prerendered in the light colour mode: the server can't know the reader's theme, and the grid sets its
+ * colours inline from `colorMode`. On a dark page they stay hidden (keeping their space) until the site's theme has
+ * started and they have their real mode, instead of flashing light. Without scripts the page stays light (app.html).
+ */
+[data-theme='dark'] [data-example-demo]:not([data-theme-ready]) {
+  visibility: hidden;
+}
+
+[data-theme='dark'] .gw-card {
+  background: var(--gw-gradient-card);
+}
+
+/* Glass: header and floating panels only. */
+.gw-glass {
+  background: color-mix(in srgb, var(--gw-page) 90%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+
+/* Typography for .svx pages (React's MDX pages). */
+.prose-docs {
+  line-height: 1.75;
+  font-size: 0.975rem;
+}
+.prose-docs > h1 {
+  @apply mb-3 text-4xl font-extrabold tracking-tight;
+}
+.prose-docs > h2 {
+  @apply mt-12 mb-3 border-b border-line pb-2 text-2xl font-bold;
+}
+.prose-docs > h3 {
+  @apply mt-8 mb-2 text-lg font-bold;
+}
+.prose-docs > p,
+.prose-docs > ul,
+.prose-docs > ol {
+  @apply my-4;
+}
+.prose-docs > ul {
+  @apply list-disc ps-6;
+}
+.prose-docs > ol {
+  @apply list-decimal ps-6;
+}
+.prose-docs li::marker {
+  color: var(--gw-blue-500);
+}
+.prose-docs a {
+  color: var(--gw-link);
+  @apply font-medium underline decoration-1 underline-offset-[3px];
+  text-decoration-color: color-mix(in srgb, var(--gw-link) 40%, transparent);
+}
+.prose-docs a:hover {
+  text-decoration-color: var(--gw-link);
+}
+.prose-docs strong {
+  color: var(--gw-heading);
+}
+.prose-docs :not(pre) > code:not(.not-prose *) {
+  @apply rounded-md border border-line bg-surface px-1.5 py-0.5 text-[0.85em];
+  color: var(--gw-heading);
+}
+/* Markdown tables only: PropsTable styles its own (it sits in .not-prose). */
+.prose-docs table:not(.not-prose *) {
+  @apply w-full border-collapse text-sm;
+}
+.prose-docs table:not(.not-prose *) th,
+.prose-docs table:not(.not-prose *) td {
+  @apply border border-line px-3 py-2 text-start align-top;
+}
+.prose-docs table:not(.not-prose *) th {
+  @apply bg-surface font-semibold;
+  color: var(--gw-heading);
+}
+.prose-docs blockquote {
+  @apply border-s-4 ps-4;
+  border-color: var(--gw-blue-500);
+  color: var(--gw-fg-muted);
+}
+
+/*
+ * Shiki dual themes: code is highlighted once (build time for pages, first use for CodeBlock) with github-light as the
+ * inline colour and github-dark in --shiki-dark, so switching the theme never re-highlights.
+ */
+[data-theme='dark'] .shiki,
+[data-theme='dark'] .shiki span {
+  color: var(--shiki-dark) !important;
+}
+[data-theme='dark'] .shiki {
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+/* Motion (switched off by the reduced-motion rule above). */
+@keyframes gw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gw-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.gw-fade-in {
+  animation: gw-fade-in 0.2s ease-out;
+}
+.gw-slide-in {
+  animation: gw-slide-in 0.28s var(--ease-out-soft);
+}
+[dir='rtl'] .gw-slide-in {
+  animation-name: gw-fade-in;
+}

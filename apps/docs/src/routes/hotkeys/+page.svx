@@ -1,0 +1,11 @@
+<script lang="ts">
+  import ComingSoon from '#lib/ComingSoon.svelte';
+  import Kbd from '#lib/Kbd.svelte';
+</script>
+
+# Hotkeys
+
+Shortcuts work while the grid has focus. `Mod` is <Kbd>⌘</Kbd> on macOS and <Kbd>Ctrl</Kbd> elsewhere. The shortcuts
+dialog (<Kbd>?</Kbd> inside the grid) and this page's full list of shortcuts and how to rebind them are still to come.
+
+<ComingSoon slug="hotkeys" />
