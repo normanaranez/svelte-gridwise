@@ -1,9 +1,10 @@
+import { DEV } from 'esm-env';
+
 const warned = new Set<string>();
 
-const isDev = (): boolean => {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.NODE_ENV !== 'production';
-};
+// `esm-env` is resolved by the app's bundler through export conditions ("production" → false), as Svelte does. React
+// reads `process.env` at run time, which doesn't exist in a browser, so it also warned in production builds (D43).
+const isDev = (): boolean => DEV;
 
 /** Logs `message` once per page load, in development only. */
 export function warnOnce(message: string): void {

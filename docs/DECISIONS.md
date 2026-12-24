@@ -460,7 +460,12 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   unchanged. `DataGridThemeProvider` (a component, not yet exported) and `bind:config` aren't names an app can use, so
   they are in the README's Coming soon list only. `readme.test.ts` keeps the README's lists in step with the unfinished
   list, its links absolute (it is the npm page) and its Svelte minimum equal to the peer range; `test:pack` builds and
-  prerenders the README's examples in a fresh SvelteKit app.
+  prerenders the README's examples in a fresh SvelteKit app. Development warnings now check `DEV` from `esm-env`
+  (a new dependency, by the Svelte team and already installed with Svelte), which apps' bundlers resolve through export
+  conditions; React's `process.env` read is `undefined` in a browser, so it also warned in production builds
+  (`warnOnceProduction.test.ts`; `warnOnce.ts` patch in `core-drift.json`). `publishConfig.access: public` and a
+  `prepublishOnly` build make a hand `npm publish` public and fresh; `pnpm release` (build, then `changeset publish`)
+  stays the way to publish.
 
 ## Phase 1 spike results (2026-12-22)
 

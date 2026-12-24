@@ -596,13 +596,13 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 
 | Key | Action | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| `ArrowUp` | move focus up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowUp` | move focus up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`PublicProps.test.ts`) |
 | `ArrowDown` | move focus down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellMenu.test.ts` 'Shift+F10 on the focused cell…', `PasteClear.test.ts`) |
-| `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (collapses tree rows: `TreeData.test.ts`; collapses group rows and focuses the parent group: `RowGrouping.test.ts`; RTL mirroring with group 15) |
-| `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (expands tree rows: `TreeData.test.ts`; group rows: `RowGrouping.test.ts`, `ServerGrouping.test.ts`; RTL mirroring with group 15) |
-| `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (plain moves: `PublicProps.test.ts`; collapses tree rows: `TreeData.test.ts`; collapses group rows and focuses the parent group: `RowGrouping.test.ts`; RTL mirroring with group 15) |
+| `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (plain moves: `PublicProps.test.ts`; expands tree rows: `TreeData.test.ts`; group rows: `RowGrouping.test.ts`, `ServerGrouping.test.ts`; RTL mirroring with group 15) |
+| `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`PublicProps.test.ts` (range)) |
 | `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: the range grows with Shift+ArrowDown) |
-| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (the range: `PublicProps.test.ts`; RTL mirroring with hotkeys and accessibility, Step C) |
 | `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight) |
 | `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |

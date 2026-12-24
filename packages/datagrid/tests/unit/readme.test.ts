@@ -26,10 +26,11 @@ describe('README', () => {
   it('lists every unfinished name under "Coming soon", and none under "Available now"', () => {
     const soon = section('Coming soon');
     const now = section('Available now');
-    for (const { name } of COMING_SOON) {
-      const shown = name.startsWith('hotkeys.bindings.') ? name : name.split('.').pop()!;
-      expect(soon, name).toContain(shown);
-      expect(now, name).not.toContain(`\`${name}\``);
+    for (const { kind, name } of COMING_SOON) {
+      // The full name in backticks; a ref method may be written called (`openShortcuts()`).
+      const written = new RegExp(`\`${name.replace(/\./g, '\\.')}${kind === 'ref' ? '(\\(\\))?' : ''}\``);
+      expect(soon, name).toMatch(written);
+      expect(now, name).not.toMatch(written);
     }
   });
 

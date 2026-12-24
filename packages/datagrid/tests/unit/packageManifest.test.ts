@@ -13,6 +13,14 @@ describe('package manifest', () => {
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('a hand publish is public and ships a fresh build', () => {
+    // A scoped package publishes as restricted by default, which fails on npm's free plan; `changeset publish` passes
+    // `access` from .changeset/config.json, a plain `npm publish` reads publishConfig.
+    expect(pkg.publishConfig).toEqual({ access: 'public' });
+    // `files` ships the git-ignored dist/: build it right before publishing, whichever command publishes.
+    expect(pkg.scripts.prepublishOnly).toBe('pnpm run build');
+  });
+
   it('exports each entry with types, svelte and default conditions', () => {
     // @sveltejs/package 4 writes runtime files to dist/src and declarations to dist/types.
     const entry = (base: string) => ({

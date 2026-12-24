@@ -69,12 +69,16 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "svelte-package -i src -o dist && rm dist/src/styles.css && tailwindcss -i src/styles.css -o dist/styles.css --minify && publint --strict",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepack": "cp ../../LICENSE ../../README.md .",
+    "prepublishOnly": "pnpm run build",
     "test:pack": "node scripts/test-pack.mjs",
     "size": "node size/build.mjs && size-limit"
   },
@@ -97,6 +101,7 @@
     "@tanstack/svelte-pacer": "^0.2.0",
     "@tanstack/svelte-table": "^9.3.5",
     "@tanstack/svelte-virtual": "^3.14.4",
+    "esm-env": "^1.2.2",
     "write-excel-file": "^4.1.21"
   },
   "devDependencies": {

@@ -17,9 +17,9 @@ grid's methods.
 > release may change the API; every change is in the
 > [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md).
 >
-> The Svelte documentation site is not published yet. Until it is, the
-> [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/) describes the same features and
-> options; only the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
+> The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) is still being built and has only
+> a few pages. Until it is complete, the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/)
+> describes the same features and options; only the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
 
 ## Install
 
@@ -160,8 +160,9 @@ Each of these is covered by the package's tests:
 - **Theming:** CSS-variable tokens, light and dark mode, three densities, and presets matching Material, Ant Design,
   Bootstrap, Chakra and shadcn/ui.
 - **International:** every text translatable through `locale`, and right-to-left layouts with `dir="rtl"`.
-- **Keyboard:** arrow keys, Shift+arrows for ranges, Enter/F2 and typing to edit, Escape, Space to select, Alt+Enter
-  to expand, Mod+Z to undo, and configurable `hotkeys` (see the limits below).
+- **Keyboard:** arrow keys and Shift+arrows for ranges (left-to-right layouts), Enter/F2 and typing to edit, Escape,
+  Space to select a row, Alt+Enter to open a detail panel, Mod+Z to undo, Delete to clear, and configurable `hotkeys`
+  (see the limits below).
 - **Headless:** `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection, clipboard, export and
   storage helpers without any markup.
 - **SSR:** renders on the server and hydrates in SvelteKit.
@@ -186,13 +187,14 @@ Also not there yet:
 
 - **Keyboard navigation and accessibility aren't finished.** The keys listed above work and are tested. Home, End,
   PageUp, PageDown, Mod+Home, Mod+End and the shortcuts for copy, select all, search, alignment, pinning, the sidebar,
-  redo and export are implemented but not yet verified, nor is arrow-key mirroring in right-to-left layouts. A full
-  screen-reader and axe pass comes with the shortcuts dialog.
-- **Pointer drags have no browser tests yet:** dragging columns, group-panel chips and sidebar columns is tested with
-  the keyboard only. Row drag and the fill handle are tested with both.
+  redo and export are implemented but not yet verified, nor are arrow keys in right-to-left layouts or Alt+Enter on
+  group and tree rows. A full screen-reader and axe pass comes with the shortcuts dialog.
+- **No browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom), plus a hydration check
+  of a basic grid in a real browser. Dragging columns, group-panel chips and sidebar columns is tested with the
+  keyboard only; row drag and the fill handle with simulated pointer events and the keyboard.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to
   come.
-- **The Svelte docs site isn't published yet;** use the [React documentation](https://normanaranez.github.io/react-gridwise/)
+- **The Svelte docs site is still being built;** use the [React documentation](https://normanaranez.github.io/react-gridwise/)
   for the options, which keep their names.
 
 ## Other GridWise packages
@@ -201,7 +203,7 @@ Also not there yet:
 | --- | --- | --- |
 | [`@gridwise/react`](https://www.npmjs.com/package/@gridwise/react) | React 18+ | <https://normanaranez.github.io/react-gridwise/> |
 | [`@gridwise/vue`](https://www.npmjs.com/package/@gridwise/vue) | Vue 3.5+ | <https://normanaranez.github.io/vue-gridwise/> |
-| [`@gridwise/svelte`](https://www.npmjs.com/package/@gridwise/svelte) | Svelte 5.56+ | Coming soon |
+| [`@gridwise/svelte`](https://www.npmjs.com/package/@gridwise/svelte) | Svelte 5.56+ | <https://normanaranez.github.io/svelte-gridwise/> (being built) |
 
 ## Contributing
 

@@ -356,3 +356,37 @@ describe('custom editors (CellEditorProps)', () => {
     expect(onCellEdit).not.toHaveBeenCalled();
   });
 });
+
+describe('keyboard: the arrow keys the README lists', () => {
+  // Columns firstName, lastName, age, city; rows 1–5.
+  const cellOf = (row: string, col: string) => document.querySelector<HTMLElement>(`[data-row-id="${row}"] [role="gridcell"][data-col-id="${col}"]`)!;
+  const gridEl = () => screen.getByRole('grid');
+  async function start(row: string, col: string, props: Partial<DataGridProps<Person>> = {}) {
+    renderGrid(props);
+    await fireEvent.mouseDown(cellOf(row, col));
+    await fireEvent.mouseUp(cellOf(row, col));
+  }
+  const press = (key: string, init: Partial<KeyboardEventInit> = {}) => fireEvent.keyDown(gridEl(), { key, ...init });
+  const selected = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="gridcell"][aria-selected="true"]')].map(
+      (c) => `${c.closest<HTMLElement>('[data-row-id]')!.dataset.rowId}.${c.dataset.colId}`,
+    );
+
+  it('ArrowUp, ArrowLeft and ArrowRight move the focused cell', async () => {
+    await start('3', 'lastName');
+    await press('ArrowUp');
+    await waitFor(() => expect(cellOf('2', 'lastName')).toHaveFocus());
+    await press('ArrowLeft');
+    await waitFor(() => expect(cellOf('2', 'firstName')).toHaveFocus());
+    await press('ArrowRight');
+    await press('ArrowRight');
+    await waitFor(() => expect(cellOf('2', 'age')).toHaveFocus());
+  });
+
+  it('Shift+ArrowUp and Shift+ArrowLeft extend the range', async () => {
+    await start('3', 'age');
+    await press('ArrowUp', { shiftKey: true });
+    await press('ArrowLeft', { shiftKey: true });
+    expect(selected().sort()).toEqual(['2.age', '2.lastName', '3.age', '3.lastName']);
+  });
+});
