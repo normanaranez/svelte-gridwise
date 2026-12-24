@@ -176,7 +176,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
   (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one
-  Vite build per entry (`size/entries/*.ts`) with code splitting off and `svelte` external, and `size-limit` measures
+  Vite build per entry (`size/entries/*.ts`) with `svelte` external (code splitting off until D34, which measures lazy
+  chunks apart), and `size-limit` measures
   each output, brotli. A multi-entry build split shared code into chunks the `file` preset doesn't count.
   Same method, the runtime dependencies React's grid imports: React 63.89 kB, Svelte 83.82 kB (+19.9 kB):
 

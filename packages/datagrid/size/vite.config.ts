@@ -1,7 +1,8 @@
 // D19: size-limit's bundlers can't compile .svelte files, so the measured bundles are built here by Vite with the
 // Svelte plugin (minified ESM, `svelte` external as React keeps `react` out), and size-limit's `file` preset
-// measures the output (.size-limit.json). One build per entry (SIZE_ENTRY): a multi-entry build would split shared
-// code into chunks that the file preset doesn't count. size/build.mjs runs them.
+// measures the output (.size-limit.json). One build per entry (SIZE_ENTRY), so code shared between entries stays in
+// each entry; within an entry, a lazy import becomes its own chunk, and size/build.mjs renames the chunks the entry
+// imports statically `eager-*` so they count with it (D34).
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';

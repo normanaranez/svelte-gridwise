@@ -121,7 +121,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `onPaginationChange` | `(state: PaginationState) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedTopRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedBottomRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`CellMenu.test.ts` 9/11, `Menus.test.ts`, `Export.test.ts`) |
+| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`CellMenu.test.ts` 9/11, `Menus.test.ts`, `Export.test.ts`; the Shift+F10 twin with group 16, group rows with 9) |
 | `rowDrag` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
@@ -867,7 +867,7 @@ object; theme context through `DataGridThemeProvider`; listener and attachment c
 don't answer each other's keys; hydration has no mismatch (server HTML vs the hydrated DOM in Chromium, D21); `contracts/` tests
 that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-kit/svelte` behaviour (as Vue's do).
 
-**Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Export.test.ts`, `MenuCallbacks.svelte.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
+**Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Export.test.ts`, `ExportTracking.svelte.test.ts`, `MenuCallbacks.svelte.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
 `Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).

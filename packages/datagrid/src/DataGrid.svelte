@@ -565,6 +565,7 @@
         scope,
         cols,
         leaves,
+        labels: cols.map((c) => grid.getLabel(c.id)),
         fetchAll,
         originals,
         query: { sorting: config.sorting, columnFilters: config.columnFilters, globalFilter: config.globalFilter ?? '' },
@@ -600,11 +601,13 @@
       originals = snap.originals as TData[];
     }
 
-    const exportTable: ExportTable = {
+    // Untracked too: the values, formatters and sizes read here must not subscribe an app effect that called this.
+    const rowsIn = originals;
+    const exportTable: ExportTable = untrack(() => ({
       headerRows: buildExportHeaderRows(leaves),
-      columns: cols.map((c) => ({ id: c.id, label: untrack(() => grid.getLabel(c.id)), width: c.getSize() })),
-      rows: originals.map((o, i) => cols.map((c) => valueOf(o, i, c))),
-    };
+      columns: cols.map((c, i) => ({ id: c.id, label: snap.labels[i] as string, width: c.getSize() })),
+      rows: rowsIn.map((o, i) => cols.map((c) => valueOf(o, i, c))),
+    }));
     const fileName = options.fileName ?? 'export';
     const includeHeaders = options.includeHeaders ?? true;
     if (options.format === 'xlsx') {
@@ -613,7 +616,7 @@
     } else {
       exportCsv(exportTable, fileName, includeHeaders);
     }
-    props.onExport?.({ ...options, scope });
+    untrack(() => props.onExport)?.({ ...options, scope });
   };
 
   /* ------------------------------ cell menu ------------------------------ */
