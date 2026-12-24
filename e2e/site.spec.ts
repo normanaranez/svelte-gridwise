@@ -164,3 +164,50 @@ test('the external controls example drives the grid through bind:this', async ({
   await example.getByRole('button', { name: 'Filters', exact: true }).click();
   await expect(example.locator('[data-dg-sidebar]')).toBeVisible();
 });
+
+test.describe('the overview at 1400px', () => {
+  test.use({ viewport: DESKTOP });
+
+  // The crawl loads `/` without scrolling, so the demos behind LazyMount (StyledShowcase, the bento's MiniDemos, the
+  // feature tour) stay placeholders there. Here every one mounts, every tour tab opens, and each state is checked.
+  test('every lazy demo and every feature tour tab mounts with no errors and passes axe in light and dark', async ({ page, site }) => {
+    test.setTimeout(300_000);
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    });
+    page.on('pageerror', (e) => errors.push(`page: ${e.message}`));
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.goto(`${site}/`);
+    await page.waitForLoadState('networkidle');
+
+    const placeholders = page.locator('.ov-skeleton[role="status"]');
+    expect(await placeholders.count(), 'the overview has lazy demos').toBeGreaterThan(0);
+    // Step down the page so each LazyMount comes into view; the page grows as demos mount, so re-read its height.
+    for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += 400) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(50);
+    }
+    await expect(placeholders).toHaveCount(0);
+    expect(errors, 'console and page errors while the demos mount').toEqual([]);
+
+    const tour = page.locator('[data-feature-tour]');
+    // The tour's own tabs, not each example's Preview/Code switch.
+    const tabs = tour.getByRole('tablist', { name: 'Feature tour' }).getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    for (const name of await tabs.allTextContents()) {
+      const tab = tabs.filter({ hasText: name });
+      // A demo that throws usually breaks what follows too; report its error rather than the symptom.
+      try {
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        const grid = tour.locator('[role="tabpanel"] [data-example-demo] .dg-root').first();
+        await expect(grid.locator('[data-row-id]').first(), `${name}: rows`).toBeVisible();
+        await axe(page, 'light');
+        await axe(page, 'dark');
+      } finally {
+        expect(errors, `${name}: console and page errors`).toEqual([]);
+      }
+    }
+  });
+});
