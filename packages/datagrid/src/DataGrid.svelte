@@ -79,6 +79,7 @@
   import { resolveHotkeys, useGridHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
   import { useFillHandle } from './features/fill/useFillHandle.svelte';
   import { useRowDrag } from './features/rowDrag/useRowDrag.svelte';
+  import PinnedRows from './features/pinnedRows/PinnedRows.svelte';
   import { createDragColumn } from './features/rowDrag/DragColumn';
   import RowDragPreview from './features/rowDrag/RowDragPreview.svelte';
   import { formatValue } from './core/format';
@@ -1241,7 +1242,15 @@
         style:overflow-anchor="none"
         style:scrollbar-gutter={props.fitColumns ? 'stable' : undefined}
       >
-        <Header />
+        {#if pinnedTopCount}
+          <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->
+          <div data-dg-sticky="top" class="sticky top-0 z-30">
+            <Header />
+            <PinnedRows side="top" rowIndexStart={headerRowCount + 1} />
+          </div>
+        {:else}
+          <Header />
+        {/if}
         {#if isInitialLoading}
           {#if props.loadingState}
             <Loading content={props.loadingState} />
@@ -1271,8 +1280,14 @@
         {#if data.status === 'error' && rows.length > 0}
           <ErrorState error={data.error} retry={data.retry} render={props.errorState} />
         {/if}
-        <!-- Pinned bottom rows join this sticky stack with group 13. -->
-        {#if props.showFooterTotals}<FooterTotals />{/if}
+        {#if pinnedBottomCount}
+          <div data-dg-sticky="bottom" class="sticky bottom-0 z-20">
+            <PinnedRows side="bottom" rowIndexStart={headerRowCount + pinnedTopCount + dataRowCount + 1} />
+            {#if props.showFooterTotals}<FooterTotals />{/if}
+          </div>
+        {:else if props.showFooterTotals}
+          <FooterTotals />
+        {/if}
       </div>
       {#if sidebarEnabled && !sidebarLeft}{@render sidebarPanel()}{/if}
     </div>
