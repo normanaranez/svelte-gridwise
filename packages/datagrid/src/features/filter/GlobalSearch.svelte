@@ -1,6 +1,7 @@
 <!-- React's `GlobalSearch.tsx`: quick search across all columns, debounced so typing doesn't refilter on every key. -->
 <script lang="ts">
   import { createDebouncer } from '@tanstack/svelte-pacer';
+  import { untrack } from 'svelte';
   import { useGridUi } from '../../components/GridContext';
   import Icon from '../../components/Icon.svelte';
 
@@ -9,13 +10,21 @@
   const ui = useGridUi();
   const grid = ui.grid;
   const current = $derived(grid.config.globalFilter ?? '');
-  // The box shows what the user typed until the committed filter changes (React's state synced in an effect).
+  // The box shows what the user typed until the committed search changes, whatever it changes to (the chip, "Clear
+  // all", setSearch, undo); the change also becomes the latest text. React syncs both in an effect on `current`.
+  // Comparing values instead can't tell "cleared back to the old text" from "unchanged".
   let typed = $state<string | null>(null);
-  let typedFor = $state<string | null>(null);
-  const text = $derived(typed !== null && typedFor === current ? typed : current);
-  // The latest text the user wants; a debounced commit for older text is dropped, so clearing with Escape isn't
-  // undone by a commit still waiting from typing.
+  const text = $derived(typed ?? current);
+  // The latest text the user wants; a debounced commit for older text is dropped, so clearing with Escape (or a
+  // search set from outside) isn't undone by a commit still waiting from typing.
   let latest = '';
+  $effect.pre(() => {
+    const next = current;
+    untrack(() => {
+      typed = null;
+      latest = next;
+    });
+  });
   // svelte-ignore state_referenced_locally
   const commit = createDebouncer(
     (v: string) => {
@@ -51,7 +60,6 @@
       const v = e.currentTarget.value;
       latest = v;
       typed = v;
-      typedFor = current;
       commit.maybeExecute(v);
     }}
     onkeydown={(e) => {

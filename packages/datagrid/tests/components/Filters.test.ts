@@ -4,6 +4,7 @@
 // filter row.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { flushSync } from 'svelte';
 import { DataGrid, type DataGridProps } from '../../src';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 
@@ -156,5 +157,95 @@ describe('floating filters', () => {
     await userEvent.clear(input);
     await userEvent.type(input, '26');
     await waitFor(() => expect(rowIds()).toEqual(['8']));
+  });
+});
+
+// Review findings (group 3): the typed text and the operator dropdown follow the committed filter, as React's
+// controlled inputs do, and an open server set filter doesn't reload on its own ticks.
+describe('inputs follow the committed filter', () => {
+  it('the search box empties when the search is cleared from outside it, even back to the text it had before typing', async () => {
+    const { component } = renderGrid();
+    const box = screen.getByRole('searchbox');
+    await userEvent.type(box, 'First3');
+    await waitFor(() => expect(rowIds()).toEqual(['3']));
+    const chips = screen.getByRole('region', { name: 'Active filters' });
+    await userEvent.click(within(chips).getByRole('button', { name: 'Clear all filters' }));
+    expect(rowIds()).toHaveLength(8);
+    expect(box).toHaveValue('');
+    // Typing again, then a search set from outside before the debounce: the outside value wins.
+    await userEvent.type(box, 'ab');
+    flushSync(() => component.setSearch('First5'));
+    expect(box).toHaveValue('First5');
+    await new Promise((r) => setTimeout(r, 400));
+    expect(box).toHaveValue('First5');
+    expect(rowIds()).toEqual(['5']);
+  });
+
+  it('a floating filter input empties when its filter is cleared elsewhere', async () => {
+    renderGrid({ floatingFilters: true });
+    const input = screen.getByRole('textbox', { name: 'Filter Last name' });
+    await userEvent.type(input, 'Last4');
+    await waitFor(() => expect(rowIds()).toEqual(['4']));
+    const chips = screen.getByRole('region', { name: 'Active filters' });
+    await userEvent.click(within(chips).getByRole('button', { name: 'Clear all filters' }));
+    expect(rowIds()).toHaveLength(8);
+    expect(input).toHaveValue('');
+  });
+
+  it('picking an operator before typing a value leaves the dropdown on the operator the grid applies', async () => {
+    renderGrid();
+    const dialog = await openFilter('First name');
+    const select = within(dialog).getByRole('combobox', { name: 'First name Condition' });
+    await userEvent.selectOptions(select, 'equals');
+    // An empty text filter is dropped (isFilterEmpty), so the applied operator is still the default.
+    expect(select).toHaveValue('contains');
+  });
+
+  it('the number and date dropdowns snap back the same way', async () => {
+    renderGrid({ columns: [...flatColumns, { accessorKey: 'joined', header: 'Joined', meta: { dataType: 'date' } }] });
+    let dialog = await openFilter('Age');
+    const num = within(dialog).getByRole('combobox', { name: 'Age Condition' });
+    await userEvent.selectOptions(num, 'between');
+    expect(num).toHaveValue('equals');
+    expect(within(dialog).queryByRole('spinbutton', { name: 'Age To' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    dialog = await openFilter('Joined');
+    const date = within(dialog).getByRole('combobox', { name: 'Joined Condition' });
+    await userEvent.selectOptions(date, 'before');
+    expect(date).toHaveValue('on');
+  });
+});
+
+describe('server set filter', () => {
+  // React's loader deps are the type, the column, the source, the row count and the other columns' filters, so a tick
+  // that leaves the rows as they are (a `dataSource` whose app hasn't refetched yet) keeps the list. With `fetchPage`
+  // the rows reset while the server refetches, which reloads it in React too.
+  it('ticking a value in an open server set filter does not ask for the options again or drop focus', async () => {
+    const getFilterOptions = vi.fn(async () => ['Berlin', 'Lima', 'Paris']);
+    render(DataGrid<Person>, {
+      columns: flatColumns,
+      dataSource: {
+        rows: makePeople(8),
+        hasNextPage: false,
+        isFetching: false,
+        isLoading: false,
+        error: null,
+        fetchNextPage: () => undefined,
+        retry: () => undefined,
+      },
+      getRowId,
+      getFilterOptions,
+    });
+    const dialog = await openFilter('City');
+    const paris = await within(dialog).findByRole('checkbox', { name: 'Paris' });
+    expect(getFilterOptions).toHaveBeenCalledTimes(1);
+    await userEvent.click(paris);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(getFilterOptions).toHaveBeenCalledTimes(1);
+    expect(paris.isConnected).toBe(true);
+    expect(document.activeElement).toBe(paris);
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Lima' }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(getFilterOptions).toHaveBeenCalledTimes(1);
   });
 });

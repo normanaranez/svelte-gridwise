@@ -493,8 +493,9 @@
   class="dg-root relative flex flex-col overflow-hidden border border-dg-border {classNames.root ?? ''}"
   style={rootStyle}
 >
-  {#snippet defaultToolbar()}<Toolbar controls={props.toolbarControls} />{/snippet}
-  {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else if showToolbar}{@render defaultToolbar()}{/if}
+  <!-- React passes `null` as the default toolbar when `showToolbar` is false; a snippet that renders nothing is ours. -->
+  {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} />{/if}{/snippet}
+  {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
   <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
     <FilterChips />
     <div class="flex min-h-0 flex-1">

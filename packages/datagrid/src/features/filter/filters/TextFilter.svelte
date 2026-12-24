@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useGridUi } from '../../../components/GridContext';
   import type { TextFilterOp, TextFilterValue } from '../filterFns';
-  import Field, { inputClass, type FilterEditorProps } from './shared.svelte';
+  import Field, { inputClass, resync, type FilterEditorProps } from './shared.svelte';
 
   let { value, onChange, label }: FilterEditorProps<TextFilterValue> = $props();
 
@@ -26,7 +26,11 @@
       class={inputClass}
       value={op}
       aria-label="{label} {t.filterOperator}"
-      onchange={(e) => onChange({ kind: 'text', op: e.currentTarget.value as TextFilterOp, value: value?.value ?? '' })}
+      onchange={(e) => {
+        const select = e.currentTarget;
+        onChange({ kind: 'text', op: select.value as TextFilterOp, value: value?.value ?? '' });
+        resync(select, op);
+      }}
     >
       {#each ops as [o, l] (o)}<option value={o}>{l}</option>{/each}
     </select>

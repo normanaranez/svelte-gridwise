@@ -2,9 +2,11 @@
 <script lang="ts">
   import { DataGrid } from '../../../src';
   import { flatColumns, makePeople, type Person } from '../../fixtures';
+
+  let { showToolbar = true }: { showToolbar?: boolean } = $props();
 </script>
 
-<DataGrid columns={flatColumns} data={makePeople(3)} getRowId={(r: Person) => r.id}>
+<DataGrid columns={flatColumns} data={makePeople(3)} getRowId={(r: Person) => r.id} {showToolbar}>
   {#snippet toolbar(defaultToolbar)}
     <div data-testid="app-toolbar">
       <button type="button">App action</button>

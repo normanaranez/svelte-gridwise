@@ -16,6 +16,7 @@
 
 <script lang="ts">
   import { createDebouncer } from '@tanstack/svelte-pacer';
+  import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridColumn } from '../../types';
   import { useGridUi } from '../GridContext';
@@ -33,10 +34,14 @@
     const raw = grid.config.columnFilters.find((f) => f.id === column.id)?.value;
     return isColumnFilterValue(raw) ? raw : undefined;
   });
-  // What the user typed, until the committed value changes (React's state reset by an effect on `value`).
+  // What the user typed, until the committed value changes, whatever it changes to (React resets its state in an
+  // effect on `value`; comparing values can't tell "cleared back to undefined" from "unchanged").
   let typed = $state<string | null>(null);
-  let typedFor = $state.raw<ColumnFilterValue | undefined | null>(null);
-  const text = $derived(typed !== null && typedFor === value ? typed : toText(value));
+  const text = $derived(typed ?? toText(value));
+  $effect.pre(() => {
+    void value;
+    untrack(() => (typed = null));
+  });
 
   const commit = createDebouncer(
     (s: string) => {
@@ -83,7 +88,6 @@
         value={text}
         oninput={(e) => {
           typed = e.currentTarget.value;
-          typedFor = value;
           commit.maybeExecute(e.currentTarget.value);
         }}
         onkeydown={(e) => e.stopPropagation()}

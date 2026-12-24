@@ -29,6 +29,14 @@ describe('toolbar', () => {
     expect(screen.getAllByRole('toolbar')).toHaveLength(1);
   });
 
+  it('with showToolbar={false} the toolbar snippet gets an empty default toolbar', () => {
+    // React passes `null` as `defaultToolbar` then; the app's own parts still render.
+    render(ToolbarWrap, { showToolbar: false });
+    expect(within(screen.getByTestId('app-toolbar')).getByRole('button', { name: 'App action' })).toBeInTheDocument();
+    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
   it('the density select changes the density, and undo/redo step back and forth', async () => {
     const onConfigChange = vi.fn();
     renderGrid({ toolbarControls: { density: true, undoRedo: true }, onConfigChange });

@@ -291,9 +291,15 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `getFilterType` (`ColumnFilter.svelte`), `describeFilter` (`FilterChips.svelte`) and the editors' `inputClass` and
   props type (`shared.svelte`) are module-script exports, so the copied `describeFilter.test.ts` changes only its import
   (drift patch). React's inner `FloatingFilter` component is its own file, since a `.svelte` file holds one component.
-  `GlobalSearch` derives the box text from the committed search plus what was typed since (`typed`/`typedFor`) instead of
-  React's sync effect, and a debounced commit checks it is still the latest text; set-filter loading is derived the same
-  way (`loadedFor !== options`), with the abort in the effect cleanup. The toolbar is built now with search, undo/redo and
+  `GlobalSearch` and `FloatingFilter` keep React's reset: an `$effect.pre` on the committed value drops the typed text
+  (and, for search, makes it the latest text, so a pending debounced commit can't overwrite a search set from outside).
+  Deriving it by comparing the committed value with the one seen when typing started showed stale text when the filter
+  was cleared back to that value (the review caught it; `Filters.test.ts` "inputs follow the committed filter").
+  Set-filter loading is derived (`loadedFor !== options`), with the abort in the effect cleanup, and its options track
+  only React's `useMemo` deps (the rest untracked), so ticking an open server list doesn't reload it. The operator
+  selects write the applied operator back after a change (`resync`), as React's controlled select snaps back when an
+  operator picked before any value leaves the filter empty. With `showToolbar={false}` the `toolbar` snippet gets a
+  default toolbar that renders nothing (React passes `null`). The toolbar is built now with search, undo/redo and
   density so the search twins run; views (group 7), export (6), the shortcuts button and the shortcut hints in button
   titles (16) arrive with their features. The filter button now renders, so autosize's measured header controls match
   React's except the menu button (group 5).

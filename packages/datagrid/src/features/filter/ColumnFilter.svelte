@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridColumn } from '../../types';
   import { useGridUi } from '../../components/GridContext';
@@ -39,23 +40,33 @@
   // for options again when they change, even if the row count doesn't.
   const others = $derived(grid.config.columnFilters.filter((f) => f.id !== column.id));
   const contextKey = $derived(stableStringify([others, grid.config.globalFilter]));
-  // React's useMemo deps: recomputed only when one of these changes, so a loader keeps its identity (SetFilter
-  // reloads when it changes).
+  // React's useMemo deps, and only those: a loader keeps its identity until one changes (SetFilter reloads when it
+  // does). The rest is read untracked; `others` is a new array on every filter change, this column's own ticks
+  // included, which reloaded an open server list on each click and destroyed the ticked checkbox.
   const options = $derived.by((): string[] | ((signal: AbortSignal) => Promise<string[]> | string[]) => {
-    void contextKey;
+    const deps = {
+      type,
+      filterOptions: meta?.filterOptions,
+      getFilterOptions: ui.getFilterOptions,
+      isServer: grid.data.isServer,
+      id: column.id,
+    };
     void grid.rows.length;
-    if (type !== 'set') return [];
-    if (meta?.filterOptions) return [...meta.filterOptions];
-    const getFilterOptions = ui.getFilterOptions;
-    if (getFilterOptions && grid.data.isServer) {
-      const id = column.id;
-      const columnFilters = others;
-      const globalFilter = grid.config.globalFilter;
-      return (signal: AbortSignal) => getFilterOptions(id, { signal, columnFilters, globalFilter });
-    }
-    const values = new Set<string>();
-    for (const key of column.getFacetedUniqueValues().keys()) values.add(key === null || key === undefined ? '' : String(key));
-    return [...values].sort((a, b) => a.localeCompare(b, t.code));
+    void contextKey;
+    return untrack(() => {
+      if (deps.type !== 'set') return [];
+      if (deps.filterOptions) return [...deps.filterOptions];
+      const getFilterOptions = deps.getFilterOptions;
+      if (getFilterOptions && deps.isServer) {
+        const id = deps.id;
+        const columnFilters = others;
+        const globalFilter = grid.config.globalFilter;
+        return (signal: AbortSignal) => getFilterOptions(id, { signal, columnFilters, globalFilter });
+      }
+      const values = new Set<string>();
+      for (const key of column.getFacetedUniqueValues().keys()) values.add(key === null || key === undefined ? '' : String(key));
+      return [...values].sort((a, b) => a.localeCompare(b, t.code));
+    });
   });
 </script>
 
