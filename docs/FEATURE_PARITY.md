@@ -138,11 +138,11 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `width` | `number \| string` |  | '100%' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `fitColumns` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`FitColumns.test.ts`: first render, hidden column, no undo step; refit on a width change is `fit-columns.spec`, Phase 6) |
 | `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `selectionMode` | `SelectionMode` |  | 'none' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `checkboxSelection` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `isRowSelectable` | `(row: TData) => boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `cellSelection` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `copyHeaders` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `selectionMode` | `SelectionMode` |  | 'none' | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
+| `checkboxSelection` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts` unset vs `false`, single with `true`) |
+| `isRowSelectable` | `(row: TData) => boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
+| `cellSelection` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`, `Selection.test.ts`) |
+| `copyHeaders` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `floatingFilters` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Filters.test.ts` floating filters) |
 | `showToolbar` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Toolbar.test.ts`) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`ToolbarControls.test.ts` 3/5: search, undoRedo, density; export with group 6, shortcuts with 16) |
@@ -161,9 +161,9 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `migrate` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `views` | `GridView[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
+| `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
-| `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `onSortChange` | `(sorting: SortItem[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`DataGridBehaviour.test.ts` sorting block) |
 | `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`DataGridBehaviour.test.ts` global search) |
@@ -171,7 +171,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`, `Resizing.test.ts` drag) |
 | `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`) |
 | `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
-| `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onScrollEnd` | `() => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `onExport` | `(options: ExportOptions) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
@@ -213,12 +213,12 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `redo` | `() => void` | Redoes the latest undone step. | `export function redo` | `src/DataGrid.svelte` | ◐ in progress (implemented; ref redo is exercised with the header menu's undo/redo, group 5) |
 | `canUndo` | `() => boolean` | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | `export function canUndo` | `src/DataGrid.svelte` | ☑ done + tested (`HeadlessHistory.test.ts`, `FitColumns.test.ts`); always current, unlike React's last-render value |
 | `canRedo` | `() => boolean` | Whether `redo` has a step to redo, as of the last render. | `export function canRedo` | `src/DataGrid.svelte` | ☑ done + tested (`HeadlessHistory.test.ts`) |
-| `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | `export function getSelectedRows` | `src/DataGrid.svelte` | ☐ todo |
-| `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | `export function getSelectionState` | `src/DataGrid.svelte` | ☐ todo |
-| `clearSelection` | `() => void` | Deselects every row. | `export function clearSelection` | `src/DataGrid.svelte` | ☐ todo |
-| `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | `export function selectAll` | `src/DataGrid.svelte` | ☐ todo |
+| `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | `export function getSelectedRows` | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`, `Selection.test.ts`) |
+| `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | `export function getSelectionState` | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
+| `clearSelection` | `() => void` | Deselects every row. | `export function clearSelection` | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
+| `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | `export function selectAll` | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`, `Selection.test.ts` across pages) |
 | `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | `export function exportData` | `src/DataGrid.svelte` | ☐ todo |
-| `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | `export function copySelection` | `src/DataGrid.svelte` | ☐ todo |
+| `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | `export function copySelection` | `src/DataGrid.svelte` | ☑ done + tested (`CellMenu.test.ts` ref.copySelection, `Selection.test.ts`) |
 | `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | `export function autosizeColumns` | `src/DataGrid.svelte` | ☑ done + tested (`Resizing.test.ts`: the ref with and without ids, and double-click) |
 | `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | `export function sizeColumnsToFit` | `src/DataGrid.svelte` | ☑ done + tested (`FitColumns.test.ts`; undo step in `Resizing.test.ts`) |
 | `setSearch` | `(text: string) => void` | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | `export function setSearch` | `src/DataGrid.svelte` | ☑ done + tested (`ExternalControls.test.ts`) |
@@ -476,7 +476,7 @@ from the locale in a test (or pinned by `locale.test`).
 | Filter UI (4) | `filter` `clearFilter` `clearAllFilters` `activeFilters` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Filter operators and editors (25) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
-| Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (strings asserted in `Selection.test.ts`) |
 | Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Shortcuts dialog (3) | `shortcutsTitle` `close` `shortcutLabels` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
@@ -649,8 +649,8 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Sidebar** | AG Grid-style panels: always-shown button strip (unless `sidebar.buttons: false`), one panel at a time with header and close button, Columns (tree with reorder, visibility, pin) / Filters / Views panels, row-groups section, `position`, `tabs`, `defaultTab`, flags, `complementary` landmark only while open, focus return to the opener | `components/Sidebar` | `components/Sidebar` | ☐ todo |
 | **Toolbar** | Search, views, undo/redo, density, export, shortcuts; `showToolbar`; `toolbar` snippet gets the default toolbar; `toolbarControls` (only search by default; hidden controls' shortcuts still work); deprecated `sidebarToggle` warns once | `components/Toolbar` | `components/Toolbar` | ◐ in progress (search, undo/redo, density, `showToolbar`, `toolbar` snippet: `Toolbar.test.ts`, `ToolbarControls.test.ts`; views with group 7, export with 6, shortcuts and title hints with 16) |
 | **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts`, live `views` object whose actions commit at once | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`setSearch`: `ExternalControls.test.ts` 1/8; sidebar with group 5, views with 7, shortcuts with 16) |
-| **Selection** | none/single/multiple; checkbox column rules (`checkboxSelection` unset vs `true`); `isRowSelectable`; select all across pages (`mode: 'all'`) with the status banner; tri-state for tree and groups; group rows stand for their leaves; `onSelectionChange(state, rows)` built only when set; O(1) per-row check state | `features/selection, features/grouping/groupSelection.ts, core/useDataGrid.ts` | `features/selection` | ☐ todo |
-| **Cell range and clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range, DataGrid.tsx` | `features/range, DataGrid.svelte` | ☐ todo |
+| **Selection** | none/single/multiple; checkbox column rules (`checkboxSelection` unset vs `true`); `isRowSelectable`; select all across pages (`mode: 'all'`) with the status banner; tri-state for tree and groups; group rows stand for their leaves; `onSelectionChange(state, rows)` built only when set; O(1) per-row check state | `features/selection, features/grouping/groupSelection.ts, core/useDataGrid.ts` | `features/selection` | ◐ in progress (column, rules, `isRowSelectable`, banners, `onSelectionChange`: `Selection.test.ts`; tri-state for tree and groups and group rows standing for leaves with groups 9/10) |
+| **Cell range and clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range, DataGrid.tsx` | `features/range, DataGrid.svelte` | ◐ in progress (drag, Shift+click, copy order, `copyHeaders`: `Selection.test.ts`, `CellMenu.test.ts`; Shift+arrows and Mod+C with group 16; collapsed groups in copy with group 9) |
 | **Editing** | Built-in editors text/number/select/date/checkbox and custom components; `editable` bool/fn; `validate`; `valueParser` (locale numbers); typing starts an edit with `initialText`; F2/Enter; Enter/Shift+Enter/Tab/Shift+Tab move (snapshot of rows as last rendered, trap 5); Escape cancels; async save with saving/saved/error and revert on reject; row mode batch save; `focusout` during unmount ignored (trap 4) | `features/editing` | `features/editing` | ☐ todo |
 | **Paste and clear** | Paste TSV at the range or focus, validated per value; Delete clears the range; Backspace clears a multi-cell range; batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts, useCellEditing.ts` | `features/editing` | ☐ todo |
 | **Fill handle** | Corner handle drag, Mod+D fills down, one undo step, `source: 'fill'`, `classNames.fillHandle` | `features/fill` | `features/fill` | ☐ todo |
@@ -776,7 +776,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/rowDrag/RowDragPreview.tsx` | `src/features/rowDrag/RowDragPreview.svelte` | rewrite as component | ☐ todo |
 | `src/features/rowDrag/dropSlots.ts` | `src/features/rowDrag/dropSlots.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/rowDrag/useRowDrag.ts` | `src/features/rowDrag/useRowDrag.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
-| `src/features/selection/SelectionColumn.tsx` | `src/features/selection/SelectionColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☐ todo |
+| `src/features/selection/SelectionColumn.tsx` | `src/features/selection/SelectionColumn.ts` | column factory using `renderComponent(...)` of small `.svelte` cells | ☑ done + tested (`Selection.test.ts`; `Checkbox.svelte`, `SelectAllCheckbox.svelte`, `RowCheckbox.svelte`) |
 | `src/features/selection/useRowSelection.ts` | `src/features/selection/useRowSelection.ts` | helpers and `RowSelectionApi` since Phase 2 (drift `patch`); the hook in Phase 3 (plain `.ts`, or a `.svelte.ts` sibling if it needs runes, D22) | ☑ done + tested (helpers here; the hook in `useRowSelection.svelte.ts`, D22; selection twin) |
 | `src/features/sort/SortIndicator.tsx` | `src/features/sort/SortIndicator.svelte` | rewrite as component | ☑ done + tested (`SortIndicator.test.ts`) |
 | `src/features/tree/treeColumns.tsx` | `src/features/tree/treeColumns.ts` | rewrite (column factory) + `TreeCell.svelte` | ◐ in progress (`treeColumns.ts` + `TreeCell.svelte`; `getLocale` parameter until GridContext, Phase 4) |
@@ -827,9 +827,9 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/useGridConfig.test.ts` | 31 | `tests/unit/useGridConfig.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `tests/unit/useInfiniteRows.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/views.test.ts` | 31 | `tests/unit/views.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
-| `tests/components/ApiRenames.test.tsx` | 11 | `tests/components/ApiRenames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (4/11: column events, getFilterOptions context; the rest with groups 4, 5, 9, 11, 14, 16) |
+| `tests/components/ApiRenames.test.tsx` | 11 | `tests/components/ApiRenames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (6/11: column events, getFilterOptions context, cellSelection, selectAll; the rest with groups 5, 9, 11, 14, 16) |
 | `tests/components/CellEditing.test.tsx` | 25 | `tests/components/CellEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (1/11: ref.copySelection; the menu with group 5) |
 | `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (1/2: filterCell; menu with group 5) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `tests/components/ColumnColors.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (4/5; 'group rows and footer totals are not coloured' with group 9) |
 | `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
@@ -869,7 +869,7 @@ that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-
 
 **Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
-`Filters.test.ts`, `Toolbar.test.ts` (group 3);
+`Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).
 
 ---

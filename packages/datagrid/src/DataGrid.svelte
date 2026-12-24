@@ -42,6 +42,11 @@
   import ErrorState from './components/Overlay/ErrorState.svelte';
   import Announcer from './components/Announcer.svelte';
   import Toolbar from './components/Toolbar/Toolbar.svelte';
+  import { createSelectionColumn } from './features/selection/SelectionColumn';
+  import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
+  import { toTsv, writeClipboard } from './features/range/clipboard';
+  import { getCopyValue } from './features/export/buildExportTable';
+  import { isServerNode } from './features/grouping/serverGroups';
   import FilterChips from './features/filter/FilterChips.svelte';
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
   import { countVisible } from './features/tree/treeData';
@@ -82,6 +87,7 @@
   const loadMoreThreshold = $derived(props.loadMoreThreshold ?? 10);
   const floatingFilters = $derived(props.floatingFilters ?? false);
   const showToolbar = $derived(props.showToolbar ?? true);
+  const copyHeaders = $derived(props.copyHeaders ?? false);
   const classNames = $derived(props.classNames ?? {});
   const height = $derived(props.height ?? 480);
   const width = $derived(props.width ?? '100%');
@@ -92,8 +98,12 @@
 
   /* ------------------------------ grid model ----------------------------- */
 
-  // The selection, expand and drag columns arrive with their feature groups (4, 11, 12); React builds them here.
-  const systemColumns = $derived<GridColumnDef<TData>[]>([]);
+  // The expand and drag columns arrive with their feature groups (11, 12); React builds them here, in this order.
+  const systemColumns = $derived.by<GridColumnDef<TData>[]>(() => {
+    const cols: GridColumnDef<TData>[] = [];
+    if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
+    return cols;
+  });
 
   const grid = createDataGrid<TData>(() => ({ ...props, selectionMode, systemColumns }));
   const table = grid.table;
@@ -211,6 +221,60 @@
   const focused = $derived(table.getFocusedCell());
   const focusedKey = $derived(focused ? `${focused.row.id}::${focused.column.id}` : null);
   const navColumns = $derived(layout.displayColumns.filter((c) => !isSystemColumn(c.id)));
+
+  /**
+   * Data rows in display order: a collapsed group stands for every row inside it, and group rows and server
+   * placeholder rows are left out (they aren't data).
+   */
+  const dataRowsInOrder = () =>
+    table.getRowModel().rows.flatMap((r) => {
+      if (isServerNode(r.original)) return [];
+      if (!grid.isGroupRow(r)) return [r];
+      if (r.getIsExpanded()) return [];
+      return r.getLeafRows().filter((l) => !l.getIsGrouped() && !isServerNode(l.original));
+    });
+
+  /* ------------------------------ clipboard ------------------------------ */
+
+  // Copies the range (more than one cell), or else the selected rows, or else the focused cell. Reads everything at
+  // call time, as React's callback sees its last render.
+  const copyRange = async (withHeaders: boolean = untrack(() => copyHeaders)): Promise<string> => {
+    const text = untrack(() => {
+      const bounds = mergeBounds(table.getCellSelectionBounds());
+      const indexes = table.getCellSelectionColumnIndexes();
+      const byIndex: string[] = [];
+      for (const [id, i] of Object.entries(indexes)) byIndex[i] = id;
+      const modelRows = table.getRowModel().rows;
+      if (bounds && table.getSelectedCellCount() > 1) {
+        const cols: number[] = [];
+        for (let c = bounds.minColumnIndex; c <= bounds.maxColumnIndex; c++) {
+          const id = byIndex[c];
+          if (id && !isSystemColumn(id)) cols.push(c);
+        }
+        const matrix = rangeToMatrix(
+          { ...bounds, minColumnIndex: 0, maxColumnIndex: cols.length - 1 },
+          (r, ci) => {
+            const row = modelRows[r];
+            const id = byIndex[cols[ci] as number] as string;
+            return row ? getCopyValue(row.getValue(id), row.original, grid.getColumnInfo(id)?.meta) : '';
+          },
+          withHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
+        );
+        return toTsv(matrix);
+      }
+      const selected = dataRowsInOrder().filter((r) => grid.selection.isSelected(r.id));
+      if (selected.length) {
+        const cols = navColumns.filter((c) => c.columnDef.meta?.exportable !== false);
+        const matrix: unknown[][] = selected.map((row) => cols.map((c) => getCopyValue(row.getValue(c.id), row.original, c.columnDef.meta)));
+        if (withHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
+        return toTsv(matrix);
+      }
+      const f = table.getFocusedCell();
+      return f ? toTsv([[getCopyValue(f.getValue(), f.row.original, f.column.columnDef.meta)]]) : '';
+    });
+    if (text) await writeClipboard(text);
+    return text;
+  };
 
   // A cell the keyboard moved to: scroll it into view and put DOM focus on it in the next frame.
   $effect(() => {
@@ -386,6 +450,14 @@
   export function clearSelection(): void {
     grid.selection.clear();
   }
+  export function selectAll(options?: { acrossPages?: boolean }): void {
+    if (options?.acrossPages) grid.selection.selectAllAcrossPages();
+    else grid.selection.setRows(untrack(() => grid.allRowIds), true);
+  }
+  /** Takes no arguments, so it works as a click handler (`onclick={grid.copySelection}`) without copying headers. */
+  export function copySelection(): Promise<string> {
+    return copyRange();
+  }
   export function setSearch(text: string): void {
     grid.actions.setGlobalFilter(text);
   }
@@ -468,6 +540,15 @@
 
   const isInitialLoading = $derived(data.status === 'loading' && rows.length === 0);
   const dataRowCount = $derived(grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length)));
+  // React's banners: offer every row once all loaded rows are ticked and more exist; then say all are selected.
+  const selectionBanner = $derived.by((): 'offer' | 'all' | null => {
+    const sel = grid.selection.state;
+    if (sel.mode === 'all') return 'all';
+    if (!checkboxSelection || selectionMode !== 'multiple') return null;
+    const moreThanLoaded = data.hasNextPage || (data.totalCount !== undefined && data.totalCount > rows.length);
+    if (!moreThanLoaded) return null;
+    return rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id)) ? 'offer' : null;
+  });
   const isEmpty = $derived(!isInitialLoading && rows.length === 0 && data.status !== 'error');
   const editing = grid.editing as EditingInternal<TData>;
   const showAnnouncer = $derived(editing.hasEditableColumns || !!props.rowDrag);
@@ -498,6 +579,22 @@
   {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
   <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
     <FilterChips />
+    {#if selectionBanner === 'offer'}
+      <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+        <span>{grid.locale.rowsSelected(grid.selection.state.mode === 'some' ? grid.selection.state.selectedIds.length : 0)}</span>
+        <button type="button" class="font-semibold text-dg-accent underline" onclick={() => grid.selection.selectAllAcrossPages()}>
+          {grid.locale.selectAllAcrossPages(data.totalCount)}
+        </button>
+      </div>
+    {/if}
+    {#if selectionBanner === 'all'}
+      <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+        <span>{grid.locale.allRowsSelected(grid.selection.count)}</span>
+        <button type="button" class="font-semibold text-dg-accent underline" onclick={() => grid.selection.clear()}>
+          {grid.locale.clearSelection}
+        </button>
+      </div>
+    {/if}
     <div class="flex min-h-0 flex-1">
       <!-- The role is a grid or treegrid, both interactive; the checker can't see through the expression. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
