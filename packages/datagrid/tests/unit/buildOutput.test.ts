@@ -35,4 +35,10 @@ describe('build output', () => {
     const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
     expect(dts).toMatch(/TData extends RowData/);
   });
+
+  it('names no renamed generic in the ref exports', () => {
+    // svelte2tsx renames TData to TData_1 inside export annotations, an unbound name in apps (`test:pack` caught it).
+    const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
+    expect(dts).not.toMatch(/\bTData_\d/);
+  });
 });

@@ -160,6 +160,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   All three are pinned in `tests/contracts/dnd.test.ts`.
   dnd-kit sets `aria-roledescription`, `aria-describedby`, `aria-grabbed` and `aria-disabled` on the client only,
   while React's `useSortable` puts them in the server HTML. Phase 4 renders them in markup so SSR matches React.
+  **Live region (Phase 4):** React hands dnd-kit `container={portal}`; `@dnd-kit/dom` 0.5.4's `Accessibility` plugin
+  has no container option, so its live region and instructions go to `document.body`, and it debounces drag-over
+  announcements by 500 ms where React's are immediate. The announcement and instruction texts are React's. Vue has the
+  same limits.
 - **D15 — Row data** *(decided 2026-12-22, user)*: rows are held in `$state.raw` and reach TanStack and callbacks as the app's own
   objects; nothing deep-proxies or mutates them. The grid updates when `data` is a new array, as in React. In-place
   changes to a `$state` array are not picked up (Q3).
@@ -244,6 +248,22 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   TanStack renderers (Q5); `DataGridThemeProvider` joins in Phase 4. `describeFilter` moves to Phase 4: the function
   lives in `FilterChips`. The tree column's cell gets the locale through a `getLocale` parameter of `createTreeColumn`
   until Phase 4's grid context replaces it.
+- **D29 — Phase 4 group 1: the shell, header and body** *(Phase 4)*: the grid context is one object set once with
+  getters (`components/GridContext.ts`, `useGridUi()`), its fields growing group by group as React's list does; inner
+  components take `RowData` (only `DataGrid.svelte` is generic, as Vue's are). The virtualizers are read through
+  `fromStore` getters (`useGridVirtualizer.svelte.ts`), options synced in `$effect.pre` on `get(store)`; the default
+  `measureElement` is passed back explicitly because svelte-virtual merges options into the previous ones. React's
+  `Overlays.tsx` is four components (`Center`, `Loading`, `Empty`, `ErrorState`); `windowHeaders` and the column drag
+  helpers live in `.ts` siblings (`windowHeaders.ts`, `columnDrag.ts`), as a `.svelte` file exports components only.
+  `CellErrorBoundary` keeps a rendered cell (no `{#key}` remount) and calls the boundary's `reset` only when a failed
+  cell's `resetKey` changes, compared by value (a parent update can re-run the effect with the same key). `dir` is
+  set through a spread: Svelte 5.63 follows a `dir` attribute with `el.dir = el.dir`, which writes `dir=""` when the
+  prop is unset. React's header `SortableContext`s are the sortables' `group`/`accept` (D14). React tests column drag
+  in e2e only; `ColumnDrag.test.ts` adds the jsdom part (Space lifts, Enter sorts, a locked column stays) and
+  `Virtualization.test.ts` the grid-level store checks.
+  The `bind:this` functions are `export function` declarations with written signatures, because svelte2tsx emits
+  an unbound `TData_1` for `export const f: DataGridRef<TData>['f']`; `tests/types/DataGridRefExports.test.ts` pins
+  each against its `DataGridRef` member.
 
 ## Phase 1 spike results (2026-12-22)
 

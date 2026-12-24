@@ -1,0 +1,25 @@
+// Compile-time pin: every function DataGrid.svelte exports (used through `bind:this`) has its `DataGridRef` member's
+// exact type. The exports are function declarations (svelte2tsx bug, DECISIONS D29), so nothing else ties them.
+import type DataGrid from '../../src/DataGrid.svelte';
+import type { DataGridRef } from '../../src';
+
+interface Item {
+  id: string;
+}
+type Exports = ReturnType<typeof DataGrid<Item>>;
+type Ref = DataGridRef<Item>;
+
+test('the bind:this exports match DataGridRef', () => {
+  expectTypeOf<Exports['getConfig']>().toEqualTypeOf<Ref['getConfig']>();
+  expectTypeOf<Exports['setConfig']>().toEqualTypeOf<Ref['setConfig']>();
+  expectTypeOf<Exports['resetConfig']>().toEqualTypeOf<Ref['resetConfig']>();
+  expectTypeOf<Exports['exportConfig']>().toEqualTypeOf<Ref['exportConfig']>();
+  expectTypeOf<Exports['importConfig']>().toEqualTypeOf<Ref['importConfig']>();
+  expectTypeOf<Exports['getSelectedRows']>().toEqualTypeOf<Ref['getSelectedRows']>();
+  expectTypeOf<Exports['getSelectionState']>().toEqualTypeOf<Ref['getSelectionState']>();
+  expectTypeOf<Exports['clearSelection']>().toEqualTypeOf<Ref['clearSelection']>();
+  expectTypeOf<Exports['setSearch']>().toEqualTypeOf<Ref['setSearch']>();
+  expectTypeOf<Exports['scrollToRow']>().toEqualTypeOf<Ref['scrollToRow']>();
+  expectTypeOf<Exports['refresh']>().toEqualTypeOf<Ref['refresh']>();
+  expectTypeOf<Exports['focus']>().toEqualTypeOf<Ref['focus']>();
+});

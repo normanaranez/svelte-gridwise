@@ -1,48 +1,432 @@
 <!--
-  Phase 1 placeholder: proves the package builds, renders under SSR and keeps TData generic.
-  The real component is ported in Phase 4.
+  The data grid component (React's `DataGrid.tsx`).
+
+  Phase 4 builds it one feature group at a time (docs/superpowers/plans/2026-12-22-svelte-port-phases.md). Group 1 is
+  the shell: model, theme, layout, virtualization, header, body, overlays, focus and column drag. Later groups add,
+  where React has them: the system columns (selection 4, detail 11, row drag 12), toolbar, sidebar and menus (5),
+  selection banners (4), pinned rows (13), footer totals (9), pager (14), keyboard navigation and hotkeys (16),
+  editing, paste and fill (8), export (6), views (7) and the rest of the ref API. FEATURE_PARITY.md tracks each.
+
+  @example
+  <DataGrid {columns} data={rows} getRowId={(r) => r.id} />
 -->
 <script lang="ts" generics="TData extends RowData">
-  import { createTable, FlexRender, tableFeatures, type ColumnDef, type RowData } from '@tanstack/svelte-table';
+  import { untrack } from 'svelte';
+  import type { RowData } from '@tanstack/svelte-table';
+  import type { DataGridProps, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState } from './types';
+  import type { TreeState } from './features/tree/useTreeData.svelte';
+  import { createDataGrid } from './core/useDataGrid.svelte';
+  import { isSystemColumn } from './core/columns';
+  import { setGridUi, type ElementRef, type GridUiContextValue } from './components/GridContext';
+  import type { ColumnLayout } from './components/layout';
+  import Header from './components/Header/Header.svelte';
+  import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.svelte';
+  import Loading from './components/Overlay/Loading.svelte';
+  import Empty from './components/Overlay/Empty.svelte';
+  import ErrorState from './components/Overlay/ErrorState.svelte';
+  import Announcer from './components/Announcer.svelte';
+  import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
+  import { countVisible } from './features/tree/treeData';
+  import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
+  import { useStickyStacks } from './features/pinnedRows/useStickyStacks.svelte';
+  import { useThemeContext } from './theme/ThemeProvider';
+  import { resolveTheme, themeToCssVars } from './theme/tokens';
+  import { defaultTheme } from './theme/presets/default';
+  import { parseConfig } from './features/persistence/config';
+  import type { EditingInternal } from './features/editing/useCellEditing.svelte';
 
-  const features = tableFeatures({});
-
-  interface Props {
-    columns: ColumnDef<typeof features, TData>[];
-    data: TData[];
-    getRowId?: (row: TData, index: number) => string;
+  function sumSizes(cols: GridColumn<TData>[]): number {
+    let s = 0;
+    for (const c of cols) s += c.getSize();
+    return s;
   }
 
-  let { columns, data, getRowId }: Props = $props();
+  /**
+   * Footer row count. In tree mode the visible rows (including folder rows and excluding collapsed ones) don't compare
+   * with the data length, so count the whole filtered tree against the whole tree instead.
+   */
+  function footerCount(tree: TreeState<TData> | null, shown: number, total: number | undefined, locale: GridLocale): string {
+    if (!tree) return locale.rowsCount(shown, total);
+    const all = tree.model.all.length;
+    const kept = countVisible(tree.visible);
+    return kept === all ? locale.rowsCount(all, undefined) : locale.rowsCount(kept, all);
+  }
 
-  const table = createTable<typeof features, TData>({
-    features,
-    get columns() {
-      return columns;
+  /** CSS for a size prop: numbers are pixels (React adds `px`; Svelte doesn't). */
+  const cssSize = (v: number | string) => (typeof v === 'number' ? `${v}px` : v);
+
+  const props: DataGridProps<TData> = $props();
+
+  const selectionMode = $derived(props.selectionMode ?? 'none');
+  const checkboxSelection = $derived(props.checkboxSelection ?? selectionMode === 'multiple');
+  const overscan = $derived(props.overscan ?? 8);
+  const columnOverscan = $derived(props.columnOverscan ?? 2);
+  const loadMoreThreshold = $derived(props.loadMoreThreshold ?? 10);
+  const floatingFilters = $derived(props.floatingFilters ?? false);
+  const classNames = $derived(props.classNames ?? {});
+  const height = $derived(props.height ?? 480);
+  const width = $derived(props.width ?? '100%');
+  const isRtl = $derived(props.dir === 'rtl');
+  // A spread, not `dir={...}`: Svelte 5.63 follows a `dir` attribute with `el.dir = el.dir`, which writes `dir=""` when
+  // the prop is unset (React leaves the attribute out).
+  const dirAttribute = $derived(props.dir ? { dir: props.dir } : {});
+
+  /* ------------------------------ grid model ----------------------------- */
+
+  // The selection, expand and drag columns arrive with their feature groups (4, 11, 12); React builds them here.
+  const systemColumns = $derived<GridColumnDef<TData>[]>([]);
+
+  const grid = createDataGrid<TData>(() => ({ ...props, selectionMode, systemColumns }));
+  const table = grid.table;
+
+  /* -------------------------------- theme -------------------------------- */
+
+  const themeCtx = useThemeContext();
+  const theme = $derived(resolveTheme(props.theme ?? themeCtx.theme, defaultTheme));
+  const colorMode = $derived(props.colorMode ?? themeCtx.colorMode ?? 'light');
+  const density = $derived(grid.config.density ?? themeCtx.density ?? 'standard');
+  const cssVars = $derived(themeToCssVars(theme, colorMode, density));
+  const rowHeight = $derived(props.rowHeight ?? theme.density[density].rowHeight);
+  const headerHeight = $derived(theme.density[density].headerHeight);
+  const rootStyle = $derived(
+    [
+      ...Object.entries(cssVars).map(([k, v]) => `${k}: ${v}`),
+      `height: ${cssSize(height)}`,
+      `width: ${cssSize(width)}`,
+      // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
+      'box-sizing: border-box',
+    ].join('; '),
+  );
+
+  /* -------------------------------- layout ------------------------------- */
+
+  let rootEl = $state<HTMLDivElement | null>(null);
+  let scrollEl = $state<HTMLDivElement | null>(null);
+  let searchEl = $state<HTMLInputElement | null>(null);
+  let portalEl = $state<HTMLElement | null>(null);
+  const rootRef: ElementRef<HTMLDivElement> = {
+    get current() {
+      return rootEl;
     },
-    get data() {
-      return data;
+  };
+  const scrollRef: ElementRef<HTMLDivElement> = {
+    get current() {
+      return scrollEl;
     },
-    // Read the prop when TanStack asks, so a new getRowId is picked up (TanStack's default id is the index).
-    getRowId: (row: TData, index: number) => (getRowId ? getRowId(row, index) : String(index)),
+  };
+  const searchRef: ElementRef<HTMLInputElement> = {
+    get current() {
+      return searchEl;
+    },
+  };
+
+  const start = $derived(table.getStartVisibleLeafColumns());
+  const center = $derived(table.getCenterVisibleLeafColumns());
+  const end = $derived(table.getEndVisibleLeafColumns());
+  const startWidth = $derived(sumSizes(start));
+  const centerWidth = $derived(sumSizes(center));
+  const endWidth = $derived(sumSizes(end));
+  const centerSizes = $derived(center.map((c) => c.getSize()));
+
+  const headerLevels = $derived(table.getHeaderGroups().length);
+  const headerRowCount = $derived(headerLevels + (floatingFilters ? 1 : 0));
+  const rows = $derived(grid.rows);
+  const data = $derived(grid.data);
+  const loadingMore = $derived(data.isServer && data.hasNextPage && rows.length > 0 && data.isFetching);
+  const rowCount = $derived(rows.length + (loadingMore ? LOADING_MORE_ROWS : 0));
+
+  const pinnedTopCount = $derived(props.pinnedTopRows?.length ?? 0);
+  const pinnedBottomCount = $derived(props.pinnedBottomRows?.length ?? 0);
+  const stacks = useStickyStacks(scrollRef, () => [pinnedTopCount, pinnedBottomCount, !!props.showFooterTotals, headerRowCount]);
+  const dynamicRowHeight = $derived(!!props.dynamicRowHeight || !!props.renderDetail);
+
+  const virtual = useGridVirtualizer(() => ({
+    scrollRef,
+    rowCount,
+    rowHeight,
+    getRowKey: (i) => grid.rows[i]?.id ?? `__skeleton_${i}`,
+    dynamicRowHeight,
+    overscan,
+    centerColumnSizes: centerSizes,
+    startPinnedWidth: startWidth,
+    endPinnedWidth: endWidth,
+    columnOverscan,
+    isRtl,
+    headerHeight: headerHeight * headerRowCount,
+    // Row offsets start below the top stack, so a row aligned to the bottom must clear both stacks: the top one pushes
+    // it down, the bottom one covers it.
+    footerHeight: stacks.top + stacks.bottom,
+  }));
+
+  const virtualColumns = $derived(virtual.columnVirtualizer.getVirtualItems());
+  const layout: ColumnLayout<TData> = $derived.by(() => {
+    const first = virtualColumns[0]?.index ?? 0;
+    const last = virtualColumns[virtualColumns.length - 1]?.index ?? center.length - 1;
+    const visibleCenter = center.slice(first, last + 1);
+    let offset = 0;
+    for (let i = 0; i < first; i++) offset += center[i]?.getSize() ?? 0;
+    const displayColumns = [...start, ...center, ...end];
+    return {
+      start,
+      center,
+      end,
+      startWidth,
+      centerWidth,
+      endWidth,
+      totalWidth: startWidth + centerWidth + endWidth,
+      visibleCenter,
+      centerOffset: offset,
+      centerRange: [offset, offset + sumSizes(visibleCenter)],
+      displayColumns,
+      ariaColIndex: new Map(displayColumns.map((c, i) => [c.id, i + 1])),
+    };
   });
+
+  /* --------------------------- keyboard & focus -------------------------- */
+
+  let keyboardNav = false;
+  const focused = $derived(table.getFocusedCell());
+  const focusedKey = $derived(focused ? `${focused.row.id}::${focused.column.id}` : null);
+  const navColumns = $derived(layout.displayColumns.filter((c) => !isSystemColumn(c.id)));
+
+  // A cell the keyboard moved to: scroll it into view and put DOM focus on it in the next frame.
+  $effect(() => {
+    const key = focusedKey;
+    if (!key) return;
+    return untrack(() => {
+      const cell = table.getFocusedCell();
+      if (!cell || !keyboardNav) return;
+      keyboardNav = false;
+      const rowIndex = grid.rows.findIndex((r) => r.id === cell.row.id);
+      if (rowIndex >= 0) virtual.rowVirtualizer.scrollToIndex(rowIndex, { align: 'auto' });
+      const centerIndex = center.findIndex((c) => c.id === cell.column.id);
+      if (centerIndex >= 0) virtual.columnVirtualizer.scrollToIndex(centerIndex, { align: 'auto' });
+      const id = requestAnimationFrame(() => {
+        // An open editor keeps focus; the cell gets it back when the editor closes.
+        if (grid.editing.active) return;
+        const el = scrollEl?.querySelector<HTMLElement>(
+          `[data-row-id="${CSS.escape(cell.row.id)}"] [data-col-id="${CSS.escape(cell.column.id)}"]`,
+        );
+        el?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(id);
+    });
+  });
+
+  /** Focuses a cell. When its row is gone by then (filtered out by an edit), the row now at `fallbackIndex` gets it. */
+  const focusCell = (rowId: string, columnId: string, fallbackIndex?: number) => {
+    keyboardNav = true;
+    table.setFocusedCell(rowId, columnId);
+    requestAnimationFrame(() => {
+      // An editor opened since (Tab, double-click): it keeps focus.
+      if (grid.editing.active) return;
+      let id = rowId;
+      const latest = grid.rows;
+      if (fallbackIndex !== undefined && latest.length && !latest.some((r) => r.id === rowId)) {
+        id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
+        table.setFocusedCell(id, columnId);
+      }
+      const el = scrollEl?.querySelector<HTMLElement>(
+        `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
+      );
+      el?.focus({ preventScroll: true });
+    });
+  };
+
+  /** Header drop: reorders (the group panel's drop target arrives with grouping, group 9). */
+  const onHeaderDrop = (activeId: string, overId: string) => grid.actions.moveColumn(activeId, overId);
+
+  let filterOpenFor = $state<string | null>(null);
+
+  /* ------------------------------ ref API -------------------------------- */
+  // Used through `bind:this` (D-mapping). The rest of `DataGridRef` arrives with its feature groups.
+
+  // Function declarations, not `const x: DataGridRef<TData>['x']`: svelte2tsx renames TData to TData_1 inside export
+  // annotations, which leaves an unbound name in the shipped declaration (buildOutput.test.ts). Each signature
+  // matches its `DataGridRef` member; DataGridRefExports.test.ts pins that.
+  export function getConfig(): GridConfig {
+    return grid.config;
+  }
+  export function setConfig(config: Partial<GridConfig>): void {
+    grid.configApi.setConfig(config, 'api');
+  }
+  export function resetConfig(): void {
+    grid.configApi.reset();
+  }
+  export function exportConfig(): string {
+    return JSON.stringify(grid.config, null, 2);
+  }
+  export function importConfig(json: string): void {
+    const parsed = parseConfig(json);
+    if (parsed && typeof parsed === 'object') grid.configApi.setConfig(parsed as Record<string, never>, 'import');
+  }
+  export function getSelectedRows(): TData[] {
+    return grid.selection.selectedRows();
+  }
+  export function getSelectionState(): SelectionState {
+    return grid.selection.state;
+  }
+  export function clearSelection(): void {
+    grid.selection.clear();
+  }
+  export function setSearch(text: string): void {
+    grid.actions.setGlobalFilter(text);
+  }
+  export function scrollToRow(index: number): void {
+    virtual.rowVirtualizer.scrollToIndex(index, { align: 'start' });
+  }
+  export function refresh(): void {
+    grid.data.refresh();
+  }
+  export function focus(): void {
+    scrollEl?.focus();
+  }
+
+  /* -------------------------------- render ------------------------------- */
+
+  const ctx: GridUiContextValue<TData> = {
+    grid,
+    get props() {
+      return props;
+    },
+    rootRef,
+    scrollRef,
+    searchRef,
+    get portal() {
+      return portalEl;
+    },
+    get layout() {
+      return layout;
+    },
+    get rowVirtualizer() {
+      return virtual.rowVirtualizer;
+    },
+    get columnVirtualizer() {
+      return virtual.columnVirtualizer;
+    },
+    get dynamicRowHeight() {
+      return dynamicRowHeight;
+    },
+    get headerRowCount() {
+      return headerRowCount;
+    },
+    get classNames() {
+      return classNames;
+    },
+    get rowHeight() {
+      return rowHeight;
+    },
+    get headerHeight() {
+      return headerHeight;
+    },
+    get isRtl() {
+      return isRtl;
+    },
+    get floatingFilters() {
+      return floatingFilters;
+    },
+    get filterOpenFor() {
+      return filterOpenFor;
+    },
+    setFilterOpenFor: (id) => {
+      filterOpenFor = id;
+    },
+    // Autosize and size-to-fit arrive with resizing (group 2).
+    autosize: () => {},
+    sizeColumnsToFit: () => {},
+    focusCell,
+    get onRenderError() {
+      return props.onRenderError;
+    },
+  };
+  setGridUi(ctx);
+
+  const isInitialLoading = $derived(data.status === 'loading' && rows.length === 0);
+  const dataRowCount = $derived(grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length)));
+  const isEmpty = $derived(!isInitialLoading && rows.length === 0 && data.status !== 'error');
+  const editing = grid.editing as EditingInternal<TData>;
+  const showAnnouncer = $derived(editing.hasEditableColumns || !!props.rowDrag);
+
+  const onfocusin = (e: FocusEvent) => {
+    if (e.target === e.currentTarget && !table.getFocusedCell()) {
+      const r = grid.rows[0];
+      const c = navColumns[0];
+      if (r && c) {
+        keyboardNav = true;
+        table.setFocusedCell(r.id, c.id);
+      }
+    }
+  };
 </script>
 
-<div role="grid" aria-rowcount={data.length + 1} aria-colcount={columns.length} data-dg-grid>
-  {#each table.getHeaderGroups() as group (group.id)}
-    <div role="row">
-      {#each group.headers as header (header.id)}
-        <div role="columnheader">
-          {#if !header.isPlaceholder}<FlexRender {header} />{/if}
-        </div>
-      {/each}
+<div
+  bind:this={rootEl}
+  {...dirAttribute}
+  data-dg-mode={colorMode}
+  data-dg-theme={theme.name}
+  data-dg-density={density}
+  class="dg-root relative flex flex-col overflow-hidden border border-dg-border {classNames.root ?? ''}"
+  style={rootStyle}
+>
+  <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
+    <div class="flex min-h-0 flex-1">
+      <!-- The role is a grid or treegrid, both interactive; the checker can't see through the expression. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        bind:this={scrollEl}
+        role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
+        tabindex={focusedKey ? -1 : 0}
+        aria-label={props['aria-label'] ?? grid.locale.grid}
+        aria-rowcount={headerRowCount + pinnedTopCount + dataRowCount + pinnedBottomCount}
+        aria-colcount={layout.displayColumns.length}
+        aria-multiselectable={selectionMode === 'multiple' || undefined}
+        aria-busy={data.isFetching || undefined}
+        {onfocusin}
+        class="relative min-w-0 flex-1 overflow-auto outline-none"
+        style:overflow-anchor="none"
+        style:scrollbar-gutter={props.fitColumns ? 'stable' : undefined}
+      >
+        <Header />
+        {#if isInitialLoading}
+          {#if props.loadingState}
+            <Loading content={props.loadingState} />
+          {:else}
+            <div aria-busy="true" class="relative" style:height="{rowHeight * 8}px">
+              {#each { length: 8 }, i (i)}
+                <div
+                  class="absolute start-0 flex items-center border-b border-dg-border"
+                  style:top="{i * rowHeight}px"
+                  style:height="{rowHeight}px"
+                  style:width="{layout.totalWidth}px"
+                >
+                  {#each layout.displayColumns.slice(0, 12) as c (c.id)}
+                    <div class="dg-cell shrink-0" style:width="{c.getSize()}px"><div class="dg-skeleton h-3 w-3/4 rounded"></div></div>
+                  {/each}
+                </div>
+              {/each}
+            </div>
+          {/if}
+        {:else if data.status === 'error' && rows.length === 0}
+          <ErrorState error={data.error} retry={data.retry} render={props.errorState} />
+        {:else if isEmpty}
+          <Empty content={props.emptyState} />
+        {:else}
+          <VirtualBody threshold={loadMoreThreshold} />
+        {/if}
+        {#if data.status === 'error' && rows.length > 0}
+          <ErrorState error={data.error} retry={data.retry} render={props.errorState} />
+        {/if}
+      </div>
     </div>
-  {/each}
-  {#each table.getRowModel().rows as row (row.id)}
-    <div role="row" data-row-id={row.id}>
-      {#each row.getAllCells() as cell (cell.id)}
-        <div role="gridcell"><FlexRender {cell} /></div>
-      {/each}
-    </div>
-  {/each}
+  </HeaderDndContext>
+  <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
+    <span>
+      {grid.pagination ? grid.locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined) : footerCount(grid.tree, rows.length, data.totalCount, grid.locale)}
+    </span>
+    <span>
+      {data.status === 'loadingMore' ? grid.locale.loadingMore : ''}{grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : ''}
+    </span>
+  </div>
+  {#if showAnnouncer}<Announcer />{/if}
+  <div bind:this={portalEl}></div>
 </div>
