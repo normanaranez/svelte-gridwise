@@ -349,6 +349,18 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   (21 kB) to the eager bundle; the entry plus the chunks it imports statically (`eager-*`, e.g. `exportModel`) is
   "DataGrid (all features)", and the lazy chunks get their own line.
 
+- **D35 — Phase 4 group 7: persistence and views** *(Phase 4)*: `ViewsPanel.svelte` is React's, rendered by the sidebar's
+  Views tab and by the toolbar's Views popover (`viewsEnabled`: `storage`, built-in `views` or the Views tab, as React).
+  `ref.views` is the grid's own `useViews` object, not React's `liveViews` wrapper: its getters already read live
+  `$state` and its actions apply synchronously, which is what React's getters on a latest-value ref plus `flushSync`
+  buy (Vue made the same call). Its actions now run untracked (`handler`, D27), so an app `$effect` that saves a view
+  does not loop (`ViewsTracking.svelte.test.ts`). The rename field saves on blur only while renaming is still on:
+  Chrome blurs an input as it is removed and Svelte's listener sees it (React's doesn't), so Escape would otherwise
+  save; jsdom fires no blur on removal, so an e2e covers it in Phase 6. The default view applies from an `$effect`
+  once the layout has hydrated, re-running until it applies, as React's effect does. React tests persistence only
+  through unit tests (twinned in Phase 3) and the `ref.views` twins; `Persistence.test.ts` and `Views.test.ts` pin the
+  component wiring here, including a config as `@gridwise/react` stores it (schema 1) loading unchanged.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

@@ -39,6 +39,7 @@
   import type { RowData } from '@tanstack/svelte-table';
   import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
+  import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
   import { fitWidths } from './core/columnTree';
@@ -439,6 +440,20 @@
     return () => observer.disconnect();
   });
 
+  /* ------------------------- apply default view -------------------------- */
+  // Once the stored layout has loaded (the views may load later; this re-runs until they do), the default view applies
+  // unless one is already active. It applies once; until then a default picked with no view active applies at once,
+  // as React's effect (re-run on every views change) does.
+  let defaultApplied = false;
+  $effect(() => {
+    if (defaultApplied || !grid.configApi.hydrated) return;
+    const { defaultViewId, activeViewId } = grid.views.state;
+    if (defaultViewId && !activeViewId) {
+      defaultApplied = true;
+      grid.views.apply(defaultViewId);
+    }
+  });
+
   /* ------------------------------ ref API -------------------------------- */
   // Used through `bind:this` (D-mapping). The rest of `DataGridRef` arrives with its feature groups.
 
@@ -454,6 +469,8 @@
   export function resetConfig(): void {
     grid.configApi.reset();
   }
+  /** The grid's own views object: its fields read live and its actions apply at once (React's `liveViews`, D35). */
+  export const views: ViewsApi = grid.views;
   export function exportConfig(): string {
     return JSON.stringify(grid.config, null, 2);
   }
@@ -770,7 +787,7 @@
     />
   {/snippet}
   <!-- React passes `null` as the default toolbar when `showToolbar` is false; a snippet that renders nothing is ours. -->
-  {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} />{/if}{/snippet}
+  {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />{/if}{/snippet}
   {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
   <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
     <FilterChips />

@@ -1,6 +1,5 @@
-// Twin of React's SidebarTabs.test.tsx. Not here yet: the toolbar Views button tests ('the views tab also shows the
-// toolbar Views button', 'no toolbar Views button by default') land with views (group 7), and 'the sidebar shortcut
-// reopens the last panel used' with hotkeys (group 16).
+// Twin of React's SidebarTabs.test.tsx. Not here yet: 'the sidebar shortcut reopens the last panel used' lands with
+// hotkeys (group 16).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { DataGrid, type DataGridProps } from '../../src';
@@ -59,6 +58,16 @@ describe('sidebar tabs', () => {
     renderGrid({ sidebar: { columns: false } });
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  });
+
+  it('the views tab also shows the toolbar Views button', () => {
+    renderGrid({ sidebar: { views: true } });
+    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: /Views/ })).toBeInTheDocument();
+  });
+
+  it('no toolbar Views button by default', () => {
+    renderGrid();
+    expect(within(screen.getByRole('toolbar')).queryByRole('button', { name: /Views/ })).not.toBeInTheDocument();
   });
 
   it('arrow keys still move between tabs', async () => {
