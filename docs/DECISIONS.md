@@ -439,7 +439,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   pagination and infinite-loading logic itself came with `createDataGrid` in Phase 3; this group's twins
   (`Pagination.test.ts` 25, `InfiniteCursor.test.ts` 2, the paged Mod+D fill test, `loadMoreThreshold`) cover it.
   `PaginationUi.test.ts` adds `onScrollEnd`, a page size missing from the options, the empty range, the scroll reset,
-  the focus rule when focus is elsewhere, the chevrons' direction classes and `ref.scrollToRow`.
+  the focus rule when focus is elsewhere and when the focused row is past the new page's end (which pins the `$effect.pre`), the chevrons' direction classes and `ref.scrollToRow`.
 
 ## Phase 1 spike results (2026-12-22)
 

@@ -65,6 +65,17 @@ describe('pager (Svelte)', () => {
     expect(grid.scrollTop).toBe(0);
   });
 
+  it('focus on a row the new page lacks moves to its first row (the focus check runs before the old rows go)', async () => {
+    const { component: ref } = renderGrid({ height: 2000 });
+    const cell = screen.getAllByRole('gridcell').find((c) => c.textContent === '19')!;
+    await fireEvent.mouseDown(cell);
+    await fireEvent.mouseUp(cell);
+    await fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' });
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('20'));
+    flushSync(() => ref.setPagination({ pageIndex: 2 }));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('50'));
+  });
+
   it('a page change leaves focus alone when it was outside the grid', async () => {
     const { component: ref } = renderGrid();
     const cell = screen.getAllByRole('gridcell').find((c) => c.textContent === '3')!;
