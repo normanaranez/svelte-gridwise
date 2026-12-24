@@ -32,16 +32,19 @@ export default defineConfig({
     tailwindcss(),
     // mdsvex 1 is a Vite plugin. heading_ids feeds the table of contents; links.base puts the base path in front of
     // root links written in markdown; components swaps each fence's <pre> for CodeBlock (copy button).
+    // packages/datagrid/CHANGELOG.md is markdown too: the changelog page imports it, so it is rendered at build time from
+    // the file Changesets writes, with a template that drops the file's own title.
     mdsvex({
-      extensions: ['.svx'],
-      templates: { default: '#lib/mdsvex/Page.svelte' },
+      extensions: ['.svx', '.md'],
+      templates: { default: '#lib/mdsvex/Page.svelte', changelog: '#lib/mdsvex/Changelog.svelte' },
+      select_template: (id) => (id.endsWith('/CHANGELOG.md') ? 'changelog' : undefined),
       components: '#lib/mdsvex/components.ts',
       heading_ids: true,
       links: { base: { import: 'resolve', from: '$app/paths' } },
       highlight,
     }),
     sveltekit({
-      extensions: ['.svelte', '.svx'],
+      extensions: ['.svelte', '.svx', '.md'],
       preprocess: [vitePreprocess()],
       compilerOptions: { runes: true },
       // A noindex 404 page for GitHub Pages; every real route is prerendered to <slug>.html (D3).

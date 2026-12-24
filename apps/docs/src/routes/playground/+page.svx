@@ -1,7 +1,9 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
 </script>
 
 # Playground
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/playground">React docs</a> for now.</Callout>
+Turn features on and off, then copy the code.
+
+<Example name="Playground" />

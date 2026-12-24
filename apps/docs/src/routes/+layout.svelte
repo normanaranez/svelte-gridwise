@@ -6,7 +6,7 @@
   import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
   import type { Snippet } from 'svelte';
   import { statusOf } from '../featureStatus';
-  import { pageBySlug, pageTitle, siteUrl } from '../nav';
+  import { pageBySlug, pageTitle, siteDescription, siteUrl } from '../nav';
   import { currentSlug } from '#lib/currentSlug.svelte.ts';
   import Drawer from '#lib/Drawer.svelte';
   import SideNav from '#lib/SideNav.svelte';
@@ -23,6 +23,7 @@
   // An error page (404) has no route; a spike page has a route but no nav entry: both stay out of search engines.
   const current = $derived(slug === null || page.status !== 200 ? undefined : pageBySlug(slug));
   const title = $derived(pageTitle(current));
+  const description = $derived(current?.description ?? (current?.slug === '' ? siteDescription : undefined));
   const canonical = $derived(current ? `${siteUrl}${current.slug}` : undefined);
   const noindex = $derived(!current || statusOf(current.slug) === 'soon');
   const full = $derived(current?.layout === 'full');
@@ -38,7 +39,7 @@
 
 <svelte:head>
   <title>{title}</title>
-  {#if current?.description}<meta name="description" content={current.description} />{/if}
+  {#if description}<meta name="description" content={description} />{/if}
   {#if canonical}
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />

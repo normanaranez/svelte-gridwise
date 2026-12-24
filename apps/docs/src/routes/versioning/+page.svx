@@ -1,7 +1,27 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Versioning &amp; Upgrading
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/versioning">React docs</a> for now.</Callout>
+GridWise follows [semantic versioning](https://semver.org). `@gridwise/svelte` is an early release on 0.x: until 1.0.0, a minor release (0.1 → 0.2) may change the API, and a patch release only fixes bugs. Every change, and what to do about it, is in the <a href={href('changelog')}>changelog</a>. From 1.0.0, only a major release will break anything.
+
+`@gridwise/svelte` tracks [`@gridwise/react`](https://github.com/normanaranez/react-gridwise): the same features, options and look, written as Svelte 5. The version numbers are the Svelte package's own; 0.1.0 ports `@gridwise/react` 4.7.1. React's upgrade notes (its 1.0 to 4.0 releases) describe changes made before the Svelte package existed, so they don't apply here.
+
+## What counts as the public API
+
+Anything the package exports: `DataGridProps` (including the snippet and callback props), the grid's methods through `bind:this` (`DataGridRef`), column `meta`, `GridConfig`, locale keys, CSS variables, `classNames` slots, the default shortcuts, and the headless `createDataGrid` instance. Internal module paths and markup structure (beyond roles and ARIA) are not.
+
+A minor release can add a locale key, which is a type error for a full translation typed as `GridLocale`. Build translations from the English one (`{ ...en, ...yours }`) or pass only the keys you change to `locale` (it accepts a partial), and new keys fall back to English.
+
+## Features still coming
+
+A few options are typed but not finished yet; they are listed under "Coming soon" in the [README](https://github.com/normanaranez/svelte-gridwise#coming-soon) and marked Soon on these pages. Using one changes nothing except a warning, once, in development, such as `[svelte-gridwise] "x" is coming soon and has no effect yet.` When a feature lands, a minor release turns it on and its warning goes away; code that already uses it starts to work without changes.
+
+## Saved configs
+
+`GridConfig` carries a `schemaVersion`. When the grid reads an older config, from storage, a saved view, or an import, it upgrades it first, so stored layouts keep working across releases. Your own `configVersion` and `migrate` run after that, for changes to your columns.
+
+## Deprecations
+
+A renamed prop or value keeps working for at least one minor release, marked `@deprecated` so your editor strikes it through. Each changelog entry lists what was renamed.

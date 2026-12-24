@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'github' | 'npm';
+  export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'github' | 'npm' | 'arrow-right';
 </script>
 
 <script lang="ts">
@@ -46,5 +46,9 @@
 {:else if name === 'npm'}
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor">
     <path fill-rule="evenodd" d="M0 0h16v16H0zM3 3v10h5V5.5h2.5V13H13V3z" />
+  </svg>
+{:else if name === 'arrow-right'}
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8h10M9 4l4 4-4 4" />
   </svg>
 {/if}

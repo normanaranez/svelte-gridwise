@@ -1,6 +1,6 @@
 // Page statuses (Step B): a page is `ready` when what it documents works, `soon` when it doesn't yet. They must agree
 // with the library's unfinished list and with the README's "Coming soon" list (CLAUDE.md rule 14).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { COMING_SOON } from '../../../packages/datagrid/src/core/comingSoon';
 import { featureStatus, reactUrl, soonParts, statusOf } from '../src/featureStatus';
 import { pages } from '../src/nav';
@@ -32,6 +32,19 @@ function mentions(source: string, name: string): number[] {
     end = Math.max(end, e);
   }
   return at;
+}
+
+/** The overview's components: its +page.svelte is only their frame. */
+const overviewParts = ['landing', 'overview'].flatMap((dir) => {
+  const at = new URL(`../src/components/${dir}/`, import.meta.url);
+  return readdirSync(at).filter((f) => f.endsWith('.svelte')).map((f) => new URL(f, at));
+});
+
+/** A page's own source: its .svx, or for the overview its +page.svelte and components (one string). */
+function pageSources(slug: string): string | undefined {
+  const dir = new URL(`../src/routes/${slug ? `${slug}/` : ''}`, import.meta.url);
+  const files = [new URL('+page.svx', dir), new URL('+page.svelte', dir), ...(slug === '' ? overviewParts : [])].filter((f) => existsSync(f));
+  return files.length ? files.map((f) => readFileSync(f, 'utf8')).join('\n') : undefined;
 }
 
 /** The `[start, end)` spans of every `<Soon …>…</Soon>` block. */
@@ -75,9 +88,8 @@ describe('featureStatus', () => {
     const offenders: string[] = [];
     for (const page of pages) {
       if (statusOf(page.slug) !== 'ready') continue;
-      const file = new URL(`../src/routes/${page.slug ? `${page.slug}/` : ''}+page.svx`, import.meta.url);
-      if (!existsSync(file)) continue;
-      const source = readFileSync(file, 'utf8');
+      const source = pageSources(page.slug);
+      if (!source) continue;
       const blocks = soonBlocks(source);
       for (const name of names) {
         for (const at of mentions(source, name)) {
@@ -86,6 +98,11 @@ describe('featureStatus', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it("reads the overview's components as its page source", () => {
+    expect(pageSources('')).toContain('id="hero-title"');
+    expect(pageSources('')).toContain('id="everything"');
   });
 
   it('finds an unfinished name outside a <Soon> block', () => {

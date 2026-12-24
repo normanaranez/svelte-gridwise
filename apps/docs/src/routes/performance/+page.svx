@@ -1,7 +1,19 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
 </script>
 
 # Performance
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/performance">React docs</a> for now.</Callout>
+Run the benchmark below on your machine. It mounts 100,000 rows of `@gridwise/svelte` and scrolls through them for two seconds. The numbers are measured in your browser, so compare runs rather than absolute numbers; none of them come from the React grid.
+
+<Example name="PerfBench" />
+
+## What makes it fast
+
+- Rows **and** columns are virtualized.
+- Rows are kept out of Svelte's deep reactivity: the grid holds them in `$state.raw`, so 100,000 rows are never made into proxies, and per-row work reads cached options instead of rebuilding them.
+- Column resizing updates are throttled to one per frame.
+- Filtering, quick search and persistence are debounced.
+- The Excel writer is only loaded when someone exports.
+
+The bundle sizes are checked by `size-limit` on every push (`pnpm --filter @gridwise/svelte size`). A headless benchmark that fails the build when the grid gets slower, as React's `bench/` does, isn't part of the Svelte repository yet.

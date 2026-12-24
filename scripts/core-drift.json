@@ -88,9 +88,15 @@
       [
         "@gridwise/react",
         "@gridwise/svelte"
+      ],
+      [
+        ".dark ",
+        "[data-theme='dark'] "
       ]
     ],
     "files": {
+      "apps/docs/src/components/overview/market.ts": "patch",
+      "apps/docs/src/components/overview/overview.css": "same",
       "apps/docs/src/examples/columns.ts": "same",
       "apps/docs/src/examples/mockApi.ts": "same",
       "apps/docs/src/examples/toolbar.ts": "same"

@@ -108,6 +108,10 @@ export const siteUrl = 'https://normanaranez.github.io/svelte-gridwise/';
 /** The site's own title, used for the overview page. */
 export const siteTitle = 'GridWise: the Svelte data grid';
 
+/** The site's own description, used for the overview page (React's index.html description, for Svelte). */
+export const siteDescription =
+  'GridWise is an open-source Svelte data grid built on TanStack Table: virtualization, sorting, filtering, grouping, tree data, editing, export and theming, typed end to end.';
+
 /** The browser-tab and search-result title of a page. */
 export const pageTitle = (page: NavPage | undefined): string =>
   !page ? 'Page not found · GridWise for Svelte' : page.slug === '' ? siteTitle : `${page.title} · GridWise for Svelte`;

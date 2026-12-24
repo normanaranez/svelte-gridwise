@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { startDocsServer } from '../apps/docs/scripts/server.mjs';
+import { siteDescription, siteTitle } from '../apps/docs/src/nav';
 
 // Step B site shell: coming-soon pages, the sitemap, the nav's Soon badge, the theme toggle and the skip link.
 const REACT_HOTKEYS = 'https://normanaranez.github.io/react-gridwise/hotkeys';
@@ -19,6 +20,13 @@ test.describe('site shell', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorting');
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
+  });
+
+  test("the overview has the site's title and description", async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle(siteTitle);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', siteDescription);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The fast, flexible Svelte data grid');
   });
 
   test('the sitemap lists the 45 ready pages and nothing else', async ({ request }) => {
