@@ -1,7 +1,50 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import Kbd from '#lib/Kbd.svelte';
+  import Soon from '#lib/Soon.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # External Controls
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/external-controls">React docs</a> for now.</Callout>
+Everything the built-in toolbar and sidebar do can be called from your own controls, so you can design them however you like and place them anywhere outside the grid. Hide the built-in ones with `showToolbar={false}` and `sidebar={{ buttons: false }}`, then call the grid's methods through `bind:this`.
+
+<Example name="ExternalControls" />
+
+| Control | Call |
+| --- | --- |
+| Search | `grid.setSearch(text)` (an empty string clears it) |
+| Columns, Filters, Views panels | `grid.openSidebar('columns' \| 'filters' \| 'views')`, `grid.closeSidebar()` |
+| Saved views | `grid.views`: `state.views`, `activeView`, `modified`, `apply(id)`, `saveAsNew(name)`, `saveActive()`, `rename(id, name)`, `duplicate(id)`, `remove(id)`, `setDefault(id)`, `clearActive()` |
+| Undo, redo | `grid.undo()`, `grid.redo()`, `grid.canUndo()`, `grid.canRedo()` |
+| Export | `grid.exportData({ format: 'csv' \| 'xlsx' })` |
+| Density | `grid.setConfig({ density: 'compact' })` |
+
+<Soon react="features/external-controls">
+  <p>Keyboard shortcuts: <code>grid.openShortcuts()</code> opens the shortcuts dialog in the React grid. In the Svelte grid the dialog is coming soon; until then the method does nothing and warns once in development, so the example has no Shortcuts button.</p>
+</Soon>
+
+```svelte
+<script lang="ts">
+  let grid: DataGridRef<Person> | undefined = $state();
+</script>
+
+<input type="search" oninput={(e) => grid?.setSearch(e.currentTarget.value)} />
+<button onclick={() => grid?.openSidebar('filters')}>Filters</button>
+<button onclick={() => grid?.views.saveAsNew('My view')}>Save view</button>
+<button onclick={() => grid?.exportData({ format: 'csv' })}>Export</button>
+
+<DataGrid
+  bind:this={grid}
+  {columns}
+  data={rows}
+  getRowId={(r) => r.id}
+  showToolbar={false}
+  sidebar={{ buttons: false, tabs: ['columns', 'filters', 'views'] }}
+/>
+```
+
+- `openSidebar()` without a tab opens the last panel shown. A tab the sidebar doesn't show opens the first one, and nothing opens while the sidebar is off (`sidebar.enabled: false`).
+- With `buttons: false`, closing a panel returns focus to the control that opened it.
+- To keep your controls in step (Undo disabled, the current view), copy what they show from the grid in `onConfigChange` and after calling a `views` action, as the example does. `grid.views` is live: it shows a change as soon as the action returns.
+- The grid's <a href={href('hotkeys')}>shortcuts</a> keep working: <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd> still toggles the sidebar.

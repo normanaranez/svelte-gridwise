@@ -1,7 +1,13 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
 </script>
 
 # Error Handling
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/error-handling">React docs</a> for now.</Callout>
+- **Loading errors:** if the first page fails, the grid shows the `errorState` snippet (or a default message with a retry button). If a later page fails, a retry row appears at the bottom.
+- **Render errors:** each cell has an error boundary (`<svelte:boundary>`). A cell that throws shows a small error marker; the rest of the grid keeps working. `onRenderError` tells you about it.
+- **Bad configs:** stored configs are checked when loaded, so a corrupted or outdated config falls back to the defaults instead of breaking the grid.
+
+<Example name="ErrorHandling" title="Flaky server and a broken cell" />
+
+<Example name="EmptyLoading" title="Empty and loading states" />

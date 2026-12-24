@@ -1,7 +1,41 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import Kbd from '#lib/Kbd.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
+  import Soon from '#lib/Soon.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Toolbar
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/toolbar">React docs</a> for now.</Callout>
+The toolbar sits above the grid. By default it shows only the search box. Turn on the other controls with `toolbarControls`:
+
+| Key | Control | Default |
+| --- | --- | --- |
+| `search` | Quick search across every column | `true` |
+| `undoRedo` | Undo and redo buttons | `false` |
+| `density` | Density picker: compact, standard, comfortable | `false` |
+| `export` | Export button and menu (CSV, Excel) | `false` |
+
+```svelte
+<DataGrid
+  {columns}
+  data={rows}
+  getRowId={(r) => r.id}
+  toolbarControls={{ undoRedo: true, density: true, export: true }}
+/>
+```
+
+<Soon react="features/toolbar">
+  <p>The keyboard shortcuts button (<code>toolbarControls.shortcuts</code>) is coming to the Svelte grid with the keyboard shortcuts dialog. Until then, turning <code>shortcuts</code> on shows nothing and warns once in development.</p>
+</Soon>
+
+A hidden control's <a href={href('hotkeys')}>shortcut</a> still works: <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Z</Kbd> still undoes, and the export shortcut still opens the export menu. The **Views** button follows `views`, `storage` and the sidebar's Views tab, not this prop. Hide the whole toolbar with `showToolbar={false}`, or wrap or replace it with the `toolbar` snippet. To build your own controls outside the grid, see <a href={href('features/external-controls')}>External controls</a>.
+
+The sidebar opens from its own button strip, so the toolbar has no sidebar toggle: `sidebarToggle` is deprecated and does nothing (as in the React grid since 4.6).
+
+The examples in these docs turn every control on.
+
+<Example name="ToolbarControls" />
+
+<PropsTable of="ToolbarControls" />

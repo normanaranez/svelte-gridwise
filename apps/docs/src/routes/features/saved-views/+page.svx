@@ -1,7 +1,14 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
 </script>
 
 # Saved Views
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/saved-views">React docs</a> for now.</Callout>
+A view is a named config. Users can save the current layout as a view, then switch, rename, duplicate, delete or make one the default, from the **Views** tab of the sidebar (turn it on with `sidebar={{ views: true }}`). Views you pass in `views` are read-only.
+
+<Example name="SavedViews" />
+
+<PropsTable of="GridView" />
+
+Views are stored with the same storage adapter as the config, under `${storageKey}:views`.

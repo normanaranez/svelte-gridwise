@@ -1,7 +1,36 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import Kbd from '#lib/Kbd.svelte';
+  import Soon from '#lib/Soon.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Config Persistence
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/persistence">React docs</a> for now.</Callout>
+Give the grid a `storageKey` and its layout (order, sizes, visibility, pinning, sorting, filters, alignment, density) is saved and restored. Writes are debounced.
+
+<Example name="Persistence" />
+
+## Undo and redo
+
+Layout changes are kept in a history of up to 50 steps. Use <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Z</Kbd> and <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>Z</Kbd>, the toolbar buttons, or the grid's `undo()` and `redo()` (through `bind:this`). A drag that resizes a column counts as one step.
+
+## Controlled
+
+Pass `config` and `onConfigChange` to keep the config in your own state, a URL, or a store. See <a href={href('api/config')}>GridConfig schema</a> and the <a href={href('recipes')}>URL recipe</a>.
+
+```svelte
+<script lang="ts">
+  let config = $state<GridConfigInput>(saved);
+</script>
+
+<DataGrid {columns} data={rows} {config} onConfigChange={(next) => (config = next)} />
+```
+
+<Soon>
+  <p>Two-way binding, <code>bind:config</code>, is coming to the Svelte grid. Until then, pass <code>config</code> with <code>onConfigChange</code> as above; it works the same way as in the React grid.</p>
+</Soon>
+
+## Import and export
+
+The grid's `exportConfig()` returns the config as JSON; `importConfig(json)` checks it and applies it.

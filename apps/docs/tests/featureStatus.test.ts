@@ -1,6 +1,6 @@
 // Page statuses (Step B): a page is `ready` when what it documents works, `soon` when it doesn't yet. They must agree
 // with the library's unfinished list and with the README's "Coming soon" list (CLAUDE.md rule 14).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { COMING_SOON } from '../../../packages/datagrid/src/core/comingSoon';
 import { featureStatus, reactUrl, soonParts, statusOf } from '../src/featureStatus';
 import { pages } from '../src/nav';
@@ -12,6 +12,32 @@ const comingSoon = (() => {
 })();
 /** The bold lead of each bullet in the README's Coming soon section. */
 const readmeItems = [...comingSoon.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => m[1]!.replace(/`/g, '').replace(/[:,]$/, '').trim());
+
+/** Where an unfinished name shows up in page source as code: `x`, <code>x</code>, `x: …` or `x={…}`. */
+function mentions(source: string, name: string): number[] {
+  const leaf = name.slice(name.lastIndexOf('.') + 1).replace(/[^\w:]/g, '');
+  const forms = [name, `\`${leaf}\``, `<code>${leaf}</code>`, `${leaf}:`, `${leaf}=`];
+  const spans: [number, number][] = [];
+  for (const form of forms) {
+    // `shortcuts:` must not match inside a longer word (`openShortcuts:` is its own entry).
+    const re = new RegExp(`(?<![\\w.])${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
+    for (const m of source.matchAll(re)) spans.push([m.index, m.index + m[0].length]);
+  }
+  // One mention per place: `openShortcuts` matches both the bare name and the backticked form.
+  spans.sort((a, b) => a[0] - b[0]);
+  const at: number[] = [];
+  let end = -1;
+  for (const [s, e] of spans) {
+    if (s >= end) at.push(s);
+    end = Math.max(end, e);
+  }
+  return at;
+}
+
+/** The `[start, end)` spans of every `<Soon …>…</Soon>` block. */
+function soonBlocks(source: string): [number, number][] {
+  return [...source.matchAll(/<Soon\b[\s\S]*?<\/Soon>/g)].map((m) => [m.index, m.index + m[0].length]);
+}
 
 describe('featureStatus', () => {
   it('has a status for every page and for nothing else', () => {
@@ -41,5 +67,34 @@ describe('featureStatus', () => {
   it("links a page's React counterpart", () => {
     expect(reactUrl('hotkeys')).toBe('https://normanaranez.github.io/react-gridwise/hotkeys');
     expect(reactUrl('')).toBe('https://normanaranez.github.io/react-gridwise/');
+  });
+
+  it('puts every unfinished name a ready page mentions inside a <Soon> block', () => {
+    const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
+    expect(names).toContain('openShortcuts');
+    const offenders: string[] = [];
+    for (const page of pages) {
+      if (statusOf(page.slug) !== 'ready') continue;
+      const file = new URL(`../src/routes/${page.slug ? `${page.slug}/` : ''}+page.svx`, import.meta.url);
+      if (!existsSync(file)) continue;
+      const source = readFileSync(file, 'utf8');
+      const blocks = soonBlocks(source);
+      for (const name of names) {
+        for (const at of mentions(source, name)) {
+          if (!blocks.some(([start, end]) => at >= start && at < end)) offenders.push(`${page.slug || '/'}: ${name} at ${at}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('finds an unfinished name outside a <Soon> block', () => {
+    const source = 'Use `openShortcuts`.\n<Soon>`bind:config`</Soon>\ntoolbarControls={{ shortcuts: true }}';
+    const blocks = soonBlocks(source);
+    const outside = (name: string) => mentions(source, name).filter((at) => !blocks.some(([s, e]) => at >= s && at < e));
+    expect(outside('openShortcuts')).toHaveLength(1);
+    expect(outside('bind:config')).toHaveLength(0);
+    expect(outside('toolbarControls.shortcuts')).toHaveLength(1);
+    expect(outside('hotkeys.bindings.help')).toHaveLength(0);
   });
 });
