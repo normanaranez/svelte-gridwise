@@ -37,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, SelectionState, SidebarTab } from './types';
+  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, GridRow, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
@@ -742,6 +742,8 @@
   });
 
   const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+  // Stable, so the grips don't re-run when the drag arguments are rebuilt.
+  const isDroppable = (row: GridRow<TData>) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original);
   const rowDrag = useRowDrag<TData>(() => {
     const labelColumn = navColumns[0];
     const code = grid.locale.code;
@@ -751,9 +753,12 @@
       disabled: grid.config.sorting.length > 0 || grid.grouped,
       tree: !!grid.tree,
       rows,
-      isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+      isDroppable,
       scrollRef,
-      rowVirtualizer: virtual.rowVirtualizer,
+      // Read when a keyboard move scrolls, not here: the virtualizer store emits on every scroll event.
+      get rowVirtualizer() {
+        return virtual.rowVirtualizer;
+      },
       onRowDrop: props.onRowDrop,
       canDropRow: props.canDropRow,
       announce: (text) => announcer?.announce(text),

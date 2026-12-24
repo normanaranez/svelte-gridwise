@@ -415,7 +415,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   removed where the state changes, not in an effect: a key pressed straight after Space must already belong to the
   drag (React's effect runs before the next event; Vue's watcher is `sync` for the same reason). Turning `rowDrag` off
   while a row is lifted drops the lift, as Vue does, or the listeners keep swallowing keys (React keeps them until the
-  next key). Edge auto-scroll and the grabbing cursor stay in effects keyed on "a pointer drag is running", with
+  next key); a pointer drag ends too, with its mouse listeners. What each visible row reads (its markers and grip) comes
+  from primitive deriveds and a stable `isDroppable`, and the virtualizer is read lazily (its store emits on every
+  scroll), so scrolling or a column change doesn't re-run every row (`tests/unit/useRowDrag.svelte.test.ts`). Edge auto-scroll and the grabbing cursor stay in effects keyed on "a pointer drag is running", with
   teardown on unmount. React's twins don't pin refocus after a drop or Escape, Tab ending a lift, other keys waiting,
   outside keys during a pointer drag, the pointer guards (own row, own children, `canDropRow`, release position),
   keyboard scrolling, edge auto-scroll, grouping, or teardown mid-drag; `RowDragUi.test.ts` checks each.

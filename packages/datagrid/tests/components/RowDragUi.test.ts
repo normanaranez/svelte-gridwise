@@ -136,6 +136,27 @@ describe('row drag (Svelte)', () => {
     expect(onRowDrop).not.toHaveBeenCalled();
   });
 
+  test('turning rowDrag off during a pointer drag ends it', async () => {
+    const { onRowDrop, rerender } = renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = rect(100, 40);
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => target;
+    try {
+      await fireEvent.mouseDown(handleOf('a')!, { button: 0, clientX: 10, clientY: 20 });
+      await fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      await rerender({ rowDrag: false });
+      expect(document.body.style.cursor).toBe('');
+      await fireEvent.mouseMove(document, { clientX: 10, clientY: 136 });
+      expect(document.body.style.cursor).toBe('');
+      expect(rowEl('a')).not.toHaveAttribute('data-dragging');
+      await fireEvent.mouseUp(document, { clientX: 10, clientY: 136 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
   test('unmounting during a pointer drag restores the cursor and stops listening', async () => {
     const { onRowDrop, unmount } = renderGrid();
     const target = rowEl('c');
@@ -166,6 +187,7 @@ describe('row drag (Svelte)', () => {
     await fireEvent.mouseMove(document, { clientX: 10, clientY: 390 });
     await waitFor(() => expect(top).toBeGreaterThan(0));
     await fireEvent.keyDown(document.body, { key: 'Escape' });
+    await fireEvent.mouseUp(document, { clientX: 10, clientY: 390 });
   });
 
   test('moving a lifted row with the keyboard scrolls its target into view', async () => {

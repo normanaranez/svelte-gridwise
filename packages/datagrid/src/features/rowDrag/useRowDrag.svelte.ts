@@ -56,6 +56,11 @@ export function useRowDrag<TData extends RowData>(args: () => UseRowDragArgs<TDa
   const current = $derived(args());
   // Handlers read the arguments untracked: an app effect that triggers one must not subscribe to the grid.
   const a = () => untrack(() => current);
+  // What every visible row reads (its markers, its grip) comes from these primitives and the stable `isDroppable`, not
+  // from `current`: a new arguments object (a column, locale or sort change) must not re-run every row.
+  const enabled = $derived(current.enabled);
+  const disabled = $derived(current.disabled);
+  const isDroppable = $derived(current.isDroppable);
   let state = $state.raw<RowDragState | null>(null);
   let keyboard: { slots: DropTarget[]; index: number; start: number } | null = null;
   let pointer: { rowId: string; x: number; y: number; started: boolean; lastX: number; lastY: number } | null = null;
@@ -200,9 +205,15 @@ export function useRowDrag<TData extends RowData>(args: () => UseRowDragArgs<TDa
   };
 
   // Turning `rowDrag` off drops a lifted row, or its window listeners keep swallowing keys (Vue's fix; React lacks it).
-  const enabled = $derived(current.enabled);
+  // A pointer drag ends too, or the next mouse move would lift the row again and the mouse up would drop it.
   $effect(() => {
-    if (!enabled) untrack(() => setState(null));
+    if (enabled) return;
+    untrack(() => {
+      pointer = null;
+      keyboard = null;
+      removeMouse?.();
+      setState(null);
+    });
   });
 
   /* ------------------------------- pointer ------------------------------ */
@@ -312,7 +323,7 @@ export function useRowDrag<TData extends RowData>(args: () => UseRowDragArgs<TDa
 
   const previewText = $derived.by(() => {
     const s = state;
-    if (!s || !current.enabled) return null;
+    if (!s || !enabled) return null;
     const dragged = rowById(s.rowId);
     if (!dragged) return null;
     const targetRow = s.target ? rowById(s.target.rowId) : undefined;
@@ -323,15 +334,15 @@ export function useRowDrag<TData extends RowData>(args: () => UseRowDragArgs<TDa
 
   return {
     get disabled() {
-      return current.enabled ? current.disabled : true;
+      return enabled ? disabled : true;
     },
     get state() {
-      return current.enabled ? state : null;
+      return enabled ? state : null;
     },
     get previewText() {
       return previewText;
     },
-    canDrag: (row) => current.enabled && current.isDroppable(row),
+    canDrag: (row) => enabled && isDroppable(row),
     onHandleMouseDown: (row, e) => {
       if (a().enabled) onHandleMouseDown(row, e);
     },
