@@ -164,6 +164,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-24: The size build's `codeSplitting: false` inlined the lazy `import()` of the Excel writer, so the eager bundle grew 21 kB the moment export landed. Split chunks and count the entry plus its static imports (`size/build.mjs` renames them `eager-*`); lazy chunks get their own `.size-limit.json` line.
 - 2026-12-24: `@tanstack/svelte-table` takes new state in an `$effect.pre`, so a ref call made right after a state change in the same handler (`views.apply` then `exportData`) read the old rows. Ref actions that apps chain commit with `flushSync` (skipped when `$effect.tracking()`, where Svelte forbids it), as React's `liveViews` does.
 - 2026-12-24: Svelte removes a block's DOM before it runs the block's teardowns, so a flag set in `$effect` cleanup is still unset when Chrome blurs a focused input on removal. Defer the blur's work a microtask and check the flag then (`ViewsPanel.svelte`).
+- 2026-12-24: `editing.getRangeContext()` reads the table untracked, so a `$derived` built on it (the fill handle's corner) never updated. UI deriveds read the focused cell, selection and row model themselves first (`useFillHandle.svelte.ts`).
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

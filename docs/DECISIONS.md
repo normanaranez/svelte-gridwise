@@ -363,6 +363,19 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   view applies from an `$effect` once the layout has hydrated, re-running until it applies, as React's effect does. React tests persistence only
   through unit tests (twinned in Phase 3) and the `ref.views` twins; `Persistence.test.ts` and `Views.test.ts` pin the
   component wiring here, including a config as `@gridwise/react` stores it (schema 1) loading unchanged.
+- **D36 — Phase 4 group 8: editing, paste, fill** *(Phase 4)*: the grid's keyboard layer arrives here instead of group 16,
+  because React starts and ends edits through navigation hotkeys (Enter, F2, Backspace, Escape) and runs clear, fill down
+  and undo through action hotkeys. `useGridHotkeys` returns two attachments (`root` for actions, `body` for navigation)
+  built on `createHotkeysAttachment`, so two grids on a page never answer each other; `run` still filters by target
+  (this grid's detail panels, drag handles). Group 16 keeps the shortcuts dialog, `openShortcuts`, hint titles and the
+  per-action twins. `CellEditor.svelte` defers its `focusout` commit a microtask and checks it is still mounted, because
+  Svelte removes the DOM before teardowns run and Chrome blurs a removed input (the virtualizer scrolling a row away
+  must not commit). The editor's `onkeydown` stops propagation: it is delegated, so this only reaches the grid's
+  document-level hotkeys, which skip stopped events, never a library listener. `useFillHandle`'s derived reads the
+  focused cell, selection and row model itself, because `editing.getRangeContext()` is untracked. A checkbox editor
+  re-syncs `checked` a microtask after a rejected click (Vue's lesson; never `preventDefault`). Twins of React tests that
+  rely on React's async `act` draining effects wrap `act` with one `setTimeout(0)`. `expandAll`/`collapseAll` arrive
+  early because the editing twins call them; detail panels join them in group 11.
 
 ## Phase 1 spike results (2026-12-22)
 

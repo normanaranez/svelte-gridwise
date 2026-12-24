@@ -4,6 +4,7 @@
  * a `$derived` stays current. Fields arrive with their feature groups (Phase 4), as React's context lists them.
  */
 import { getContext, setContext } from 'svelte';
+import type { FillUi } from '../features/fill/useFillHandle.svelte';
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataGridInstance } from '../core/useDataGrid.svelte';
 import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
@@ -52,6 +53,10 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   sizeColumnsToFit: () => void;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
+  /** Row editing: Tab moves to the next or previous editable cell of the same row. */
+  moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
+  /** The fill handle and its drag. */
+  fill: FillUi;
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
   /** Copies the selected range (or rows, or the focused cell) as TSV; returns the text. */
   copyRange: (withHeaders?: boolean) => Promise<string>;
