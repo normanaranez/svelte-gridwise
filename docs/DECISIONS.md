@@ -36,10 +36,13 @@ recommendation on 2026-12-22 ("approve all recommendations"), including the answ
 | Testing Library React | `@testing-library/svelte` | ^5.4.2 | Official counterpart; same queries keep assertions identical |
 | MDX + React | mdsvex | ^1.2.0 | MDX has no Svelte runtime; mdsvex is Svelte's Markdown-with-components preprocessor |
 
-- **`svelte` peer range: `^5.40.0`** *(decided)*: the highest minimum among runtime dependencies
-  (`@tanstack/svelte-hotkeys` `^5.40.0`; `svelte-table` `^5.0.0`, `svelte-pacer` and `svelte-query` `^5.25.0`,
-  `@dnd-kit/svelte` `^5.29.0`). The repo develops on 5.63.0. `@sveltejs/vite-plugin-svelte` 7 wants `^5.46.4`, but that
-  is the consumer's build tool, not our runtime.
+- **`svelte` peer range: `^5.56.0`** *(decided; raised from `^5.40.0` on 2026-12-24 before the first release)*: apps
+  compile the shipped `.svelte` files with their own Svelte, so the minimum is the oldest compiler that accepts our
+  source. Declaration tags (`{const x = $derived(...)}`, used instead of the deprecated `{@const}`) fail on 5.55 and
+  compile on 5.56 (every file in `dist/src` compiled with each release from 5.40 to 5.63). That is above the runtime
+  dependencies' minimums (`@tanstack/svelte-hotkeys` `^5.40.0`; `svelte-table` `^5.0.0`, `svelte-pacer` and
+  `svelte-query` `^5.25.0`, `@dnd-kit/svelte` `^5.29.0`). `packageManifest.test.ts` keeps the floor while the tags are
+  used. The repo develops and tests on 5.63.
 - **Bridge, don't swap** *(decided)*: a gap in an official adapter is closed by a thin wrapper on top of it. If a wrapper
   can't match React, the work stops and the user is told; the library is never replaced (brief, and Vue rule 10).
 
@@ -171,8 +174,13 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   with the substitution `@tanstack/react-table` → `@tanstack/svelte-table`, `react: "aed373c"`, and CI checking out
   React at the pin.
 - **D17 — Warnings say `[svelte-gridwise]`** *(decided)*, as Vue's say `[vue-gridwise]`.
-- **D18 — Unpublishable until asked** *(decided)*: `packages/datagrid/package.json` has `"private": true` (pinned by a
-  test) until the user asks for a release, and no workflow publishes to npm until the user approves it in Phase 6.
+- **D18 — Release early, publish only on a yes** *(revised 2026-12-24, user)*: the order changed to Step A (first npm
+  release, 0.1.0, of what works on `master`), Step B (docs site), Step C (remaining features, hotkeys and accessibility
+  first), then e2e, size budgets and the audit before 1.0.0. `"private": true` is removed for 0.1.0
+  (`packageManifest.test.ts` pins the publishable manifest instead). The user runs the first publish by hand; no
+  workflow publishes to npm until the user approves the automatic publish workflow after 0.1.0 is on npm. Unfinished
+  props, column meta fields and ref methods stay declared in `types.ts` (React's surface) and warn once in development.
+  *(Was: unpublishable until the user asks, publishing approved in Phase 6.)*
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
   (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one
@@ -440,6 +448,19 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   (`Pagination.test.ts` 25, `InfiniteCursor.test.ts` 2, the paged Mod+D fill test, `loadMoreThreshold`) cover it.
   `PaginationUi.test.ts` adds `onScrollEnd`, a page size missing from the options, the empty range, the scroll reset,
   the focus rule when focus is elsewhere and when the focused row is past the new page's end (which pins the `$effect.pre`), the chevrons' direction classes and `ref.scrollToRow`.
+
+- **D43 — Step A: the 0.1.0 release and its unfinished list** *(Step A, 2026-12-24)*: what the README calls
+  "Available now" was settled by tests, not by FEATURE_PARITY alone: four read-only audits re-checked every row that
+  wasn't ☑, rows a test covers were ticked, and the props, column meta and editor members that worked without a test of
+  their own got one (`PublicProps.test.ts`, `entryExports.test.ts`; each mutated in its source line and seen to fail).
+  The typed names that do nothing yet live in one list, `src/core/comingSoon.ts` (`ComingSoonEntry` ties each name to
+  `DataGridProps`, `GridColumnMeta` or `DataGridRef`): `toolbarControls.shortcuts`, `hotkeys.bindings.help` and the
+  ref's `openShortcuts`, which `DataGrid.svelte` now exports as a warn-only stub (calling the typed method threw before).
+  Using one warns once in development, `[svelte-gridwise] "x" is coming soon and has no effect yet.`; `types.ts` is
+  unchanged. `DataGridThemeProvider` (a component, not yet exported) and `bind:config` aren't names an app can use, so
+  they are in the README's Coming soon list only. `readme.test.ts` keeps the README's lists in step with the unfinished
+  list, its links absolute (it is the npm page) and its Svelte minimum equal to the peer range; `test:pack` builds and
+  prerenders the README's examples in a fresh SvelteKit app.
 
 ## Phase 1 spike results (2026-12-22)
 

@@ -26,7 +26,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/svelte`; the component is `<DataGrid>`. Repo `github.com/normanaranez/svelte-gridwise`, docs `https://normanaranez.github.io/svelte-gridwise/`.
 
-Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml` (no npm publish step until the user approves it in Phase 6).
+Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml` (no npm publish step until the user approves it, Step A.7).
 
 ## Rules (always)
 
@@ -42,7 +42,8 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 10. **Official Svelte libraries only.** `@tanstack/svelte-table`, `svelte-virtual`, `svelte-pacer`, `svelte-hotkeys`, `svelte-query`, `@dnd-kit/svelte`. Read an adapter's installed `.d.ts` (and `skills/` folder) before using it, not memory. Bridge a gap with a thin wrapper on top of it; if it can't match React even with a wrapper, stop and tell the user. Never swap the library.
 11. **Parity is the product.** React decides *what* the grid does; Vue shows *how* a non-React port solved it. Where they differ, React wins unless `../vue-gridwise/docs/DECISIONS.md` gives a reason that holds for Svelte. Every change keeps `docs/FEATURE_PARITY.md` true; tick a row only when a test covers it; every deliberate difference gets a `docs/DECISIONS.md` entry. Never drop or simplify something silently: mark it ⛔ with the reason and move on.
 12. **Every React test has a Svelte twin** with the same file name and test name, or a written reason why not. Keep the assertions; change only how things render and fire events.
-13. **One phase per session**, on a feature branch, ending with a stop for the user's review (`docs/superpowers/plans/2026-12-22-svelte-port-phases.md`).
+13. **One step per session** (user, 2026-12-24: Step A first release, Step B docs site, Step C remaining feature groups, hotkeys and accessibility first), on a feature branch, ending with a stop for the user's review (`docs/superpowers/plans/2026-12-22-svelte-port-phases.md`).
+14. **Releases** (user, 2026-12-24): `@gridwise/svelte` ships early (0.1.0) with what works. An npm publish and making the docs site public always need the user's yes; the standing merge approval covers neither. The user runs a manual publish; never ask for, read or store a token. Every prop, column meta field or ref method that isn't finished is in the library's one typed unfinished list and warns once in development (`[svelte-gridwise] "x" is coming soon and has no effect yet.`). A Step C group is done only when its tests pass, its docs page is full with working examples, its status is ready, its names leave the unfinished list, the README is updated and a changeset is added; then offer a release and wait.
 
 ## Commands
 
@@ -167,6 +168,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-24: `editing.getRangeContext()` reads the table untracked, so a `$derived` built on it (the fill handle's corner) never updated. UI deriveds read the focused cell, selection and row model themselves first (`useFillHandle.svelte.ts`).
 - 2026-12-24: Two branches of an `{#if}` that both render the same component (`<Row>` with and without its detail) are two instances: switching re-creates it and its DOM, so a focused cell lost focus to `<body>` and the grid's keys stopped. Keep one instance and switch the prop (a snippet or `undefined`), as React's keyed element does.
 - 2026-12-24: The row virtualizer scrolls with `element.scrollTo`, not `scrollTop`, and jsdom's `scrollTo` can't be assigned. Spy on it with `Object.defineProperty(el, 'scrollTo', { configurable: true, value: vi.fn() })` (`RowDragUi.test.ts`). It also clamps to `scrollHeight - clientHeight`, which is 0 in jsdom: stub both to see a non-zero offset (`PaginationUi.test.ts`).
+- 2026-12-24: Apps compile our shipped `.svelte` files with their own Svelte, so the `svelte` peer minimum is set by the syntax we use, not by our dependencies: declaration tags made `^5.40.0` false (5.55 can't parse them). After adopting new template syntax, compile `dist/src` with the peer minimum (`packageManifest.test.ts` guards the tags).
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

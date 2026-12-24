@@ -1,7 +1,6 @@
 {
   "name": "@gridwise/svelte",
   "version": "0.0.0",
-  "private": true,
   "description": "AG Grid-style data grid for Svelte 5 built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "svelte",
@@ -81,7 +80,7 @@
   },
   "peerDependencies": {
     "@tanstack/svelte-query": ">=6.0.0",
-    "svelte": "^5.40.0"
+    "svelte": "^5.56.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/svelte-query": {
