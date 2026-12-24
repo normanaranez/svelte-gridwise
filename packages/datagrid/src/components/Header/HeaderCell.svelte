@@ -1,7 +1,7 @@
 <!--
-  One column header (React's `HeaderCell.tsx`). Parts that arrive with later feature groups (Phase 4): the sort
-  indicator and resize handle (group 2), the filter button, filter popover and filter mark (group 3), the column menu
-  button and menu (group 5). Their parity rows stay open until then (FEATURE_PARITY §7).
+  One column header (React's `HeaderCell.tsx`). Parts that arrive with later feature groups (Phase 4): the filter
+  button, filter popover and filter mark (group 3), the column menu button and menu (group 5). Their parity rows stay
+  open until then (FEATURE_PARITY §7).
 -->
 <script lang="ts">
   import { FlexRender, type RowData } from '@tanstack/svelte-table';
@@ -11,6 +11,8 @@
   import { useGridUi } from '../GridContext';
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
   import { isSystemColumn } from '../../core/columns';
+  import SortIndicator from '../../features/sort/SortIndicator.svelte';
+  import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
 
   const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
   const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -69,6 +71,8 @@
 
   const sorted = $derived(column.getIsSorted());
   const canSort = $derived(!isGroup && column.getCanSort());
+  const sortIndex = $derived(column.getSortIndex());
+  const multiSort = $derived(ui.grid.config.sorting.length > 1);
   const ariaSort = $derived(sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : canSort ? 'none' : undefined);
 
   // Spanning rows: grow upwards over the placeholders above (painted on top of them, as `relative` comes later).
@@ -117,5 +121,13 @@
     <span class="truncate {textAlign[headerAlign]}">
       {#if !header.isPlaceholder}<FlexRender {header} />{/if}
     </span>
+    <SortIndicator direction={sorted} index={sortIndex} multi={multiSort} />
   </div>
+  {#if column.getCanResize() && !isSystem}
+    <ResizeHandle
+      {header}
+      label={ui.grid.locale.resizeColumn(ui.grid.getLabel(id))}
+      onAutosize={() => ui.autosize(header.getLeafHeaders().map((h) => h.column.id))}
+    />
+  {/if}
 </div>

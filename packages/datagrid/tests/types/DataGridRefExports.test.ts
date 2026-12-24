@@ -15,10 +15,16 @@ test('the bind:this exports match DataGridRef', () => {
   expectTypeOf<Exports['resetConfig']>().toEqualTypeOf<Ref['resetConfig']>();
   expectTypeOf<Exports['exportConfig']>().toEqualTypeOf<Ref['exportConfig']>();
   expectTypeOf<Exports['importConfig']>().toEqualTypeOf<Ref['importConfig']>();
+  expectTypeOf<Exports['undo']>().toEqualTypeOf<Ref['undo']>();
+  expectTypeOf<Exports['redo']>().toEqualTypeOf<Ref['redo']>();
+  expectTypeOf<Exports['canUndo']>().toEqualTypeOf<Ref['canUndo']>();
+  expectTypeOf<Exports['canRedo']>().toEqualTypeOf<Ref['canRedo']>();
   expectTypeOf<Exports['getSelectedRows']>().toEqualTypeOf<Ref['getSelectedRows']>();
   expectTypeOf<Exports['getSelectionState']>().toEqualTypeOf<Ref['getSelectionState']>();
   expectTypeOf<Exports['clearSelection']>().toEqualTypeOf<Ref['clearSelection']>();
   expectTypeOf<Exports['setSearch']>().toEqualTypeOf<Ref['setSearch']>();
+  expectTypeOf<Exports['autosizeColumns']>().toEqualTypeOf<Ref['autosizeColumns']>();
+  expectTypeOf<Exports['sizeColumnsToFit']>().toEqualTypeOf<Ref['sizeColumnsToFit']>();
   expectTypeOf<Exports['scrollToRow']>().toEqualTypeOf<Ref['scrollToRow']>();
   expectTypeOf<Exports['refresh']>().toEqualTypeOf<Ref['refresh']>();
   expectTypeOf<Exports['focus']>().toEqualTypeOf<Ref['focus']>();

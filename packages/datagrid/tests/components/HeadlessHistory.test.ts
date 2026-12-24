@@ -1,8 +1,10 @@
 // Twin of React's HeadlessHistory.test.tsx. React's probe component becomes renderHook (the function runs once while a
-// host initialises). The 'ref undo state' block needs <DataGrid> and lands with it in Phase 4.
+// host initialises). In 'ref undo state' React's ref is the component `render` returns and `act` is `flushSync`.
 import { describe, expect, test } from 'vitest';
+import { render } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
 import { act, renderHook } from '../renderHook.svelte';
-import { createDataGrid, type DataGridInstance, type GridColumnDef } from '../../src';
+import { createDataGrid, DataGrid, type DataGridInstance, type GridColumnDef } from '../../src';
 
 interface Item {
   id: string;
@@ -44,5 +46,17 @@ describe('headless history', () => {
     expect(grid().configApi.peekUndoSeq).toBeUndefined();
     // @ts-expect-error layout-only undo is gone: use grid.history
     expect(grid().configApi.undo).toBeUndefined();
+  });
+});
+
+describe('ref undo state', () => {
+  test('canUndo and canRedo report the timeline', () => {
+    const ref = render(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id, height: 300 }).component;
+    expect(ref.canUndo()).toBe(false);
+    flushSync(() => ref.setConfig({ density: 'compact' }));
+    expect(ref.canUndo()).toBe(true);
+    flushSync(() => ref.undo());
+    expect(ref.canUndo()).toBe(false);
+    expect(ref.canRedo()).toBe(true);
   });
 });
