@@ -102,4 +102,31 @@ test.describe('site shell', () => {
       await server.close();
     }
   });
+  for (const [how, clipboard, label] of [
+    ['missing', 'undefined', 'Copy'],
+    ['refusing', "{ writeText: () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError')) }", 'Copy'],
+    ['writing', '{ writeText: () => Promise.resolve() }', 'Copied'],
+  ] as const) {
+    test(`copy buttons say "${label}" with the clipboard ${how}, and log no errors`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      // Insecure origins have no navigator.clipboard; a denied permission rejects writeText.
+      await page.addInitScript(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: ${clipboard} })`);
+      await page.goto('/getting-started');
+      await page.waitForLoadState('networkidle');
+      const install = page.getByRole('tablist', { name: 'Package manager' }).locator('xpath=..').getByRole('button', { name: 'Copy' });
+      await install.click();
+      const block = page.locator('[data-code-block]').first();
+      await block.hover();
+      await block.getByRole('button', { name: 'Copy' }).click();
+      await page.waitForTimeout(200);
+      // A button says Copied only once the clipboard took the text.
+      await expect(page.getByRole('tablist', { name: 'Package manager' }).locator('xpath=..').getByRole('button').last()).toHaveText(label);
+      await expect(block.getByRole('button').first()).toHaveText(label);
+      expect(errors).toEqual([]);
+    });
+  }
 });

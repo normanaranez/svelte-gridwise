@@ -26,11 +26,16 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   $effect(() => () => clearTimeout(timer));
 
+  // No clipboard on an insecure origin, and a denied permission rejects: then nothing was copied and nothing says so.
   function copy() {
-    void navigator.clipboard.writeText(code);
-    copied = true;
-    clearTimeout(timer);
-    timer = setTimeout(() => (copied = false), 1500);
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        copied = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => (copied = false), 1500);
+      })
+      .catch(() => {});
   }
 </script>
 

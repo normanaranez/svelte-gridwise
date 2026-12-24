@@ -69,11 +69,15 @@
   const command = $derived(`${MANAGERS.find((m) => m.id === pm)!.command} ${pkg}`);
 
   function copy() {
-    void navigator.clipboard?.writeText(command).then(() => {
-      copied = true;
-      clearTimeout(timer);
-      timer = setTimeout(() => (copied = false), 1500);
-    });
+    // No clipboard on an insecure origin, and a denied permission rejects: then nothing was copied and nothing says so.
+    navigator.clipboard
+      ?.writeText(command)
+      .then(() => {
+        copied = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => (copied = false), 1500);
+      })
+      .catch(() => {});
   }
 </script>
 
