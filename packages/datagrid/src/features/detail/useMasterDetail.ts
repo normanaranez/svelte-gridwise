@@ -1,0 +1,90 @@
+/**
+ * React's `useMasterDetail.tsx`: the master-detail helpers and the expand column. Its components (`ExpandToggle`,
+ * `DetailHeader`) are `.svelte` files; the helpers are the same.
+ */
+import { renderComponent, type CellContext, type RowData } from '@tanstack/svelte-table';
+import type { GridFeatures } from '../../core/features';
+import type { GridColumnDef, GridRow } from '../../types';
+import { EXPAND_COLUMN_ID } from '../../core/columns';
+import ExpandToggle from './ExpandToggle.svelte';
+import DetailHeader from './DetailHeader.svelte';
+
+/** The table methods master-detail needs (kept small so the helpers are easy to test and type). */
+export interface DetailTable<TData extends RowData> {
+  setExpanded: (updater: Record<string, boolean>) => void;
+  getCoreRowModel: () => { rows: GridRow<TData>[]; rowsById: Record<string, GridRow<TData>> };
+}
+interface DetailOptions<TData> {
+  detailExpandMode?: 'single' | 'multiple' | undefined;
+  onDetailExpandedChange?: ((row: TData, expanded: boolean) => void) | undefined;
+}
+export const detailModeOf = (o: DetailOptions<never>): 'single' | 'multiple' => o.detailExpandMode ?? 'multiple';
+export const detailToggleOf = <TData>(o: DetailOptions<TData>): OnToggle<TData> => o.onDetailExpandedChange;
+type OnToggle<TData> = ((row: TData, expanded: boolean) => void) | undefined;
+
+// From the rows, not the state: it can be `true` (all) and keep ids of rows that are gone. Runs per click, not per render.
+const openIds = <TData extends RowData>(table: DetailTable<TData>): string[] =>
+  table.getCoreRowModel().rows.filter((r) => r.getIsExpanded()).map((r) => r.id);
+
+/**
+ * Opens or closes a row's detail panel: the expand button, the hotkey and the ref all come here, so `hasDetail`,
+ * `detailExpandMode` and `onDetailExpandedChange` apply the same way. In `single` mode opening one closes the others.
+ */
+export function setDetail<TData extends RowData>(
+  table: DetailTable<TData>,
+  row: GridRow<TData>,
+  expanded: boolean,
+  mode: 'single' | 'multiple',
+  onToggle: OnToggle<TData>,
+): void {
+  // Closing always works, even for a row whose `hasDetail` turned false while it was open.
+  if ((expanded && !row.getCanExpand()) || row.getIsExpanded() === expanded) return;
+  const open = openIds(table);
+  if (expanded && mode === 'single') {
+    const byId = table.getCoreRowModel().rowsById;
+    table.setExpanded({ [row.id]: true });
+    for (const id of open) {
+      const other = byId[id];
+      if (other) onToggle?.(other.original, false);
+    }
+  } else {
+    const next = Object.fromEntries(open.map((id) => [id, true]));
+    if (expanded) next[row.id] = true;
+    else delete next[row.id];
+    table.setExpanded(next);
+  }
+  onToggle?.(row.original, expanded);
+}
+
+/** Opens every panel that has a detail (`multiple` mode only) or closes them all. */
+export function setAllDetails<TData extends RowData>(
+  table: DetailTable<TData>,
+  expanded: boolean,
+  mode: 'single' | 'multiple',
+  onToggle: OnToggle<TData>,
+): void {
+  if (expanded && mode === 'single') return;
+  const open = new Set(openIds(table));
+  const rows = table.getCoreRowModel().rows.filter((r) => r.getCanExpand());
+  const changed = rows.filter((r) => open.has(r.id) !== expanded);
+  table.setExpanded(expanded ? Object.fromEntries(rows.map((r) => [r.id, true])) : {});
+  for (const r of changed) onToggle?.(r.original, expanded);
+}
+
+export function createExpandColumn<TData extends RowData>(): GridColumnDef<TData> {
+  return {
+    id: EXPAND_COLUMN_ID,
+    size: 40,
+    minSize: 40,
+    maxSize: 40,
+    enableSorting: false,
+    enableColumnFilter: false,
+    enableGlobalFilter: false,
+    enableResizing: false,
+    enableHiding: false,
+    enableCellSelection: false,
+    header: () => renderComponent(DetailHeader, {}),
+    cell: (ctx: CellContext<GridFeatures, RowData, unknown>) => renderComponent(ExpandToggle, { row: ctx.row }),
+    meta: { label: 'Expand', align: 'center', exportable: false, movable: false },
+  } as unknown as GridColumnDef<TData>;
+}

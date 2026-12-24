@@ -1,11 +1,13 @@
 // Twin of React's ApiRenames.test.tsx. React's probe component becomes renderHook. Blocks land with their features
 // (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' with the sidebar's
 // Filters tab, group 5); 'cellSelection={false}…' and 'selectAll takes an options object' with group 4; the detail
-// props with group 11, loadMoreThreshold with 14, expandAll with 9, default hotkeys with 16 (FEATURE_PARITY §9).
+// props test and expandAll are ported (master-detail lands with group 11); loadMoreThreshold with 14, default hotkeys
+// with 16 (FEATURE_PARITY §9). The JSX `renderDetail` is a `createRawSnippet`.
 import { describe, expect, test, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor as waitForDom } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor as waitForDom, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { act, renderHook, waitFor } from '../renderHook.svelte';
-import { createDataGrid, DataGrid, type GridColumnDef, type UseDataGridOptions } from '../../src';
+import { createDataGrid, DataGrid, type GridColumnDef, type GridRow, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -109,6 +111,25 @@ describe('renamed props', () => {
     const grid = renderHeadless({ cellSelection: false });
     expect(grid().table.options.enableCellSelection).toBe(false);
   });
+
+  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', async () => {
+    const onDetailExpandedChange = vi.fn();
+    render(DataGrid<Item>, {
+      columns,
+      data,
+      getRowId: (r: Item) => r.id,
+      height: 300,
+      renderDetail: createRawSnippet((row: () => GridRow<Item>) => ({ render: () => `<p>Detail ${row().original.a}</p>` })),
+      detailExpandMode: 'single',
+      onDetailExpandedChange,
+    });
+    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+    await fireEvent.click(arrowOf('1'));
+    await fireEvent.click(arrowOf('2'));
+    expect(screen.queryByText('Detail A1')).toBeNull();
+    expect(screen.getByText('Detail A2')).toBeInTheDocument();
+    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
+  });
 });
 
 describe('ref selectAll and expandAll', () => {
@@ -116,5 +137,15 @@ describe('ref selectAll and expandAll', () => {
     const { component: ref } = render(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id, height: 300, selectionMode: 'multiple' });
     act(() => ref.selectAll({ acrossPages: false }));
     expect(ref.getSelectedRows().map((r) => r.id)).toEqual(['1', '2']);
+  });
+
+  test('expandAll and collapseAll open and close row groups', () => {
+    const { component: ref } = render(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id, height: 300, showGroupPanel: true, initialConfig: { grouping: ['b'] } });
+    const dataRows = () => document.querySelectorAll('[role="row"][data-row-id="1"], [role="row"][data-row-id="2"]').length;
+    expect(dataRows()).toBe(0);
+    act(() => ref.expandAll());
+    expect(dataRows()).toBe(2);
+    act(() => ref.collapseAll());
+    expect(dataRows()).toBe(0);
   });
 });

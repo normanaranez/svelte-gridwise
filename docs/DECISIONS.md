@@ -394,6 +394,16 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   component tests don't render `renderLabel`, `showChildCount`, `column.header`, `isOpenByDefault`,
   `excludeChildrenWhenFiltering`, `selectDescendants: false` or the tree column's indentation (on screen and in
   exports), so `TreeDataUi.test.ts` checks each reaches the grid.
+- **D39 — Phase 4 group 11: master-detail** *(Phase 4)*: React's `useMasterDetail.tsx` helpers are copied as they are
+  into `useMasterDetail.ts` (no runes); its inner `ExpandToggle` and `DetailHeader` components are `.svelte` files.
+  `DetailRow.svelte` renders through `Row.svelte`'s `detail` snippet and catches a throwing `renderDetail` snippet with
+  `CellErrorBoundary`. The expand column is added from a boolean derived (`renderDetail` set, no `treeData`) rather
+  than from the props directly: inline props are new on every parent update, and rebuilding the system columns
+  re-created every cell (the checkbox column's isRowSelectable perf twin caught it). The panel's click, mousedown and
+  double-click stops are delegated in Svelte, so they stop the row's own delegated handlers, which is all React's stop
+  reaches there too; keys are never stopped (hotkeys are scoped per grid, D36). A popup an app portals out of the
+  panel can't send keys through it in the DOM, so the panel's "target outside the panel" check only guards popups that
+  live inside it (`MasterDetail.test.ts` keeps React's assertion).
 
 ## Phase 1 spike results (2026-12-22)
 

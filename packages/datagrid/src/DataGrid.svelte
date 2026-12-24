@@ -53,6 +53,7 @@
   import Announcer from './components/Announcer.svelte';
   import Toolbar from './components/Toolbar/Toolbar.svelte';
   import { createSelectionColumn } from './features/selection/SelectionColumn';
+  import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail } from './features/detail/useMasterDetail';
   import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
   import { toTsv, writeClipboard } from './features/range/clipboard';
   import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
@@ -138,10 +139,15 @@
 
   /* ------------------------------ grid model ----------------------------- */
 
-  // The expand and drag columns arrive with their feature groups (11, 12); React builds them here, in this order.
+  // Tree data uses row expansion itself, so it takes precedence over master-detail. A boolean, so a new `treeData` or
+  // `renderDetail` value (inline props are new on every parent update) doesn't rebuild the system columns: new column
+  // objects would re-create every cell.
+  const detailColumnOn = $derived(!!props.renderDetail && !props.treeData);
+  // The drag column arrives with row drag (group 12); React builds them here, in this order.
   const systemColumns = $derived.by<GridColumnDef<TData>[]>(() => {
     const cols: GridColumnDef<TData>[] = [];
     if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
+    if (detailColumnOn) cols.push(createExpandColumn<TData>());
     return cols;
   });
 
@@ -564,14 +570,19 @@
   export function sizeColumnsToFit(): void {
     fitToWidth(true);
   }
-  // Master-detail panels join `expandAll`/`collapseAll` with group 11.
   export function expandAll(): void {
     if (grid.tree) grid.tree.expandAll();
     else if (grid.grouped) table.toggleAllRowsExpanded(true);
+    else if (props.renderDetail) setAllDetails(table, true, detailModeOf(props), detailToggleOf(props));
   }
   export function collapseAll(): void {
     if (grid.tree) grid.tree.collapseAll();
     else if (grid.grouped) table.toggleAllRowsExpanded(false);
+    else if (props.renderDetail) setAllDetails(table, false, detailModeOf(props), detailToggleOf(props));
+  }
+  export function setDetailExpanded(rowId: string, expanded: boolean): void {
+    const row = grid.table.getCoreRowModel().rowsById[rowId];
+    if (row && props.renderDetail && !grid.tree) setDetail(table, row, expanded, detailModeOf(props), detailToggleOf(props));
   }
   export function startEditing(rowId: string, columnId: string): void {
     const row = grid.table.getPrePaginatedRowModel().rowsById[rowId];
@@ -899,7 +910,7 @@
       if (!f) return;
       if (grid.isGroupRow(f.row)) toggleGroupRow(f.row);
       else if (props.treeData && f.row.getCanExpand()) f.row.toggleExpanded();
-      // Master-detail rows join with group 11.
+      else if (props.renderDetail) setDetail(table, f.row, !f.row.getIsExpanded(), detailModeOf(props), detailToggleOf(props));
     },
   };
   const hotkeys = useGridHotkeys(
