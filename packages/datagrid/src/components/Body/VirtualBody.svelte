@@ -1,6 +1,6 @@
 <!--
   The virtualized body (React's `VirtualBody.tsx`). Triggers the next page when the user scrolls near the end.
-  Detail rows arrive with master-detail (group 11).
+  An expanded master-detail row renders its panel through `Row`'s `detail` snippet.
 -->
 <script module lang="ts">
   export const LOADING_MORE_ROWS = 3;
@@ -14,6 +14,7 @@
   import SkeletonRow from './SkeletonRow.svelte';
   import GroupRow from '../../features/grouping/GroupRow.svelte';
   import GroupStatusRow from '../../features/grouping/GroupStatusRow.svelte';
+  import DetailRow from '../../features/detail/DetailRow.svelte';
   import { isNearEnd } from '../../features/infinite/useInfiniteRows.svelte';
   import { isServerNode } from '../../features/grouping/serverGroups';
 
@@ -92,7 +93,16 @@
     {:else if grid.isGroupRow(row)}
       <GroupRow {row} index={item.index} start={item.start} />
     {:else}
-      <Row {row} index={item.index} start={item.start} selected={grid.selection.isSelected(row.id)} />
+      <!-- One Row whether or not its panel is open, as React keeps one keyed Row and only changes its `detail`: two
+           branches would re-create the row (and the focused cell) on every open and close. -->
+      {#snippet panel()}<DetailRow {row} index={item.index} />{/snippet}
+      <Row
+        {row}
+        index={item.index}
+        start={item.start}
+        selected={grid.selection.isSelected(row.id)}
+        detail={ui.props.renderDetail && row.getCanExpand() && row.getIsExpanded() ? panel : undefined}
+      />
     {/if}
   {/each}
   {#if showEnd}
