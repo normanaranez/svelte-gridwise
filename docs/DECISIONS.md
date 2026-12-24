@@ -160,6 +160,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   All three are pinned in `tests/contracts/dnd.test.ts`.
   dnd-kit sets `aria-roledescription`, `aria-describedby`, `aria-grabbed` and `aria-disabled` on the client only,
   while React's `useSortable` puts them in the server HTML. Phase 4 renders them in markup so SSR matches React.
+  **Live region (Phase 4):** React hands dnd-kit `container={portal}`; `@dnd-kit/dom` 0.5.4's `Accessibility` plugin
+  has no container option, so its live region and instructions go to `document.body`, and it debounces drag-over
+  announcements by 500 ms where React's are immediate. The announcement and instruction texts are React's. Vue has the
+  same limits.
 - **D15 — Row data** *(decided 2026-12-22, user)*: rows are held in `$state.raw` and reach TanStack and callbacks as the app's own
   objects; nothing deep-proxies or mutates them. The grid updates when `data` is a new array, as in React. In-place
   changes to a `$state` array are not picked up (Q3).

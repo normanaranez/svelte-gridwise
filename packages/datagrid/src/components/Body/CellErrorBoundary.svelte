@@ -39,7 +39,7 @@
 <svelte:boundary
   onerror={(error, retry) => {
     reset = retry;
-    onError?.(error ?? new Error('Unknown render error'));
+    onError?.(error);
   }}
 >
   {@render children()}

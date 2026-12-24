@@ -782,7 +782,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/tree/treeColumns.tsx` | `src/features/tree/treeColumns.ts` | rewrite (column factory) + `TreeCell.svelte` | ◐ in progress (`treeColumns.ts` + `TreeCell.svelte`; `getLocale` parameter until GridContext, Phase 4) |
 | `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ◐ in progress (implemented; EditingCore covers filler rows; TreeData twins in Phase 4) |
-| `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (`Virtualization.test.ts`) |
+| `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ◐ window, scroll, data change, columns, once-per-mount measuring tested (`Virtualization.test.ts`); `scrollToRow` and turning dynamic heights off untested until groups 11/13 |
 | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ◐ in progress (context helpers in `theme/ThemeProvider.ts`; the component with group 15) |
 | `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |

@@ -3,7 +3,7 @@
   snippets. Row drag markers (`data-dragging`, `data-drop`) arrive with group 12.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridRow } from '../../types';
   import { useGridUi } from '../GridContext';
@@ -34,8 +34,11 @@
   const treeLike = $derived(!!grid.tree || grid.grouped);
   // Measured rows report their height to the virtualizer (React's `ref={rowVirtualizer.measureElement}`).
   const measured = $derived(ui.dynamicRowHeight || !!detail);
+  // Untracked: an attachment re-runs when what it reads changes, and the virtualizer getter changes on every store
+  // emit (and the measure function reads options), which would re-measure every visible row per update. React's ref
+  // measures once; ResizeObserver does the rest.
   const measure = (node: HTMLDivElement) => {
-    ui.rowVirtualizer.measureElement(node);
+    untrack(() => ui.rowVirtualizer.measureElement(node));
   };
 
   const onclick = (e: MouseEvent) => {

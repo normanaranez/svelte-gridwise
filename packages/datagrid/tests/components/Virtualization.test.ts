@@ -43,6 +43,42 @@ describe('virtualization', () => {
     expect(screen.getByText('New1')).toBeInTheDocument();
   });
 
+  it('measures a dynamic-height row once when it mounts, not on every virtualizer update', async () => {
+    // React passes the stable `measureElement` as a ref, so a row is measured on mount and then by ResizeObserver.
+    // jsdom lays nothing out: give rows a real height so the window stays put, and log which elements get measured.
+    const measured: Element[] = [];
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const isRow = this.getAttribute('role') === 'row' && this.hasAttribute('data-row-id');
+      if (isRow) measured.push(this);
+      return new DOMRect(0, 0, 100, isRow ? 36 : 0);
+    });
+    try {
+      const { rerender } = render(DataGrid<Person>, { columns: flatColumns, data: makePeople(50), getRowId, dynamicRowHeight: true });
+      await tick();
+      const before = new Set(document.querySelectorAll('[data-row-id]'));
+      expect(before.size).toBeGreaterThan(0);
+      measured.length = 0;
+      // A longer list changes the virtualizer's count: setOptions, then the store emits.
+      await rerender({ columns: flatColumns, data: makePeople(60), getRowId, dynamicRowHeight: true });
+      await tick();
+      const kept = [...document.querySelectorAll('[data-row-id]')].filter((r) => before.has(r));
+      expect(kept.length).toBeGreaterThan(0);
+      expect(measured.filter((el) => before.has(el))).toEqual([]);
+    } finally {
+      rect.mockRestore();
+    }
+  });
+
+  it('keeps scrolling after the grid was empty', async () => {
+    // While the body is unmounted nothing subscribes to the row store; it must find the scroll element again.
+    const { rerender } = render(DataGrid<Person>, { columns: flatColumns, data: [], getRowId, rowHeight: 40 });
+    await tick();
+    await rerender({ columns: flatColumns, data: makePeople(10_000), getRowId, rowHeight: 40 });
+    await tick();
+    await scrollTo(40 * 5000);
+    expect(renderedRowIds()).toContain('5001');
+  });
+
   it('renders only a window of many columns, keeping aria-colindex in the whole list', async () => {
     const many: GridColumnDef<Person>[] = Array.from({ length: 200 }, (_, i) => ({
       id: `c${i}`,
