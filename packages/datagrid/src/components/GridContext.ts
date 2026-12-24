@@ -5,6 +5,7 @@
  */
 import { getContext, setContext } from 'svelte';
 import type { FillUi } from '../features/fill/useFillHandle.svelte';
+import type { RowDragUi } from '../features/rowDrag/useRowDrag.svelte';
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataGridInstance } from '../core/useDataGrid.svelte';
 import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
@@ -57,6 +58,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
   /** The fill handle and its drag. */
   fill: FillUi;
+  /** Row drag state (`rowDrag`). */
+  readonly rowDrag: RowDragUi<TData>;
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
   /** Copies the selected range (or rows, or the focused cell) as TSV; returns the text. */
   copyRange: (withHeaders?: boolean) => Promise<string>;

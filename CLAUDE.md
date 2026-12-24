@@ -166,6 +166,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-24: Svelte removes a block's DOM before it runs the block's teardowns, so a flag set in `$effect` cleanup is still unset when Chrome blurs a focused input on removal. Defer the blur's work a microtask and check the flag then (`ViewsPanel.svelte`).
 - 2026-12-24: `editing.getRangeContext()` reads the table untracked, so a `$derived` built on it (the fill handle's corner) never updated. UI deriveds read the focused cell, selection and row model themselves first (`useFillHandle.svelte.ts`).
 - 2026-12-24: Two branches of an `{#if}` that both render the same component (`<Row>` with and without its detail) are two instances: switching re-creates it and its DOM, so a focused cell lost focus to `<body>` and the grid's keys stopped. Keep one instance and switch the prop (a snippet or `undefined`), as React's keyed element does.
+- 2026-12-24: The row virtualizer scrolls with `element.scrollTo`, not `scrollTop`, and jsdom's `scrollTo` can't be assigned. Spy on it with `Object.defineProperty(el, 'scrollTo', { configurable: true, value: vi.fn() })` (`RowDragUi.test.ts`).
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)

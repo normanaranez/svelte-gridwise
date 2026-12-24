@@ -1,6 +1,6 @@
 <!--
   One body row (React's `Row.tsx`). `detail` (master-detail, group 11) and `children` (group rows, group 9) are
-  snippets. Row drag markers (`data-dragging`, `data-drop`) arrive with group 12.
+  snippets.
 -->
 <script lang="ts">
   import type { EditingInternal } from '../../features/editing/useCellEditing.svelte';
@@ -61,6 +61,8 @@
   aria-expanded={treeLike && row.getCanExpand() ? row.getIsExpanded() : undefined}
   data-index={index}
   data-row-id={row.id}
+  data-dragging={ui.rowDrag.state?.rowId === row.id || undefined}
+  data-drop={ui.rowDrag.state?.target?.rowId === row.id ? ui.rowDrag.state.target.position : undefined}
   {onclick}
   {ondblclick}
   class="dg-row absolute start-0 top-0 flex flex-col {ui.classNames.row ?? ''}"

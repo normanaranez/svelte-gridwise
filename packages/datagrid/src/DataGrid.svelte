@@ -78,6 +78,10 @@
   import { getFormatForDisplay } from '@tanstack/svelte-hotkeys';
   import { resolveHotkeys, useGridHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
   import { useFillHandle } from './features/fill/useFillHandle.svelte';
+  import { useRowDrag } from './features/rowDrag/useRowDrag.svelte';
+  import { createDragColumn } from './features/rowDrag/DragColumn';
+  import RowDragPreview from './features/rowDrag/RowDragPreview.svelte';
+  import { formatValue } from './core/format';
   import { toggleGroupRow } from './features/grouping/toggleGroup';
   import { TREE_COLUMN_ID } from './features/tree/treeData';
   import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
@@ -143,11 +147,13 @@
   // `renderDetail` value (inline props are new on every parent update) doesn't rebuild the system columns: new column
   // objects would re-create every cell.
   const detailColumnOn = $derived(!!props.renderDetail && !props.treeData);
-  // The drag column arrives with row drag (group 12); React builds them here, in this order.
+  const dragColumnOn = $derived(!!props.rowDrag);
+  // React builds them here, in this order.
   const systemColumns = $derived.by<GridColumnDef<TData>[]>(() => {
     const cols: GridColumnDef<TData>[] = [];
     if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
     if (detailColumnOn) cols.push(createExpandColumn<TData>());
+    if (dragColumnOn) cols.push(createDragColumn<TData>());
     return cols;
   });
 
@@ -736,6 +742,29 @@
   });
 
   const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+  const rowDrag = useRowDrag<TData>(() => {
+    const labelColumn = navColumns[0];
+    const code = grid.locale.code;
+    return {
+      enabled: !!props.rowDrag,
+      // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+      disabled: grid.config.sorting.length > 0 || grid.grouped,
+      tree: !!grid.tree,
+      rows,
+      isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+      scrollRef,
+      rowVirtualizer: virtual.rowVirtualizer,
+      onRowDrop: props.onRowDrop,
+      canDropRow: props.canDropRow,
+      announce: (text) => announcer?.announce(text),
+      labelOf: (row) => (labelColumn ? formatValue(row.getValue(labelColumn.id), row.original, labelColumn.columnDef.meta, code) || row.id : row.id),
+      locale: grid.locale,
+      refocus: (rowId) =>
+        requestAnimationFrame(() => {
+          scrollEl?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+        }),
+    };
+  });
   const fillDown = () => {
     const filled = editing.fillDown();
     const c = filled && editing.getRangeContext();
@@ -1087,6 +1116,9 @@
     focusCell,
     moveRowEditor,
     fill,
+    get rowDrag() {
+      return rowDrag as never;
+    },
     get onRenderError() {
       return props.onRenderError;
     },
@@ -1249,6 +1281,7 @@
     </span>
   </div>
   {#if showAnnouncer}<Announcer bind:this={announcer} />{/if}
+  {#if props.rowDrag}<RowDragPreview />{/if}
   <div bind:this={portalEl}></div>
   <CellMenu target={cellMenu} onClose={() => (cellMenu = null)} />
 </div>

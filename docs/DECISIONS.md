@@ -408,6 +408,18 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   panel can't send keys through it in the DOM, so the panel's "target outside the panel" check only guards popups that
   live inside it (`MasterDetail.test.ts` keeps React's assertion).
 
+- **D40 — Phase 4 group 12: row drag** *(Phase 4)*: React's `useRowDrag` becomes `useRowDrag.svelte.ts` (getters in,
+  cached in one `$derived` so per-row loops read the arguments once, and getters out); `DragColumn.ts` builds the grip
+  column with `renderComponent` of `DragHandle.svelte` and `DragHeader.svelte`, and `RowDragPreview.svelte` portals into
+  the grid's portal element as the menus do. The window `keydown`/`pointerdown`/`focusin` listeners are added and
+  removed where the state changes, not in an effect: a key pressed straight after Space must already belong to the
+  drag (React's effect runs before the next event; Vue's watcher is `sync` for the same reason). Turning `rowDrag` off
+  while a row is lifted drops the lift, as Vue does, or the listeners keep swallowing keys (React keeps them until the
+  next key). Edge auto-scroll and the grabbing cursor stay in effects keyed on "a pointer drag is running", with
+  teardown on unmount. React's twins don't pin refocus after a drop or Escape, Tab ending a lift, other keys waiting,
+  outside keys during a pointer drag, the pointer guards (own row, own children, `canDropRow`, release position),
+  keyboard scrolling, edge auto-scroll, grouping, or teardown mid-drag; `RowDragUi.test.ts` checks each.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright
