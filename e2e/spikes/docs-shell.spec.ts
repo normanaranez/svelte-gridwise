@@ -21,7 +21,8 @@ test.describe('docs shell', () => {
     await expect(example.getByRole('grid')).toBeVisible();
     await expect(example.getByRole('columnheader')).toHaveText(['Name', 'Role']);
     await expect(example.locator('[data-row-id]')).toHaveCount(3);
-    await example.getByText('BasicGrid.svelte').click();
+    await expect(example.getByText('BasicGrid.svelte')).toBeVisible();
+    await example.getByRole('tab', { name: 'Code' }).click();
     await expect(example.locator('pre code')).toContainText("import { DataGrid } from '@gridwise/svelte';");
     expect(errors).toEqual([]);
   });

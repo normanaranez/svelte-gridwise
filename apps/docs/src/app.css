@@ -140,6 +140,17 @@
   }
 }
 
+/* Cards: the example frame (React's .gw-card). */
+.gw-card {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--radius-card);
+  background: var(--gw-surface-2);
+  box-shadow: var(--gw-shadow-card);
+}
+[data-theme='dark'] .gw-card {
+  background: var(--gw-gradient-card);
+}
+
 /* Glass: header and floating panels only. */
 .gw-glass {
   background: color-mix(in srgb, var(--gw-page) 90%, transparent);

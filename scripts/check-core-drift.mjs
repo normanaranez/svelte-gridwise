@@ -10,6 +10,8 @@
  *             test whose other half waits for a later phase).
  * "exempt" maps files that share a path with React but are rewritten for Svelte to the reason.
  * Every file under packages/datagrid/{src,tests} that React also has must be in one of them.
+ * "docs" lists files copied from React's docs site the same way: its "files" are paths from the
+ * repo root (the same in both repos), with its own "substitutions" (the package name).
  *
  * React is read at the pinned commit (`react`) with `git show`, never from its working tree.
  * --write regenerates the patches; review their diff before committing.
@@ -56,7 +58,8 @@ const listing = git(reactRoot, ['ls-tree', '-r', '--name-only', sha, `${pkg}/`])
 if (listing.status !== 0) fail(`cannot list ${pkg} at ${sha}: ${listing.stderr.trim()}`);
 const reactFiles = new Set(listing.stdout.split('\n').filter(Boolean).map((p) => p.slice(pkg.length + 1)));
 
-const substitute = (text) => manifest.substitutions.reduce((t, [from, to]) => t.split(from).join(to), text);
+const substituteWith = (subs) => (text) => subs.reduce((t, [from, to]) => t.split(from).join(to), text);
+const substitute = substituteWith(manifest.substitutions);
 const patchPath = (file) => join(patchDir, `${file.replaceAll('/', '__')}.patch`);
 
 /** Unified diff of React's (substituted) text against ours, hunks only, so paths don't matter. */
@@ -76,19 +79,23 @@ function diff(reactText, svelteText) {
   }
 }
 
-for (const [file, mode] of Object.entries(manifest.files)) {
-  if (!reactFiles.has(file)) {
+/**
+ * Compares one copied file with React's at the pin. `file` is relative to `base` in both repos; `inReact` says whether
+ * React has it there.
+ */
+function check(file, mode, { base, inReact, subst }) {
+  if (!inReact) {
     problems.push(`${file}: not in React at ${sha.slice(0, 7)}`);
-    continue;
+    return;
   }
-  const svelteFile = join(root, pkg, file);
+  const svelteFile = join(root, base, file);
   if (!existsSync(svelteFile)) {
     problems.push(`${file}: listed but missing here`);
-    continue;
+    return;
   }
-  const shown = git(reactRoot, ['show', `${sha}:${pkg}/${file}`]);
+  const shown = git(reactRoot, ['show', `${sha}:${base ? `${base}/` : ''}${file}`]);
   if (shown.status !== 0) fail(`cannot read ${file} at ${sha}: ${shown.stderr.trim()}`);
-  const changes = diff(substitute(shown.stdout), readFileSync(svelteFile, 'utf8'));
+  const changes = diff(subst(shown.stdout), readFileSync(svelteFile, 'utf8'));
   if (mode === 'same') {
     if (changes) problems.push(`${file}: differs from React (mark it "patch" if the change is intended)\n${changes}`);
   } else if (mode === 'patch') {
@@ -104,6 +111,19 @@ for (const [file, mode] of Object.entries(manifest.files)) {
   } else {
     problems.push(`${file}: unknown mode "${mode}"`);
   }
+}
+
+for (const [file, mode] of Object.entries(manifest.files)) {
+  check(file, mode, { base: pkg, inReact: reactFiles.has(file), subst: substitute });
+}
+
+// Docs files copied from React's site; paths are from the repo root. A docs file is checked only once listed: the site
+// itself is rewritten for Svelte, so there is nothing to sweep for unlisted ones.
+const docs = manifest.docs ?? { substitutions: [], files: {} };
+const docsSubstitute = substituteWith(docs.substitutions);
+for (const [file, mode] of Object.entries(docs.files)) {
+  const inReact = git(reactRoot, ['cat-file', '-e', `${sha}:${file}`]).status === 0;
+  check(file, mode, { base: '', inReact, subst: docsSubstitute });
 }
 
 // Every file that shares a path with React must be accounted for, or its drift goes unchecked.
@@ -122,7 +142,9 @@ for (const full of [...walk(join(root, pkg, 'src')), ...walk(join(root, pkg, 'te
 }
 
 // A patch file whose entry is gone (or went back to "same") would hide nothing but mislead.
-const wanted = new Set(Object.entries(manifest.files).filter(([, m]) => m === 'patch').map(([f]) => patchPath(f)));
+const wanted = new Set(
+  [...Object.entries(manifest.files), ...Object.entries(docs.files)].filter(([, m]) => m === 'patch').map(([f]) => patchPath(f)),
+);
 for (const name of existsSync(patchDir) ? readdirSync(patchDir) : []) {
   const full = join(patchDir, name);
   if (!wanted.has(full)) {
@@ -135,4 +157,4 @@ if (problems.length) {
   console.error(`Core drift: ${problems.length} problem(s) against React ${sha.slice(0, 7)}\n\n${problems.join('\n\n')}`);
   process.exit(1);
 }
-console.log(`Core drift: ${Object.keys(manifest.files).length} files match React ${sha.slice(0, 7)}.`);
+console.log(`Core drift: ${Object.keys(manifest.files).length + Object.keys(docs.files).length} files match React ${sha.slice(0, 7)}.`);

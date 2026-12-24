@@ -1,5 +1,6 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
+  import { exampleColorMode } from '#lib/exampleColorMode.ts';
 
   type Person = { id: string; name: string; role: string };
 
@@ -8,6 +9,9 @@
     { id: '2', name: 'Grace Hopper', role: 'Admiral' },
     { id: '3', name: 'Alan Turing', role: 'Mathematician' },
   ];
+
+  // The docs site's light/dark mode.
+  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -17,4 +21,5 @@
   ]}
   data={people}
   getRowId={(p) => p.id}
+  colorMode={colorMode.current}
 />

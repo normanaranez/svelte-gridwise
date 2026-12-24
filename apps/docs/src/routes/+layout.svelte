@@ -1,4 +1,6 @@
 <script lang="ts">
+  // The grid's stylesheet, imported once as an app would (React's main.tsx order: the library's, then the site's).
+  import '@gridwise/svelte/styles.css';
   import '../app.css';
   import { page } from '$app/state';
   import type { Snippet } from 'svelte';
