@@ -376,6 +376,16 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   re-syncs `checked` a microtask after a rejected click (Vue's lesson; never `preventDefault`). Twins of React tests that
   rely on React's async `act` draining effects wrap `act` with one `setTimeout(0)`. `expandAll`/`collapseAll` arrive
   early because the editing twins call them; detail panels join them in group 11.
+- **D37 — Phase 4 group 9: row grouping** *(Phase 4)*: `GroupRow.svelte` renders through `Row.svelte`'s `children`
+  snippet; React's inner `GroupCells` function is `GroupCells.svelte`, with its label written flush so `textContent`
+  (what Copy reads on a group row) matches React's. `GroupChip.svelte` is its own component, as in Vue, because
+  `createSortable` needs its own setup; the chips get their own `DragDropProvider` built with a manager that carries the
+  sensors and plugins (CLAUDE.md), and the panel's `createDroppable` registers with the header context it renders in.
+  `GroupStatusRow` loads the next page from an `$effect` keyed on the node and its status, the load itself untracked.
+  `RowGroupsSection` drops React's explicit `role="region"` on its named `<section>`: the role is implicit, and Svelte's
+  checker fails on the redundant one. `FooterTotals` sits at the end of the scroll area; pinned bottom rows join that
+  sticky stack with group 13. A header dropped on the panel only reaches `onHeaderDrop` through a real drag, so that path
+  and chip drags by pointer and keyboard are tested in `grouping.spec` (Phase 6).
 
 ## Phase 1 spike results (2026-12-22)
 

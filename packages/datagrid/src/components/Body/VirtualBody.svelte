@@ -1,7 +1,6 @@
 <!--
   The virtualized body (React's `VirtualBody.tsx`). Triggers the next page when the user scrolls near the end.
-  Group rows, server status rows and detail rows arrive with their feature groups (Phase 4: 9, 9, 11); until then a
-  group or status row renders as a data row.
+  Detail rows arrive with master-detail (group 11).
 -->
 <script module lang="ts">
   export const LOADING_MORE_ROWS = 3;
@@ -13,6 +12,8 @@
   import { useGridUi } from '../GridContext';
   import Row from './Row.svelte';
   import SkeletonRow from './SkeletonRow.svelte';
+  import GroupRow from '../../features/grouping/GroupRow.svelte';
+  import GroupStatusRow from '../../features/grouping/GroupStatusRow.svelte';
   import { isNearEnd } from '../../features/infinite/useInfiniteRows.svelte';
   import { isServerNode } from '../../features/grouping/serverGroups';
 
@@ -86,6 +87,10 @@
     {const row = $derived(grid.rows[item.index])}
     {#if !row}
       <SkeletonRow start={item.start} index={item.index} />
+    {:else if isServerNode(row.original) && row.original.__dgServer === 'more'}
+      <GroupStatusRow node={row.original} start={item.start} index={item.index} />
+    {:else if grid.isGroupRow(row)}
+      <GroupRow {row} index={item.index} start={item.start} />
     {:else}
       <Row {row} index={item.index} start={item.start} selected={grid.selection.isSelected(row.id)} />
     {/if}

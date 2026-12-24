@@ -1,5 +1,4 @@
-// Twin of React's ColumnColors.test.tsx. 'group rows and footer totals are not coloured' lands with group rows and
-// footer totals (Phase 4 group 9): today the grid has no group-row UI to check it against (FEATURE_PARITY §9).
+// Twin of React's ColumnColors.test.tsx.
 import { render, screen } from '@testing-library/svelte';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
 
@@ -54,6 +53,17 @@ describe('column colours', () => {
     expect(bg(cell('b', 'salary'))).toBe('');
     await rerender({ columns, data: [data[0]!, { ...data[1]!, salary: 10 }], getRowId: (r: Item) => r.id, height: 400 });
     expect(bg(cell('b', 'salary'))).toBe('#fee2e2');
+  });
+
+  it('group rows and footer totals are not coloured', () => {
+    renderGrid(
+      [
+        { accessorKey: 'dept', header: 'Dept' },
+        { accessorKey: 'salary', header: 'Salary', meta: { aggregation: 'sum', cellBgColor: '#fee2e2' } },
+      ],
+      { initialConfig: { grouping: ['dept'] }, showFooterTotals: true },
+    );
+    expect(document.querySelectorAll('[data-bg]')).toHaveLength(0);
   });
 
   it('headerBgColor colours the header cell', () => {
