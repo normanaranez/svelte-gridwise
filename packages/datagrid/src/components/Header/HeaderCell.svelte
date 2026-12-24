@@ -1,7 +1,6 @@
 <!--
-  One column header (React's `HeaderCell.tsx`). Parts that arrive with later feature groups (Phase 4): the filter
-  button, filter popover and filter mark (group 3), the column menu button and menu (group 5). Their parity rows stay
-  open until then (FEATURE_PARITY §7).
+  One column header (React's `HeaderCell.tsx`). The column menu button, the menu and Shift+F10 / ContextMenu arrive
+  with menus (Phase 4 group 5); their parity rows stay open until then (FEATURE_PARITY §7).
 -->
 <script lang="ts">
   import { FlexRender, type RowData } from '@tanstack/svelte-table';
@@ -13,6 +12,10 @@
   import { isSystemColumn } from '../../core/columns';
   import SortIndicator from '../../features/sort/SortIndicator.svelte';
   import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
+  import Popover from '../Menu/Popover.svelte';
+  import ColumnFilter from '../../features/filter/ColumnFilter.svelte';
+  import Icon from '../Icon.svelte';
+  import { stopEvents } from '../../core/stopEvents';
 
   const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
   const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -41,6 +44,9 @@
   const isSystem = $derived(isSystemColumn(id));
   const headerAlign = $derived(ui.grid.actions.getAlign(id).headerAlign);
   const headerBg = $derived(column.columnDef.meta?.headerBgColor);
+  const label = $derived(ui.grid.getLabel(id));
+  const filterOpen = $derived(ui.filterOpenFor === id);
+  let filterButton = $state<HTMLButtonElement | null>(null);
 
   // System columns never register, so dnd-kit adds nothing to them (React doesn't spread its attributes either).
   const sortable = createSortable({
@@ -72,6 +78,8 @@
   const sorted = $derived(column.getIsSorted());
   const canSort = $derived(!isGroup && column.getCanSort());
   const sortIndex = $derived(column.getSortIndex());
+  const canFilter = $derived(!isGroup && !isSystem && column.getCanFilter());
+  const filtered = $derived(!isGroup && column.getIsFiltered());
   const multiSort = $derived(ui.grid.config.sorting.length > 1);
   const ariaSort = $derived(sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : canSort ? 'none' : undefined);
 
@@ -90,6 +98,9 @@
     if (e.key === 'Enter' && canSort) {
       e.preventDefault();
       column.toggleSorting(undefined, e.shiftKey);
+    } else if (e.key === 'ArrowDown' && e.altKey && canFilter) {
+      e.preventDefault();
+      ui.setFilterOpenFor(id);
     }
   };
 </script>
@@ -123,6 +134,37 @@
     </span>
     <SortIndicator direction={sorted} index={sortIndex} multi={multiSort} />
   </div>
+  {#if filtered}
+    <span class="shrink-0 text-dg-accent" role="img" aria-label={ui.grid.locale.activeFilters}>
+      <Icon name="filter" fill="currentColor" width={12} height={12} />
+    </span>
+  {/if}
+  {#if canFilter}
+    <!-- The menu button joins this span with group 5 (React renders it for every non-system column). -->
+    <span
+      class="absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 {filterOpen
+        ? 'opacity-100'
+        : ''}"
+      style:background-color={headerBg}
+    >
+      <!-- Native stops: dnd-kit's sensors on the header would lift the column on a press or on Space (stopEvents). -->
+      <button
+        bind:this={filterButton}
+        {@attach stopEvents('pointerdown', 'keydown')}
+        type="button"
+        aria-label="{ui.grid.locale.filter} {label}"
+        aria-haspopup="dialog"
+        aria-expanded={filterOpen}
+        onclick={(e) => {
+          e.stopPropagation();
+          ui.setFilterOpenFor(filterOpen ? null : id);
+        }}
+        class="rounded p-0.5 hover:bg-dg-hover {filtered ? 'text-dg-accent' : 'text-dg-muted'}"
+      >
+        <Icon name="filter" fill={filtered ? 'currentColor' : 'none'} />
+      </button>
+    </span>
+  {/if}
   {#if column.getCanResize() && !isSystem}
     <ResizeHandle
       {header}
@@ -131,3 +173,12 @@
     />
   {/if}
 </div>
+<Popover
+  open={filterOpen}
+  anchor={filterButton}
+  container={ui.portal}
+  onClose={() => ui.setFilterOpenFor(null)}
+  label="{ui.grid.locale.filter} {label}"
+>
+  <ColumnFilter {column} />
+</Popover>

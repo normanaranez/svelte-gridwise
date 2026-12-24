@@ -33,7 +33,7 @@
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
   import { fitWidths } from './core/columnTree';
-  import { setGridUi, type ElementRef, type GridUiContextValue } from './components/GridContext';
+  import { setGridUi, type ElementRef, type GridUiContextValue, type MutableElementRef } from './components/GridContext';
   import type { ColumnLayout } from './components/layout';
   import Header from './components/Header/Header.svelte';
   import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.svelte';
@@ -41,6 +41,8 @@
   import Empty from './components/Overlay/Empty.svelte';
   import ErrorState from './components/Overlay/ErrorState.svelte';
   import Announcer from './components/Announcer.svelte';
+  import Toolbar from './components/Toolbar/Toolbar.svelte';
+  import FilterChips from './features/filter/FilterChips.svelte';
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
   import { countVisible } from './features/tree/treeData';
   import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
@@ -79,6 +81,7 @@
   const columnOverscan = $derived(props.columnOverscan ?? 2);
   const loadMoreThreshold = $derived(props.loadMoreThreshold ?? 10);
   const floatingFilters = $derived(props.floatingFilters ?? false);
+  const showToolbar = $derived(props.showToolbar ?? true);
   const classNames = $derived(props.classNames ?? {});
   const height = $derived(props.height ?? 480);
   const width = $derived(props.width ?? '100%');
@@ -130,9 +133,13 @@
       return scrollEl;
     },
   };
-  const searchRef: ElementRef<HTMLInputElement> = {
+  // GlobalSearch registers its input here (React's `ref={searchRef}`); the `/` shortcut focuses it (group 16).
+  const searchRef: MutableElementRef<HTMLInputElement> = {
     get current() {
       return searchEl;
+    },
+    set current(el) {
+      searchEl = el;
     },
   };
 
@@ -453,6 +460,9 @@
     get onRenderError() {
       return props.onRenderError;
     },
+    get getFilterOptions() {
+      return props.getFilterOptions;
+    },
   };
   setGridUi(ctx);
 
@@ -483,7 +493,10 @@
   class="dg-root relative flex flex-col overflow-hidden border border-dg-border {classNames.root ?? ''}"
   style={rootStyle}
 >
+  {#snippet defaultToolbar()}<Toolbar controls={props.toolbarControls} />{/snippet}
+  {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else if showToolbar}{@render defaultToolbar()}{/if}
   <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
+    <FilterChips />
     <div class="flex min-h-0 flex-1">
       <!-- The role is a grid or treegrid, both interactive; the checker can't see through the expression. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

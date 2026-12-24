@@ -9,8 +9,16 @@ const pages = ['/getting-started', '/spikes/column-dnd'];
 // attributes when a sortable attaches, on the client only (React's useSortable renders its attributes on the server:
 // a Phase 4 parity item, DECISIONS "Phase 1 spike results").
 const DND_CLIENT_ATTRS = / aria-(roledescription|describedby|grabbed|disabled)="[^"]*"/g;
+// Svelte's hydration also removes inputs' `value` attributes in an idle task, keeping the value as the property
+// (`remove_input_defaults`), so those attributes are dropped here and the values compared on their own.
+const INPUT_VALUE = /(<input\b[^>]*?) value="[^"]*"/g;
 const normalize = (html: string) =>
-  html.replace(/<!--[\s\S]*?-->/g, '').replace(DND_CLIENT_ATTRS, '').replace(/>\s+</g, '><').trim();
+  html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(DND_CLIENT_ATTRS, '')
+    .replace(INPUT_VALUE, '$1')
+    .replace(/>\s+</g, '><')
+    .trim();
 
 for (const path of pages) {
   test(`hydrates ${path} into the server-rendered DOM`, async ({ page, request }) => {
@@ -25,6 +33,11 @@ for (const path of pages) {
     const server = await page.evaluate((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('main')?.innerHTML ?? '', serverHtml);
     const live = await page.locator('main').innerHTML();
     expect(normalize(live)).toBe(normalize(server));
+    const serverValues = await page.evaluate(
+      (html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('main input')].map((i) => i.getAttribute('value') ?? ''),
+      serverHtml,
+    );
+    expect(await page.locator('main input').evaluateAll((els) => els.map((i) => (i as HTMLInputElement).value))).toEqual(serverValues);
     expect(errors).toEqual([]);
   });
 }

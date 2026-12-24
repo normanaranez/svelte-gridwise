@@ -1,7 +1,9 @@
 // Twin of React's DataGridBehaviour.test.tsx. The blocks land with their feature groups (Phase 4): alignment, the
-// CellErrorBoundary and RTL with group 1; the header menu alignment tests and header popovers with group 5 (menus);
-// sorting from the header with group 2 (here); global search with group 3 (FEATURE_PARITY §9).
-import { fireEvent, render, screen, within } from '@testing-library/svelte';
+// CellErrorBoundary and RTL with group 1; sorting from the header with group 2; global search and the filter popover
+// test of 'header popovers' with group 3; the header menu alignment tests and the menu tests of 'header popovers' with
+// group 5 (FEATURE_PARITY §9). React's fireEvent.change on an input is fireEvent.input (oninput).
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { DataGrid, renderSnippet, type GridColumnDef } from '../../src';
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
@@ -32,6 +34,8 @@ const columnText = (id: string) =>
   Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
     .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
     .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
+
+const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
 
 const getRowId = (r: Person) => r.id;
 
@@ -70,6 +74,21 @@ describe('alignment independence', () => {
 });
 
 /* ---------------------------- CellErrorBoundary ---------------------------- */
+
+describe('header popovers', () => {
+  // Same root cause as React's menu regression, for the column filter popover: a click inside it must not reach the
+  // header's onclick and sort the column.
+  it('clicking inside the column filter popover does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(5), getRowId, onSortChange });
+    await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
+    await userEvent.click(dialog);
+    expect(onSortChange).not.toHaveBeenCalled();
+  });
+});
+
+/* ---------------------------- cell error boundary -------------------------- */
 
 describe('CellErrorBoundary', () => {
   it('renders the fallback for a throwing cell while the rest of the grid renders', () => {
@@ -216,5 +235,65 @@ describe('sorting from the header', () => {
     await fireEvent.click(headerOf('name'));
     expect(onSortChange).not.toHaveBeenCalled();
     expect(headerOf('age')).not.toHaveAttribute('aria-sort');
+  });
+});
+
+/* ------------------------------ global search ----------------------------- */
+
+describe('global search', () => {
+  it('filters rows across columns after the debounce, and Escape clears it', async () => {
+    const onFilterChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(8), getRowId, onFilterChange });
+    expect(bodyRowCount()).toBe(8);
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+
+    await userEvent.type(search, 'berlin');
+    await waitFor(() => expect(bodyRowCount()).toBe(2));
+    expect(columnText('city')).toEqual(['Berlin', 'Berlin']);
+    expect(screen.getByText('2 of 8 rows')).toBeInTheDocument();
+    expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
+
+    await userEvent.type(search, '{Escape}');
+    expect(search).toHaveValue('');
+    await waitFor(() => expect(bodyRowCount()).toBe(8));
+  });
+
+  it('matches any column, e.g. a number', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(8), getRowId });
+    await userEvent.type(screen.getByRole('searchbox'), '27');
+    await waitFor(() => expect(bodyRowCount()).toBe(1));
+    expect(columnText('firstName')).toEqual(['First8']);
+  });
+
+  it('shows the empty state when nothing matches', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(8), getRowId, emptyState: createRawSnippet(() => ({ render: () => '<span>nothing here</span>' })) });
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+    expect(await screen.findByText('nothing here')).toBeInTheDocument();
+    expect(bodyRowCount()).toBe(0);
+  });
+
+  it('the clear button resets the search', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(8), getRowId, initialConfig: { globalFilter: 'tokyo' } });
+    expect(bodyRowCount()).toBe(2);
+    expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
+    expect(bodyRowCount()).toBe(8);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  // Regression (fixed): GlobalSearch commits through a 250ms debounce, but Escape (and the
+  // clear button) set the filter to '' immediately without cancelling the
+  // pending debounced commit. Typing and pressing Escape within 250ms clears
+  // the box, then the stale commit fires and re-applies the typed text: the
+  // search box fills back up with "berlin" and the rows are filtered again.
+  it('Escape right after typing is not undone by the pending debounced commit', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(8), getRowId });
+    const search = screen.getByRole('searchbox');
+    await fireEvent.input(search, { target: { value: 'berlin' } });
+    await fireEvent.keyDown(search, { key: 'Escape' });
+    expect(search).toHaveValue('');
+    await new Promise((r) => setTimeout(r, 400));
+    expect(search).toHaveValue('');
+    expect(bodyRowCount()).toBe(8);
   });
 });

@@ -15,13 +15,18 @@ export interface ElementRef<T extends HTMLElement> {
   readonly current: T | null;
 }
 
+/** An element a child component registers (React's `RefObject` passed down, e.g. the search input). */
+export interface MutableElementRef<T extends HTMLElement> {
+  current: T | null;
+}
+
 export interface GridUiContextValue<TData extends RowData = RowData> {
   grid: DataGridInstance<TData>;
   /** All of `<DataGrid>`'s props, including the UI-only ones `createDataGrid` doesn't take. */
   props: DataGridProps<TData>;
   rootRef: ElementRef<HTMLDivElement>;
   scrollRef: ElementRef<HTMLDivElement>;
-  searchRef: ElementRef<HTMLInputElement>;
+  searchRef: MutableElementRef<HTMLInputElement>;
   /** The grid's own portal element (inside the root, so theme variables apply). */
   portal: HTMLElement | null;
   layout: ColumnLayout<TData>;
@@ -47,6 +52,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
+  /** The app's server loader for set-filter values (`getFilterOptions`), used when the grid's data is on a server. */
+  getFilterOptions?: DataGridProps<TData>['getFilterOptions'];
 }
 
 const KEY = Symbol('dgGridUi');
