@@ -1,0 +1,235 @@
+// Twin of React's EditUndo.test.tsx.
+// React's ref is the component `render` returns and a sync `act` is `flushSync`; `useDataGrid` in `renderHook` is
+// `createDataGrid` in tests/renderHook.svelte.ts. Input `fireEvent.change` → `fireEvent.input`. React's `rerender`
+// with new JSX is Testing Library Svelte's `rerender` with the changed props.
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
+import { describe, expect, test, vi } from 'vitest';
+import { DataGrid, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src';
+import type { EditingInternal } from '../../src/features/editing/useCellEditing.svelte';
+import { createDataGrid } from '../../src/core/useDataGrid.svelte';
+import { act as hookAct, renderHook } from '../renderHook.svelte';
+
+interface Item {
+  id: string;
+  name: string;
+  price: number;
+}
+
+const items: Item[] = [
+  { id: 'a', name: 'Ada', price: 10 },
+  { id: 'b', name: 'Bob', price: 20 },
+];
+
+const columns: GridColumnDef<Item>[] = [
+  { accessorKey: 'name', header: 'Name', meta: { editable: true } },
+  { accessorKey: 'price', header: 'Price', meta: { dataType: 'number', editable: true } },
+];
+
+function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+  return render(DataGrid<Item>, { columns, data: items, getRowId: (r: Item) => r.id, height: 400, ...props }).component;
+}
+
+const cellEl = (rowId: string, colId: string) =>
+  document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+
+async function editCell(rowId: string, colId: string, text: string) {
+  const el = cellEl(rowId, colId);
+  await fireEvent.mouseDown(el);
+  await fireEvent.mouseUp(el);
+  await fireEvent.keyDown(screen.getByRole('grid'), { key: 'Enter' });
+  const input = await screen.findByRole('textbox', { name: /^Edit/ });
+  await fireEvent.input(input, { target: { value: text } });
+  await fireEvent.keyDown(input, { key: 'Enter' });
+  await waitFor(() => expect(screen.queryByRole('textbox', { name: /^Edit/ })).not.toBeInTheDocument());
+}
+
+const undoKey = () => fireEvent.keyDown(screen.getByRole('grid'), { key: 'z', ctrlKey: true });
+
+async function flush() {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
+
+describe('undo and redo of edits', () => {
+  test('Mod+Z undoes an edit through onCellEdit with source "undo"', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'Ada L.');
+    await undoKey();
+    await flush();
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'a', columnId: 'name', oldValue: 'Ada L.', newValue: 'Ada', source: 'undo' }));
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+  });
+
+  test('redo re-applies it with source "redo"', async () => {
+    const onCellEdit = vi.fn();
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'Ada L.');
+    flushSync(() => ref.undo());
+    await flush();
+    flushSync(() => ref.redo());
+    await flush();
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ oldValue: 'Ada', newValue: 'Ada L.', source: 'redo' }));
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada L.');
+  });
+
+  test('undo alternates correctly between an edit and a column resize', async () => {
+    const onCellEdit = vi.fn();
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'First');
+    flushSync(() => ref.setConfig({ columnSizing: { price: 222 } }));
+    await editCell('b', 'name', 'Second');
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('b', 'name')).toHaveTextContent('Bob');
+    expect(ref.getConfig().columnSizing.price).toBe(222);
+    flushSync(() => ref.undo());
+    await flush();
+    expect(ref.getConfig().columnSizing.price).not.toBe(222);
+    expect(cellEl('a', 'name')).toHaveTextContent('First');
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+    flushSync(() => ref.redo());
+    await flush();
+    expect(cellEl('a', 'name')).toHaveTextContent('First');
+    flushSync(() => ref.redo());
+    await flush();
+    expect(ref.getConfig().columnSizing.price).toBe(222);
+  });
+
+  test('a failed save leaves no undo step', async () => {
+    const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.newValue === 'Bad' ? Promise.reject(new Error('no')) : undefined));
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'Good');
+    await editCell('b', 'name', 'Bad');
+    await flush();
+    flushSync(() => ref.undo());
+    await flush();
+    // The failed edit is skipped: undo reverts the successful one.
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'a', newValue: 'Ada', source: 'undo' }));
+  });
+
+  test('a batch with one failed cell undoes only the cells that saved', async () => {
+    const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.rowId === 'b' && p.source !== 'undo' ? Promise.reject(new Error('no')) : undefined));
+    const h = renderHook(() => createDataGrid<Item>(() => ({ columns, data: items, getRowId: (r) => r.id, onCellEdit })));
+    const editing = () => h.result.current.editing as EditingInternal<Item>;
+    const batch: CellEditParams<Item>[] = [
+      { row: items[0] as Item, rowId: 'a', columnId: 'price', oldValue: 10, newValue: 11, source: 'paste' },
+      { row: items[1] as Item, rowId: 'b', columnId: 'price', oldValue: 20, newValue: 21, source: 'paste' },
+    ];
+    await hookAct(async () => {
+      await editing().applyBatch(batch, true);
+    });
+    onCellEdit.mockClear();
+    hookAct(() => editing().undo());
+    await flush();
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'a', columnId: 'price', newValue: 10, source: 'undo' }));
+  });
+
+  test('a failed undo save puts the step back', async () => {
+    let failUndo = true;
+    const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.source === 'undo' && failUndo ? Promise.reject(new Error('no')) : undefined));
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'Changed');
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('a', 'name')).toHaveTextContent('Changed');
+    failUndo = false;
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+  });
+
+  test('a new edit clears redo', async () => {
+    const onCellEdit = vi.fn();
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'One');
+    flushSync(() => ref.undo());
+    await flush();
+    await editCell('b', 'name', 'Two');
+    onCellEdit.mockClear();
+    flushSync(() => ref.redo());
+    await flush();
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+  });
+});
+
+
+describe('undo and redo: gone rows and partial failures (0.6)', () => {
+  test('undo skips a step whose rows are gone and undoes the one before, in one press', async () => {
+    const onCellEdit = vi.fn();
+    const { component: ref, rerender } = render(DataGrid<Item>, { columns, data: items, getRowId: (r: Item) => r.id, height: 400, onCellEdit });
+    await editCell('a', 'name', 'Ada L.');
+    await editCell('b', 'name', 'Bob L.');
+    await rerender({ data: [items[0]!] });
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'a', newValue: 'Ada', source: 'undo' }));
+  });
+
+  test('a partly failed undo puts back only the cells that failed', async () => {
+    let failName = true;
+    const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.source === 'undo' && p.columnId === 'name' && failName ? Promise.reject(new Error('no')) : undefined));
+    const ref = renderGrid({ onCellEdit, editMode: 'row' });
+    const name = cellEl('a', 'name');
+    await fireEvent.mouseDown(name);
+    await fireEvent.mouseUp(name);
+    await fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
+    await fireEvent.input(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Changed' } });
+    const price = screen.getByRole('textbox', { name: 'Edit Price' });
+    await fireEvent.input(price, { target: { value: '11' } });
+    await fireEvent.keyDown(price, { key: 'Enter' });
+    await flush();
+    flushSync(() => ref.undo());
+    await flush();
+    expect(cellEl('a', 'price')).toHaveTextContent('10');
+    expect(cellEl('a', 'name')).toHaveTextContent('Changed');
+    failName = false;
+    onCellEdit.mockClear();
+    flushSync(() => ref.undo());
+    await flush();
+    expect(onCellEdit.mock.calls.map(([p]) => p.columnId)).toEqual(['name']);
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+  });
+});
+
+describe('ref.canUndo (0.6)', () => {
+  test('is current right after undo and redo, before the grid re-renders', async () => {
+    const ref = renderGrid();
+    await editCell('a', 'name', 'Ada L.');
+    let afterUndo: boolean | undefined;
+    let afterRedo: boolean | undefined;
+    flushSync(() => {
+      ref.undo();
+      afterUndo = ref.canUndo();
+      ref.redo();
+      afterRedo = ref.canRedo();
+    });
+    expect(afterUndo).toBe(false);
+    expect(afterRedo).toBe(false);
+  });
+});
+
+describe('a failed redo after a newer edit (1.0)', () => {
+  test('does not come back: the newer edit cleared redo', async () => {
+    let rejectRedo: (e: Error) => void = () => undefined;
+    const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.source === 'redo' ? new Promise<void>((_, rej) => (rejectRedo = rej)) : undefined));
+    const ref = renderGrid({ onCellEdit });
+    await editCell('a', 'name', 'Ada L.');
+    flushSync(() => ref.undo());
+    await flush();
+    flushSync(() => ref.redo());
+    await flush();
+    await editCell('b', 'name', 'Bob L.');
+    await act(async () => rejectRedo(new Error('no')));
+    await flush();
+    expect(ref.canRedo()).toBe(false);
+  });
+});

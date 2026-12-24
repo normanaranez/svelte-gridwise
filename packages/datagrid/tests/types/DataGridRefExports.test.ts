@@ -33,6 +33,10 @@ test('the bind:this exports match DataGridRef', () => {
   expectTypeOf<Exports['openSidebar']>().toEqualTypeOf<Ref['openSidebar']>();
   expectTypeOf<Exports['closeSidebar']>().toEqualTypeOf<Ref['closeSidebar']>();
   expectTypeOf<Exports['exportData']>().toEqualTypeOf<Ref['exportData']>();
+  expectTypeOf<Exports['expandAll']>().toEqualTypeOf<Ref['expandAll']>();
+  expectTypeOf<Exports['collapseAll']>().toEqualTypeOf<Ref['collapseAll']>();
+  expectTypeOf<Exports['startEditing']>().toEqualTypeOf<Ref['startEditing']>();
+  expectTypeOf<Exports['stopEditing']>().toEqualTypeOf<Ref['stopEditing']>();
   // The component's exports type drops ViewsApi's `readonly` markers, so equality fails; each must still fit the other.
   expectTypeOf<Exports['views']>().toExtend<Ref['views']>();
   expectTypeOf<Ref['views']>().toExtend<Exports['views']>();

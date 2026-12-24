@@ -37,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
+  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
@@ -71,7 +71,10 @@
   import type { EditingInternal } from './features/editing/useCellEditing.svelte';
   import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.svelte';
   import { getFormatForDisplay } from '@tanstack/svelte-hotkeys';
-  import { resolveHotkeys } from './features/hotkeys/useGridHotkeys';
+  import { resolveHotkeys, useGridHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+  import { useFillHandle } from './features/fill/useFillHandle.svelte';
+  import { toggleGroupRow } from './features/grouping/toggleGroup';
+  import { TREE_COLUMN_ID } from './features/tree/treeData';
   import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
   import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.svelte';
   import { useWarnOnce } from './core/warnOnce.svelte';
@@ -543,6 +546,24 @@
   export function sizeColumnsToFit(): void {
     fitToWidth(true);
   }
+  // Master-detail panels join `expandAll`/`collapseAll` with group 11.
+  export function expandAll(): void {
+    if (grid.tree) grid.tree.expandAll();
+    else if (grid.grouped) table.toggleAllRowsExpanded(true);
+  }
+  export function collapseAll(): void {
+    if (grid.tree) grid.tree.collapseAll();
+    else if (grid.grouped) table.toggleAllRowsExpanded(false);
+  }
+  export function startEditing(rowId: string, columnId: string): void {
+    const row = grid.table.getPrePaginatedRowModel().rowsById[rowId];
+    if (!row || !editing.isEditable(row, columnId)) return;
+    table.setFocusedCell(rowId, columnId);
+    editing.start(rowId, columnId);
+  }
+  export function stopEditing(options?: { cancel?: boolean }): void {
+    editing.stop(options);
+  }
   export function openSidebar(tab?: SidebarTab): void {
     if (!untrack(() => sidebarEnabled)) return;
     sidebarOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -571,6 +592,307 @@
     const k = bindings[action as keyof typeof bindings];
     return k && props.hotkeys?.enabled !== false ? format(k as Parameters<typeof format>[0]) : undefined;
   };
+
+  /* ------------------------------- editing ------------------------------- */
+
+  const editing = grid.editing as EditingInternal<TData>;
+  let announcer = $state<Announcer | null>(null);
+
+  /** The next or previous editable cell in display order, wrapping across rows; null at the grid's ends. */
+  const nextEditable = (rowId: string, columnId: string, dir: 1 | -1, sameRow: boolean) => {
+    const rs = rows;
+    const cs = navColumns;
+    let r = rs.findIndex((x) => x.id === rowId);
+    let c = cs.findIndex((x) => x.id === columnId);
+    if (r < 0 || c < 0) return null;
+    for (let guard = 0; guard < rs.length * cs.length; guard++) {
+      c += dir;
+      if (c < 0 || c >= cs.length) {
+        if (sameRow) return null;
+        r += dir;
+        if (r < 0 || r >= rs.length) return null;
+        c = dir > 0 ? 0 : cs.length - 1;
+      }
+      const row = rs[r];
+      const col = cs[c];
+      if (row && col && editing.isEditable(row, col.id) && editing.editorOf(col.id) !== 'checkbox') return { rowId: row.id, columnId: col.id };
+    }
+    return null;
+  };
+
+  // After a commit closes an editor: move focus as Enter (down/up) or Tab (next/previous editable cell) would. The
+  // handler reads rows when it runs; the editing hook calls it with the rows React's closure would hold (the commit's
+  // result is applied after the move is decided), as Vue's port found.
+  $effect(() => {
+    editing.setAnnouncer((text) => announcer?.announce(text));
+    editing.setMoveHandler((move, from) => {
+      if (move === 'none') {
+        // Closed from code (stopEditing) while the editor had focus: keep the user's place. A blur to elsewhere
+        // leaves focus where the user put it.
+        if (scrollEl?.contains(document.activeElement)) {
+          focusCell(from.rowId, from.columnId, Math.max(0, rows.findIndex((x) => x.id === from.rowId)));
+        }
+        return;
+      }
+      if (move === 'down' || move === 'up') {
+        const rs = rows;
+        const i = rs.findIndex((x) => x.id === from.rowId);
+        const target = rs[i + (move === 'down' ? 1 : -1)];
+        focusCell(target && !isServerNode(target.original) ? target.id : from.rowId, from.columnId);
+        return;
+      }
+      const next = nextEditable(from.rowId, from.columnId, move === 'next' ? 1 : -1, false);
+      if (!next) {
+        focusCell(from.rowId, from.columnId);
+        return;
+      }
+      keyboardNav = true;
+      table.setFocusedCell(next.rowId, next.columnId);
+      editing.start(next.rowId, next.columnId);
+    });
+    return () => {
+      editing.setMoveHandler(null);
+      editing.setAnnouncer(null);
+    };
+  });
+
+  const moveRowEditor = (rowId: string, columnId: string, move: 'next' | 'previous') => {
+    const next = nextEditable(rowId, columnId, move === 'next' ? 1 : -1, true);
+    if (!next) return;
+    table.setFocusedCell(next.rowId, next.columnId);
+    editing.start(next.rowId, next.columnId);
+  };
+
+  // Typing a printable character on an editable cell starts editing with it. Capture phase, so it runs before the
+  // grid's shortcuts (a key bound to a shortcut still types into the cell).
+  $effect(() => {
+    const el = scrollEl;
+    if (!el || !editing.hasEditableColumns) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      // Only keys aimed at the grid or a cell: an open editor, detail panels and header controls keep theirs.
+      if (!isGridTarget(e.target, el) || editing.active) return;
+      const f = table.getFocusedCell();
+      if (!f || !editing.isEditable(f.row, f.column.id)) return;
+      const editor = editing.editorOf(f.column.id);
+      if (editor === 'checkbox') return;
+      e.preventDefault();
+      e.stopPropagation();
+      editing.start(f.row.id, f.column.id, editor === 'select' ? undefined : e.key);
+    };
+    el.addEventListener('keydown', onKeyDown, true);
+    return () => el.removeEventListener('keydown', onKeyDown, true);
+  });
+
+  // Paste uses the browser's own paste event (Mod+V, Edit menu, context menu), so it needs no clipboard permission.
+  // Its binding can only be turned off.
+  const pasteBinding = $derived(props.hotkeys?.bindings?.paste);
+  const pasteEnabled = $derived(props.hotkeys?.enabled !== false && pasteBinding !== null);
+  useWarnOnce(
+    () => pasteBinding !== undefined && pasteBinding !== null && pasteBinding !== 'Mod+V',
+    "[svelte-gridwise] hotkeys.bindings.paste can only be null (paste off). Paste follows the browser's paste shortcut.",
+  );
+  $effect(() => {
+    const el = scrollEl;
+    if (!el || !editing.hasEditableColumns || !pasteEnabled) return;
+    const onPaste = (e: ClipboardEvent) => {
+      if (!isGridTarget(e.target, el) || editing.active) return;
+      const text = e.clipboardData?.getData('text/plain');
+      if (!text) return;
+      e.preventDefault();
+      editing.paste(text);
+    };
+    el.addEventListener('paste', onPaste);
+    return () => el.removeEventListener('paste', onPaste);
+  });
+
+  const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+  const fillDown = () => {
+    const filled = editing.fillDown();
+    const c = filled && editing.getRangeContext();
+    const first = c && filled && c.rows[filled.minRowIndex];
+    const last = c && filled && c.rows[filled.maxRowIndex];
+    const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+    const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+    if (first && last && firstColumn && lastColumn) {
+      table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+    }
+  };
+
+  /* ----------------------------- navigation ------------------------------ */
+
+  const navigate = (key: NavigationKey, extend: boolean) => {
+    keyboardNav = true;
+    const swap = (d: 'left' | 'right') => (isRtl ? (d === 'left' ? 'right' : 'left') : d);
+    const focusedNow = table.getFocusedCell();
+    if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
+      if (!focusedNow) return;
+      const { row, column } = focusedNow;
+      if (key === 'activate' && grid.isGroupRow(row)) {
+        toggleGroupRow(row);
+        return;
+      }
+      if (key === 'escape') {
+        editing.clearError(row.id, column.id);
+        return;
+      }
+      // Backspace with a multi-cell range clears it (Macs have no Delete key).
+      if (key === 'editEmpty' && table.getSelectedCellCount() > 1) {
+        editing.clear();
+        return;
+      }
+      if (!editing.isEditable(row, column.id)) return;
+      if (editing.editorOf(column.id) === 'checkbox') {
+        if (key === 'activate') editing.toggle(row.id, column.id);
+        return;
+      }
+      editing.start(row.id, column.id, key === 'editEmpty' ? '' : undefined);
+      return;
+    }
+    // Grouped rows: on a group row (any column) → expands and ← collapses or goes to the parent group;
+    // ← on a data row's first column focuses its group row.
+    if (grid.grouped && !extend && focusedNow && (key === 'left' || key === 'right')) {
+      const row = focusedNow.row;
+      const forward = key === 'right';
+      const parent = row.getParentRow();
+      if (grid.isGroupRow(row)) {
+        if (forward !== row.getIsExpanded()) {
+          toggleGroupRow(row, forward);
+          return;
+        }
+        if (!forward && parent) {
+          table.setFocusedCell(parent.id, focusedNow.column.id);
+          return;
+        }
+        if (!forward) return;
+      } else if (!forward && parent && grid.isGroupRow(parent) && focusedNow.column.id === navColumns[0]?.id) {
+        table.setFocusedCell(parent.id, focusedNow.column.id);
+        return;
+      }
+    }
+    if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
+      const dir = key === 'left' || key === 'right' ? swap(key) : key;
+      // Tree data: on the tree column, → expands and ← collapses (or goes to the parent).
+      const focused = table.getFocusedCell();
+      if (!extend && focused && focused.column.id === TREE_COLUMN_ID && (key === 'left' || key === 'right')) {
+        const row = focused.row;
+        const forward = key === 'right';
+        if (forward && row.getCanExpand() && !row.getIsExpanded()) {
+          row.toggleExpanded(true);
+          return;
+        }
+        if (!forward && row.getCanExpand() && row.getIsExpanded()) {
+          row.toggleExpanded(false);
+          return;
+        }
+        const parent = row.getParentRow();
+        if (!forward && parent) {
+          table.setFocusedCell(parent.id, TREE_COLUMN_ID);
+          return;
+        }
+      }
+      if (!table.getFocusedCell()) {
+        const r = rows[0];
+        const c = navColumns[0];
+        if (r && c) table.setFocusedCell(r.id, c.id);
+        return;
+      }
+      if (extend) table.extendCellSelection(dir);
+      else table.moveCellSelection(dir);
+      return;
+    }
+    const cur = table.getFocusedCell();
+    const rs = rows;
+    const cs = navColumns;
+    const rowIndex = cur ? rs.findIndex((r) => r.id === cur.row.id) : 0;
+    const colId = cur?.column.id ?? cs[0]?.id;
+    const page = Math.max(1, Math.floor((scrollEl?.clientHeight ?? 400) / rowHeight) - headerRowCount);
+    let r = rowIndex;
+    let c = colId;
+    if (key === 'home') c = cs[0]?.id;
+    else if (key === 'end') c = cs[cs.length - 1]?.id;
+    else if (key === 'pageUp') r = Math.max(0, rowIndex - page);
+    else if (key === 'pageDown') r = Math.min(rs.length - 1, rowIndex + page);
+    else if (key === 'gridStart') {
+      r = 0;
+      c = cs[0]?.id;
+    } else if (key === 'gridEnd') {
+      r = rs.length - 1;
+      c = cs[cs.length - 1]?.id;
+    }
+    const row = rs[r];
+    if (row && c) table.setFocusedCell(row.id, c);
+  };
+
+  /** Column the keyboard is on: the focused header or the focused cell. */
+  const getFocusedColumnId = (): string | null => {
+    const active = document.activeElement as HTMLElement | null;
+    const header = active?.closest<HTMLElement>('[role="columnheader"][data-col-id]');
+    if (header && rootEl?.contains(header)) return header.dataset.colId ?? null;
+    return table.getFocusedCell()?.column.id ?? null;
+  };
+  const alignFocused = (align: 'left' | 'center' | 'right') => {
+    const id = getFocusedColumnId();
+    if (!id) return;
+    const isHeader = !!(document.activeElement as HTMLElement | null)?.closest('[role="columnheader"]');
+    const isGroup = (grid.columnIndex.get(id)?.children.length ?? 0) > 0;
+    grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
+  };
+
+  // Which actions exist only changes with these flags, so the hotkey definitions re-register only then; each
+  // callback reads the latest handler when it runs.
+  const editable = $derived(editing.hasEditableColumns);
+  const fillOn = $derived(editable && !!props.fillHandle);
+  const actions: Partial<Record<GridHotkeyAction, () => void>> = {
+    copy: () => void copySelection(),
+    clearCells: () => editing.clear(),
+    fillDown,
+    selectAll: () => table.selectAllCells(),
+    toggleRowSelection: () => {
+      const f = table.getFocusedCell();
+      if (!f) return;
+      // Space on an editable checkbox cell flips the value instead.
+      if (editing.isEditable(f.row, f.column.id) && editing.editorOf(f.column.id) === 'checkbox') {
+        editing.toggle(f.row.id, f.column.id);
+        return;
+      }
+      grid.selection.toggle(f.row.id, rows.findIndex((r) => r.id === f.row.id));
+    },
+    focusSearch: () => searchRef.current?.focus(),
+    openFilter: () => {
+      const id = getFocusedColumnId();
+      if (id) filterOpenFor = id;
+    },
+    alignLeft: () => alignFocused('left'),
+    alignCenter: () => alignFocused('center'),
+    alignRight: () => alignFocused('right'),
+    cyclePin: () => {
+      const id = getFocusedColumnId();
+      if (id) grid.actions.cyclePin(id);
+    },
+    toggleSidebar: () => {
+      if (sidebarEnabled) grid.actions.toggleSidebar();
+    },
+    undo: () => grid.history.undo(),
+    redo: () => grid.history.redo(),
+    export: () => (exportMenuOpen = true),
+    toggleExpand: () => {
+      const f = table.getFocusedCell();
+      if (!f) return;
+      if (grid.isGroupRow(f.row)) toggleGroupRow(f.row);
+      else if (props.treeData && f.row.getCanExpand()) f.row.toggleExpanded();
+      // Master-detail rows join with group 11.
+    },
+  };
+  const hotkeys = useGridHotkeys(
+    () => props.hotkeys,
+    () => ({
+      navigate,
+      editable,
+      actions: editable ? (fillOn ? actions : { ...actions, fillDown: undefined }) : { ...actions, clearCells: undefined, fillDown: undefined },
+    }),
+    () => scrollEl,
+  );
 
   /* -------------------------------- export ------------------------------- */
 
@@ -734,6 +1056,8 @@
     autosize,
     sizeColumnsToFit: () => fitToWidth(true),
     focusCell,
+    moveRowEditor,
+    fill,
     get onRenderError() {
       return props.onRenderError;
     },
@@ -776,7 +1100,6 @@
   const showSidebar = $derived(sidebarEnabled && !!grid.config.sidebarOpen);
   const sidebarLeft = $derived(props.sidebar?.position === 'left');
   const isEmpty = $derived(!isInitialLoading && rows.length === 0 && data.status !== 'error');
-  const editing = grid.editing as EditingInternal<TData>;
   const showAnnouncer = $derived(editing.hasEditableColumns || !!props.rowDrag);
 
   const onfocusin = (e: FocusEvent) => {
@@ -793,6 +1116,7 @@
 
 <div
   bind:this={rootEl}
+  {@attach hotkeys.root}
   {...dirAttribute}
   data-dg-mode={colorMode}
   data-dg-theme={theme.name}
@@ -837,6 +1161,7 @@
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
         bind:this={scrollEl}
+        {@attach hotkeys.body}
         role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
         tabindex={focusedKey ? -1 : 0}
         aria-label={props['aria-label'] ?? grid.locale.grid}
@@ -891,7 +1216,7 @@
       {data.status === 'loadingMore' ? grid.locale.loadingMore : ''}{grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : ''}
     </span>
   </div>
-  {#if showAnnouncer}<Announcer />{/if}
+  {#if showAnnouncer}<Announcer bind:this={announcer} />{/if}
   <div bind:this={portalEl}></div>
   <CellMenu target={cellMenu} onClose={() => (cellMenu = null)} />
 </div>

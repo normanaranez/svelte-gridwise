@@ -1,0 +1,390 @@
+// Twin of React's CellEditing.test.tsx.
+// Not here yet: the two shortcuts-dialog tests ('lists the editing keys…', 'leaves editing keys out…') land with hotkeys (group 16).
+// React's ref is the component `render` returns (exports used through bind:this) and a sync `act` is `flushSync`.
+// Input `fireEvent.change` → `fireEvent.input` (Svelte's oninput); a <select> keeps `fireEvent.change` (onchange).
+// `fireEvent.blur` → `fireEvent.focusOut` (the editor listens with onfocusout, React's bubbling onBlur).
+// The JSX `Stars` editor is fixtures/StarsEditor.svelte; the `useDataGrid` probe is `renderHook(createDataGrid)`.
+import { act as tlAct, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
+import { describe, expect, test, vi } from 'vitest';
+import { DataGrid, createDataGrid, type DataGridProps, type GridColumnDef } from '../../src';
+import { act as hookAct, renderHook } from '../renderHook.svelte';
+import StarsEditor from './fixtures/StarsEditor.svelte';
+
+interface Item {
+  id: string;
+  sku: string;
+  name: string;
+  price: number;
+  status: string;
+  active: boolean;
+  due: string | Date;
+}
+
+const items: Item[] = [
+  { id: 'a', sku: 'A-1', name: 'Ada', price: 10, status: 'open', active: true, due: '2026-01-02' },
+  { id: 'b', sku: 'B-1', name: 'Bob', price: 20, status: 'done', active: false, due: '2026-02-03' },
+  { id: 'c', sku: 'C-1', name: 'Cy', price: 30, status: 'open', active: true, due: '2026-03-04' },
+];
+
+const columns: GridColumnDef<Item>[] = [
+  { accessorKey: 'sku', header: 'SKU' },
+  { accessorKey: 'name', header: 'Name', meta: { editable: true } },
+  { accessorKey: 'price', header: 'Price', meta: { dataType: 'number', editable: true } },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    meta: { editable: true, editor: 'select', editorOptions: [{ label: 'Open', value: 'open' }, { label: 'Done', value: 'done' }] },
+  },
+  { accessorKey: 'active', header: 'Active', meta: { dataType: 'boolean', editable: true } },
+  { accessorKey: 'due', header: 'Due', meta: { dataType: 'date', editable: true } },
+];
+
+type Props = Partial<DataGridProps<Item>>;
+
+function renderGrid(props: Props = {}) {
+  const utils = render(DataGrid<Item>, { columns, data: items, getRowId: (r: Item) => r.id, height: 400, ...props });
+  const ref = utils.component;
+  return { ref, ...utils };
+}
+
+const cellEl = (rowId: string, colId: string) =>
+  document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+const grid = () => screen.getByRole('grid');
+async function focus(rowId: string, colId: string) {
+  const el = cellEl(rowId, colId);
+  await fireEvent.mouseDown(el);
+  await fireEvent.mouseUp(el);
+  return el;
+}
+const key = (k: string, init: Partial<KeyboardEventInit> = {}) => fireEvent.keyDown(grid(), { key: k, ...init });
+const announcer = () => document.querySelector('.dg-sr[role="status"]');
+// React's async `act` keeps flushing (a task at a time) until its queue is empty, so a rejected save has settled
+// when it returns; Testing Library Svelte's `act` waits only one tick. Wait a task too.
+const act = (fn: () => Promise<unknown>) => tlAct(async () => {
+  await fn();
+  await new Promise((r) => setTimeout(r, 0));
+});
+
+describe('cell editing', () => {
+  test('Enter opens a text editor named "Edit Name" with the current value', async () => {
+    renderGrid();
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    expect(input).toHaveValue('Ada');
+    await waitFor(() => expect(input).toHaveFocus());
+  });
+
+  test('F2 and double-click open the editor; non-editable cells ignore them', async () => {
+    renderGrid();
+    await focus('a', 'sku');
+    await key('F2');
+    await fireEvent.doubleClick(cellEl('a', 'sku'));
+    expect(screen.queryByRole('textbox', { name: /^Edit/ })).not.toBeInTheDocument();
+    await focus('a', 'name');
+    await key('F2');
+    expect(await screen.findByRole('textbox', { name: 'Edit Name' })).toBeInTheDocument();
+    await fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit Name' }), { key: 'Escape' });
+    await fireEvent.doubleClick(cellEl('b', 'price'));
+    expect(await screen.findByRole('textbox', { name: 'Edit Price' })).toHaveValue('20');
+  });
+
+  test('typing a character opens the editor with that character', async () => {
+    renderGrid();
+    const el = await focus('a', 'name');
+    await fireEvent.keyDown(el, { key: 'Z' });
+    expect(await screen.findByRole('textbox', { name: 'Edit Name' })).toHaveValue('Z');
+  });
+
+  test('Backspace opens the editor empty', async () => {
+    renderGrid();
+    await focus('a', 'name');
+    await key('Backspace');
+    expect(await screen.findByRole('textbox', { name: 'Edit Name' })).toHaveValue('');
+  });
+
+  test('Enter commits and moves down; Shift+Enter moves up', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'Ada L.' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'a', columnId: 'name', newValue: 'Ada L.', source: 'editor' }));
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada L.');
+    await waitFor(() => expect(cellEl('b', 'name')).toHaveFocus());
+    await key('Enter');
+    const second = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.keyDown(second, { key: 'Enter', shiftKey: true });
+    await waitFor(() => expect(cellEl('a', 'name')).toHaveFocus());
+  });
+
+  test('Tab commits and opens the next editable cell, wrapping to the next row', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await focus('a', 'due');
+    await key('Enter');
+    const date = await screen.findByLabelText('Edit Due');
+    await fireEvent.input(date, { target: { value: '2026-05-06' } });
+    await fireEvent.keyDown(date, { key: 'Tab' });
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'a', columnId: 'due', newValue: '2026-05-06' }));
+    // The next editable (non-checkbox) cell is the first one of row b.
+    const next = await screen.findByRole('textbox', { name: 'Edit Name' });
+    expect(next.closest('[data-row-id]')).toHaveAttribute('data-row-id', 'b');
+    await fireEvent.keyDown(next, { key: 'Tab', shiftKey: true });
+    expect(await screen.findByLabelText('Edit Due')).toBeInTheDocument();
+  });
+
+  test('Escape cancels and keeps the old value', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'Nope' } });
+    await fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: 'Edit Name' })).not.toBeInTheDocument();
+    expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+    expect(onCellEdit).not.toHaveBeenCalled();
+    await waitFor(() => expect(cellEl('a', 'name')).toHaveFocus());
+  });
+
+  test('blur commits', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'Blurred' } });
+    await fireEvent.focusOut(input, { relatedTarget: document.body });
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 'Blurred' }));
+  });
+
+  test('the number editor shows the locale decimal and rejects text with an invalid value error', async () => {
+    const onCellEdit = vi.fn();
+    const decimal: Item[] = items.map((i) => (i.id === 'a' ? { ...i, price: 10.5 } : i));
+    renderGrid({ onCellEdit, data: decimal, locale: { code: 'de' } });
+    await focus('a', 'price');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Price' });
+    expect(input).toHaveValue('10,5');
+    await fireEvent.input(input, { target: { value: 'abc' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Invalid value');
+    await fireEvent.input(input, { target: { value: '12,25' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 12.25 }));
+  });
+
+  test('the date editor keeps Date values as Date', async () => {
+    const onCellEdit = vi.fn();
+    const dated: Item[] = items.map((i) => ({ ...i, due: new Date(2026, 0, 2) }));
+    renderGrid({ onCellEdit, data: dated });
+    await focus('a', 'due');
+    await key('Enter');
+    const input = await screen.findByLabelText('Edit Due');
+    expect(input).toHaveValue('2026-01-02');
+    await fireEvent.input(input, { target: { value: '2026-07-08' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    const value = onCellEdit.mock.calls[0]?.[0].newValue as Date;
+    expect(value).toBeInstanceOf(Date);
+    expect([value.getFullYear(), value.getMonth(), value.getDate()]).toEqual([2026, 6, 8]);
+  });
+
+  test('the select editor commits the chosen option value', async () => {
+    const onCellEdit = vi.fn();
+    renderGrid({ onCellEdit });
+    await focus('a', 'status');
+    await key('Enter');
+    const select = await screen.findByRole('combobox', { name: 'Edit Status' });
+    await fireEvent.change(select, { target: { value: '1' } });
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ columnId: 'status', oldValue: 'open', newValue: 'done' }));
+    expect(screen.queryByRole('combobox', { name: 'Edit Status' })).not.toBeInTheDocument();
+  });
+
+  test('Space and click toggle a checkbox cell; Space elsewhere still toggles row selection', async () => {
+    const onCellEdit = vi.fn();
+    const onSelectionChange = vi.fn();
+    renderGrid({ onCellEdit, onSelectionChange, selectionMode: 'multiple', checkboxSelection: false });
+    await focus('a', 'active');
+    await key(' ');
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'a', columnId: 'active', newValue: false }));
+    await fireEvent.click(screen.getAllByRole('checkbox', { name: 'Edit Active' })[1]!);
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'b', newValue: true }));
+    onSelectionChange.mockClear();
+    await focus('c', 'name');
+    await key(' ');
+    expect(onSelectionChange).toHaveBeenCalled();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  test('a custom editor gets CellEditorProps and can commit with a move', async () => {
+    const onCellEdit = vi.fn();
+    const cols: GridColumnDef<Item>[] = [{ accessorKey: 'price', header: 'Price', meta: { dataType: 'number', editable: true, editor: StarsEditor } }];
+    renderGrid({ onCellEdit, columns: cols });
+    await focus('a', 'price');
+    await key('Enter');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Price' }));
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 11 }));
+    await waitFor(() => expect(cellEl('b', 'price')).toHaveFocus());
+  });
+
+  test('a validation error shows under the editor, is linked by aria-describedby and announced', async () => {
+    const cols: GridColumnDef<Item>[] = [
+      { accessorKey: 'name', header: 'Name', meta: { editable: true, validate: (v) => (v ? null : 'Name is required') } },
+    ];
+    renderGrid({ columns: cols });
+    await focus('a', 'name');
+    await key('Backspace');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(input).toHaveAccessibleDescription('Name is required');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Invalid value: Name is required'));
+  });
+
+  test('a saving cell is aria-busy and a failed save shows the error icon and announces it', async () => {
+    let reject!: (e: unknown) => void;
+    renderGrid({ onCellEdit: () => new Promise<void>((_, r) => (reject = r)) });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'X' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(cellEl('a', 'name')).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Saving…'));
+    await act(async () => reject(new Error('Server said no')));
+    const cell = cellEl('a', 'name');
+    expect(cell).not.toHaveAttribute('aria-busy');
+    expect(cell).toHaveAttribute('aria-invalid', 'true');
+    expect(cell).toHaveTextContent('Ada');
+    expect(screen.getByRole('img', { name: 'Server said no' })).toBeInTheDocument();
+    await waitFor(() => expect(announcer()).toHaveTextContent('Server said no'));
+  });
+
+  test('Escape on a cell with a save error clears the error', async () => {
+    renderGrid({ onCellEdit: () => Promise.reject(new Error('Nope')) });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'X' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(await screen.findByRole('img', { name: 'Nope' })).toBeInTheDocument();
+    await focus('a', 'name');
+    await key('Escape');
+    expect(screen.queryByRole('img', { name: 'Nope' })).not.toBeInTheDocument();
+  });
+
+  test('Enter on a group row still toggles the group', async () => {
+    renderGrid({ showGroupPanel: true, initialConfig: { grouping: ['status'] } });
+    const groupCell = screen.getAllByRole('gridcell').find((c) => c.textContent?.includes('open'))!;
+    await fireEvent.mouseDown(groupCell);
+    await fireEvent.mouseUp(groupCell);
+    const row = groupCell.closest('[role="row"]')!;
+    const before = row.getAttribute('aria-expanded');
+    await fireEvent.keyDown(screen.getByRole('treegrid'), { key: 'Enter' });
+    expect(row.getAttribute('aria-expanded')).not.toBe(before);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  test('a grid without editable columns renders no editor, announcer or edit attributes', async () => {
+    const plain = columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) as GridColumnDef<Item>[];
+    renderGrid({ columns: plain });
+    await focus('a', 'name');
+    await key('Enter');
+    await fireEvent.keyDown(cellEl('a', 'name'), { key: 'Z' });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(announcer()).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /^Edit/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-editing],[data-edit-status],[data-edit-error]')).toBeNull();
+  });
+
+  test('ref.startEditing and ref.stopEditing({ cancel: true }) open and discard an editor', async () => {
+    const onCellEdit = vi.fn();
+    const { ref } = renderGrid({ onCellEdit });
+    flushSync(() => ref.startEditing('b', 'name'));
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    expect(input).toHaveValue('Bob');
+    await fireEvent.input(input, { target: { value: 'Discard me' } });
+    flushSync(() => ref.stopEditing({ cancel: true }));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(onCellEdit).not.toHaveBeenCalled();
+    flushSync(() => ref.startEditing('b', 'name'));
+    await fireEvent.input(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Kept' } });
+    flushSync(() => ref.stopEditing());
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 'Kept' }));
+  });
+});
+
+describe('checkbox columns with a custom cell (0.6)', () => {
+  interface Flag {
+    id: string;
+    on: boolean;
+  }
+  const flagColumns: GridColumnDef<Flag>[] = [
+    { accessorKey: 'on', header: 'On', cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'), meta: { dataType: 'boolean', editable: true, editor: 'checkbox' } },
+  ];
+
+  test('double-click toggles the value instead of opening an editor you cannot see', async () => {
+    const onCellEdit = vi.fn();
+    render(DataGrid<Flag>, { columns: flagColumns, data: [{ id: 'x', on: false }], getRowId: (r: Flag) => r.id, height: 300, onCellEdit });
+    const cell = document.querySelector<HTMLElement>('[data-row-id="x"] [role="gridcell"][data-col-id="on"]')!;
+    await fireEvent.doubleClick(cell);
+    await waitFor(() => expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'x', oldValue: false, newValue: true })));
+    expect(document.querySelector('[data-editing]')).toBeNull();
+    expect(cell).toHaveTextContent('Yes');
+  });
+
+  // React renders a `Probe` component calling useDataGrid; the twin uses renderHook(createDataGrid).
+  test('starting an edit on a checkbox column opens nothing in cell mode', () => {
+    const h = renderHook(() => createDataGrid<Flag>(() => ({ columns: flagColumns, data: [{ id: 'x', on: false }], getRowId: (r) => r.id })));
+    hookAct(() => h.result.current.editing.start('x', 'on'));
+    expect(h.result.current.editing.active).toBeNull();
+  });
+});
+
+describe('starting an edit from code while another editor has focus (0.6)', () => {
+  test('ref.startEditing saves the open editor and focus lands in the new one', async () => {
+    const onCellEdit = vi.fn();
+    const { ref } = renderGrid({ onCellEdit });
+    await focus('a', 'name');
+    await key('Enter');
+    const first = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await waitFor(() => expect(first).toHaveFocus());
+    await fireEvent.input(first, { target: { value: 'Ada L.' } });
+    flushSync(() => ref.startEditing('b', 'name'));
+    await waitFor(() => expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'a', newValue: 'Ada L.' })));
+    const second = document.querySelector<HTMLElement>('[data-row-id="b"] [role="gridcell"][data-col-id="name"] input')!;
+    await waitFor(() => expect(second).toHaveFocus());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(second).toHaveFocus();
+    expect(cellEl('b', 'name')).toHaveAttribute('data-focused');
+    expect(cellEl('a', 'name')).not.toHaveAttribute('data-focused');
+  });
+});
+
+describe('row model rebuilds (0.6)', () => {
+  test('a save going from "saving" to "saved" does not rebuild the rows again', async () => {
+    let reads = 0;
+    const counted: GridColumnDef<Item>[] = [
+      { id: 'skuCount', header: 'SKU', accessorFn: (r) => (reads++, r.sku) },
+      { accessorKey: 'name', header: 'Name', meta: { editable: true } },
+    ];
+    let finish: () => void = () => undefined;
+    const onCellEdit = vi.fn(() => new Promise<void>((r) => (finish = r)));
+    renderGrid({ columns: counted, onCellEdit });
+    await focus('a', 'name');
+    await key('Enter');
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    await fireEvent.input(input, { target: { value: 'Ada L.' } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(cellEl('a', 'name')).toHaveAttribute('data-edit-status', 'saving'));
+    const before = reads;
+    await act(async () => finish());
+    await waitFor(() => expect(cellEl('a', 'name')).not.toHaveAttribute('data-edit-status'));
+    expect(reads - before).toBe(0);
+  });
+});

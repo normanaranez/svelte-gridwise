@@ -121,11 +121,11 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `onPaginationChange` | `(state: PaginationState) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedTopRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedBottomRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`CellMenu.test.ts` 9/11, `Menus.test.ts`, `Export.test.ts`; the Shift+F10 twin with group 16, group rows with 9) |
+| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (`CellMenu.test.ts` 10/11, `Menus.test.ts`, `Export.test.ts`; group rows with 9) |
 | `rowDrag` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `fillHandle` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `fillHandle` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`FillHandle.test.ts`; `EditingUi.test.ts` class slot) |
 | `loadMoreThreshold` | `number` |  | 10 | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `getRowId` | `(row: TData, index: number) => string` | ✔ |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `manualSorting` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
@@ -160,7 +160,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `configVersion` | `number` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: 'runs migrate on a config stored under an older configVersion') |
 | `migrate` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `views` | `GridView[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ViewsPanel.test.ts`: 'built-in views can be duplicated…'; `SidebarTabs.test.ts` Views button) |
-| `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (registered in group 8 with the editing keys: `useGridHotkeys` attachments, D36; per-action twins and `enabled: false` with hotkeys, group 16) |
 | `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
 | `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
@@ -180,9 +180,9 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `loadingState` | `ReactNode` |  |  | snippet prop `loadingState?: Snippet` (`Snippet` or string, Q2) | `src/DataGrid.svelte` | ☐ todo |
 | `errorState` | `(error: unknown, retry: () => void) => ReactNode` |  |  | snippet prop `errorState?: Snippet<[error: unknown, retry: () => void]>` | `src/DataGrid.svelte` | ☐ todo |
 | `toolbar` | `(defaultToolbar: ReactNode) => ReactNode` |  |  | snippet prop `toolbar?: Snippet<[defaultToolbar: Snippet]>` | `src/DataGrid.svelte` | ☑ done + tested (`Toolbar.test.ts` wraps the default toolbar) |
-| `onCellEdit` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
-| `onCellsEdit` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
-| `editMode` | `'cell' \| 'row'` |  | 'cell' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `onCellEdit` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done (`CellEditing.test.ts`, `RowEditing.test.ts`, `EditingReviewFixes.test.ts`) |
+| `onCellsEdit` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done (`PasteClear.test.ts`, `FillHandle.test.ts`) |
+| `editMode` | `'cell' \| 'row'` |  | 'cell' | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`RowEditing.test.ts` 11/11) |
 | `renderDetail` | `(row: GridRow<TData>) => ReactNode` |  |  | snippet prop `renderDetail?: Snippet<[row: GridRow<TData>]>` | `src/DataGrid.svelte` | ☐ todo |
 | `hasDetail` | `BivariantFn<[row: TData], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `detailHeight` | `'auto' \| number` |  | 'auto' | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
@@ -230,11 +230,11 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | `export function scrollToRow` | `src/DataGrid.svelte` | ☐ todo |
 | `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | `export function refresh` | `src/DataGrid.svelte` | ☐ todo |
 | `focus` | `() => void` | Moves keyboard focus to the grid. | `export function focus` | `src/DataGrid.svelte` | ☐ todo |
-| `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | `export function expandAll` | `src/DataGrid.svelte` | ☐ todo |
-| `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | `export function collapseAll` | `src/DataGrid.svelte` | ☐ todo |
+| `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | `export function expandAll` | `src/DataGrid.svelte` | ◐ in progress (tree data: `EditingDataModes.test.ts`; row groups with 9, detail panels with 11) |
+| `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | `export function collapseAll` | `src/DataGrid.svelte` | ◐ in progress (implemented for tree data and row groups; tested with 9/10; detail panels with 11) |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | `export function setDetailExpanded` | `src/DataGrid.svelte` | ☐ todo |
-| `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | `export function startEditing` | `src/DataGrid.svelte` | ☐ todo |
-| `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | `export function stopEditing` | `src/DataGrid.svelte` | ☐ todo |
+| `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | `export function startEditing` | `src/DataGrid.svelte` | ☑ done (`CellEditing.test.ts`: 'ref.startEditing and ref.stopEditing…') |
+| `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | `export function stopEditing` | `src/DataGrid.svelte` | ☑ done (`CellEditing.test.ts`: 'ref.startEditing and ref.stopEditing…'; `EditingDataModes.test.ts`) |
 
 ### 2.3 Column meta (`GridColumnMeta`, on `columnDef.meta`)
 
@@ -256,11 +256,11 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` | Formats the value for display, copy and export. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Export.test.ts` export; display and copy through `formatValue`/`getCopyValue`, copied unit tests) |
 | `exportValue` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` | Overrides the value written to CSV/Excel. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Export.test.ts`; `export.test.ts` unit) |
 | `dataType` | `'text' \| 'number' \| 'date' \| 'boolean'` | Marks the value as numeric for default alignment, filters and Excel output. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `Component<CellEditorProps>` replaces `ComponentType` | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` | Choices for the 'select' editor (also passed to custom editors as `options`). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
-| `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | `src/types.ts` | `src/types.ts` | ☐ todo |
+| `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | `src/types.ts` | `src/types.ts` | ☑ done (`CellEditing.test.ts`, `EditingCore.test.ts`) |
+| `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `Component<CellEditorProps>` replaces `ComponentType` | `src/types.ts` | `src/types.ts` | ☑ done (`CellEditing.test.ts`: built-in editors and 'a custom editor gets CellEditorProps…'; `EditingUi.test.ts`) |
+| `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` | Choices for the 'select' editor (also passed to custom editors as `options`). | same | `src/types.ts` | `src/types.ts` | ☑ done (`CellEditing.test.ts`: 'the select editor commits the chosen option value') |
+| `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | `src/types.ts` | `src/types.ts` | ☑ done (`CellEditing.test.ts`: 'a validation error shows under the editor…'; `PasteClear.test.ts`) |
+| `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | `src/types.ts` | `src/types.ts` | ☑ done (`editParse.test.ts`, `FillHandle.test.ts`) |
 | `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | `src/types.ts` | `src/types.ts` | ☐ todo |
 | `headerBgColor` | `string` | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`ColumnColors.test.ts`) |
 | `cellBgColor` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (`ColumnColors.test.ts`; not on group rows or totals with group 9) |
@@ -373,19 +373,19 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | Member | Type | Description | Svelte | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mode` | `'cell' \| 'row'` | The `editMode` in use. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `active` | `{ rowId: string; columnId: string } \| null` | The cell whose editor has focus, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `activeRowId` | `string \| null` | Row mode: the row being edited, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `start` | `(rowId: string, columnId: string, initialText?: string) => void` | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `stop` | `(options?: { cancel?: boolean }) => void` | Closes the editor: commits by default, or discards with `{ cancel: true }`. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `commit` | `(move?: EditMove) => void` | Commits the draft, then moves focus as Enter or Tab would (`move`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `getDraft` | `(rowId: string, columnId: string) => unknown` | The draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` | Updates the draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `getError` | `(rowId: string, columnId: string) => string \| undefined` | Validation or save error for a cell, if any. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `paste` | `(text: string) => void` | Pastes TSV text at the range or focused cell, as the paste event does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `clear` | `() => void` | Clears the range or focused cell, as Delete does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
+| `mode` | `'cell' \| 'row'` | The `editMode` in use. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `active` | `{ rowId: string; columnId: string } \| null` | The cell whose editor has focus, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `activeRowId` | `string \| null` | Row mode: the row being edited, or null. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `start` | `(rowId: string, columnId: string, initialText?: string) => void` | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `stop` | `(options?: { cancel?: boolean }) => void` | Closes the editor: commits by default, or discards with `{ cancel: true }`. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `commit` | `(move?: EditMove) => void` | Commits the draft, then moves focus as Enter or Tab would (`move`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `getDraft` | `(rowId: string, columnId: string) => unknown` | The draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` | Updates the draft value of a cell being edited. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `getError` | `(rowId: string, columnId: string) => string \| undefined` | Validation or save error for a cell, if any. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `paste` | `(text: string) => void` | Pastes TSV text at the range or focused cell, as the paste event does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
+| `clear` | `() => void` | Clears the range or focused cell, as Delete does. | same | `src/types.ts` | `src/features/editing/useCellEditing.svelte.ts` | ☑ done (the group 8 component twins: `CellEditing`, `RowEditing`, `PasteClear`, `EditUndo`; `EditingCore.test.ts`) |
 
 ### 3.5 `PaginationState` / `GridPaginationApi` (`grid.pagination`)
 
@@ -542,11 +542,11 @@ from the locale in a test (or pinned by `locale.test`).
 | `sidebar` | the sidebar | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | ☑ done + tested (`Sidebar.test.ts` classNames.sidebar) |
 | `menu` | menus | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | ☑ done + tested (`ClassNames.test.ts` classNames.menu) |
 | `overlay` | loading/empty/error overlays | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Center.svelte` | ◐ in progress (applied in `Overlay/Center.svelte`; untested) |
-| `editor` | the built-in editor input | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | ☐ todo |
+| `editor` | the built-in editor input | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | ☑ done (`EditingUi.test.ts` 'classNames.editor goes on the built-in editor…') |
 | `pager` | the pager bar | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | ☐ todo |
 | `pinnedRow` | each pinned row | `src/features/pinnedRows/PinnedRows.tsx` | `src/features/pinnedRows/PinnedRows.svelte` | ☐ todo |
 | `rowDragHandle` | each row grip | `src/features/rowDrag/DragColumn.tsx` | `src/features/rowDrag/DragColumn.svelte` | ☐ todo |
-| `fillHandle` | the fill handle | `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | ☐ todo |
+| `fillHandle` | the fill handle | `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | ☑ done (`EditingUi.test.ts` '…classNames.fillHandle on the handle') |
 
 ### 5.3 Stylesheet, component classes and data attributes
 
@@ -574,9 +574,9 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | Action | Default | Target | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- |
 | `copy` | `Mod+C` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `paste` | `Mod+V` | body (grid element) — browser paste event; binding can only be `null` | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `paste` | `Mod+V` | body (grid element) — browser paste event; binding can only be `null` | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: the paste event) |
 | `selectAll` | `Mod+A` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `toggleRowSelection` | `Space` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `toggleRowSelection` | `Space` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts`: 'Space and click toggle a checkbox cell; Space elsewhere still toggles row selection') |
 | `focusSearch` | `Mod+F` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `openFilter` | `Alt+ArrowDown` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `alignLeft` | `Mod+Shift+L` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
@@ -584,36 +584,36 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | `alignRight` | `Mod+Shift+R` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `cyclePin` | `Mod+Shift+P` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `toggleSidebar` | `Mod+B` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `undo` | `Mod+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `undo` | `Mod+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`EditUndo.test.ts`: Mod+Z) |
 | `redo` | `Mod+Shift+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `export` | `Mod+E` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `help` | `Shift+/` | grid root — typed as a cast (`Shift+/` is outside the typed union in newer hotkeys cores; check 1.1) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `toggleExpand` | `Alt+Enter` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `clearCells` | `Delete` | body (grid element) — only with editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `fillDown` | `Mod+D` | body (grid element) — only with `fillHandle` and editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `clearCells` | `Delete` | body (grid element) — only with editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: Delete) |
+| `fillDown` | `Mod+D` | body (grid element) — only with `fillHandle` and editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: Mod+D) |
 
 ### 6.2 Fixed navigation keys (not configurable)
 
 | Key | Action | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
 | `ArrowUp` | move focus up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `ArrowDown` | move focus down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `ArrowDown` | move focus down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellMenu.test.ts` 'Shift+F10 on the focused cell…', `PasteClear.test.ts`) |
 | `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: the range grows with Shift+ArrowDown) |
 | `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight) |
 | `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `PageUp` | one page up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `PageDown` | one page down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `Mod+Home` | first cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
 | `Mod+End` | last cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Enter` | toggle a group row, start editing, or flip a checkbox cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `F2` | start editing (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Backspace` | start editing empty, or clear a multi-cell range (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Escape` | clear a save error (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Enter` | toggle a group row, start editing, or flip a checkbox cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts`: starts editing, flips a checkbox; group rows with 9) |
+| `F2` | start editing (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts` 'F2 and double-click open the editor…') |
+| `Backspace` | start editing empty, or clear a multi-cell range (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts` 'Backspace opens the editor empty'; `PasteClear.test.ts` multi-cell clear) |
+| `Escape` | clear a save error (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts` 'Escape on a cell with a save error clears the error') |
 
 ### 6.3 Keys handled outside the hotkeys library
 
@@ -624,7 +624,7 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☑ done + tested (`Menus.test.ts`: cell (both keys) and header; the Shift+F10 twin after arrow navigation with group 16) |
 | Space, arrows, Escape on the row-drag grip | Lift, move, drop, cancel a row | `src/features/rowDrag/useRowDrag.ts` | `useRowDrag.svelte.ts` | ☐ todo |
 | Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☑ done + tested (`ColumnDrag.test.ts`: Space lifts, Enter sorts, locked columns stay; real moves in the header e2e, Phase 6) |
-| Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☐ todo |
+| Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☑ done (`CellEditing.test.ts`: Enter/Shift+Enter, Tab, Escape; `RowEditing.test.ts`; `EditingUi.test.ts`) |
 | Menu keys (arrows, Home, End, Escape, typeahead) | Menu navigation | `src/components/Menu/Menu.tsx` | `Menu.svelte` | ☑ done + tested (`Menus.test.ts`; React has no typeahead either, so none here) |
 
 ---
@@ -645,16 +645,16 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Grid size** | `height` (480) and `width` (`'100%'`), numbers become px, `box-sizing: border-box`, works in a flex row | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`height`/`width`/`box-sizing` tested in `DataGrid.test.ts`; the flex-row case is `grid-size.spec`, Phase 6) |
 | **Column colours** | `meta.headerBgColor`, `meta.cellBgColor` (colour or function of value and source row), not on group rows or totals, hover/selection/range paint over it | `components/Body/Cell.tsx, Header/HeaderCell.tsx` | `Cell.svelte, HeaderCell.svelte` | ◐ in progress (`ColumnColors.test.ts`; group rows and totals with group 9; paint order is `column-colors.spec`, Phase 6) |
 | **Header menu** | Sort/pin/align/hide/group/autosize/size-to-fit/reset items, `getContextMenuItems` (`kind: 'header'`), keyboard-operable `menuitem`/`menuitemcheckbox`, popover focus on open and again in a frame | `components/Header/HeaderMenu.tsx, components/Menu` | `HeaderMenu.svelte, Menu/*.svelte` | ◐ in progress (sort, filter, pin, align, size, size-to-fit, hide, reset, `getContextMenuItems`, keys, shortcuts: `DataGridBehaviour.test.ts`, `FitColumns.test.ts`, `Menus.test.ts`; the group-by item renders with grouping (group 9), expand/collapse all with tree data (10)) |
-| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ◐ in progress (right-click, ContextMenu/Shift+F10, copy, copy with headers, range copy, filter by value, export items, `getContextMenuItems`, `onCellContextMenu`: `CellMenu.test.ts` 9/11, `Menus.test.ts`, `Export.test.ts`; group rows with 9) |
+| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ◐ in progress (right-click, ContextMenu/Shift+F10, copy, copy with headers, range copy, filter by value, export items, `getContextMenuItems`, `onCellContextMenu`: `CellMenu.test.ts` 10/11, `Menus.test.ts`, `Export.test.ts`; group rows with 9) |
 | **Sidebar** | AG Grid-style panels: always-shown button strip (unless `sidebar.buttons: false`), one panel at a time with header and close button, Columns (tree with reorder, visibility, pin) / Filters / Views panels, row-groups section, `position`, `tabs`, `defaultTab`, flags, `complementary` landmark only while open, focus return to the opener | `components/Sidebar` | `components/Sidebar` | ◐ in progress (strip, panels, close and focus return, Columns tree visibility/pin/align/search/reset, Filters panel, `position`, `tabs`, `defaultTab`, flags, landmark only while open: `SidebarTabs.test.ts` 15/18, `Sidebar.test.ts`, `ExternalControls.test.ts`; row-groups section with group 9, Views panel content with 7, tree drag in e2e (Phase 6)) |
 | **Toolbar** | Search, views, undo/redo, density, export, shortcuts; `showToolbar`; `toolbar` snippet gets the default toolbar; `toolbarControls` (only search by default; hidden controls' shortcuts still work); deprecated `sidebarToggle` warns once | `components/Toolbar` | `components/Toolbar` | ◐ in progress (search, undo/redo, density, `showToolbar`, `toolbar` snippet: `Toolbar.test.ts`, `ToolbarControls.test.ts`; views: `SidebarTabs.test.ts`, `Views.test.ts`; export: `Export.test.ts`; shortcuts and title hints with 16) |
 | **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts`, live `views` object whose actions commit at once | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`setSearch`, `openSidebar`, `closeSidebar`, live `views`: `ExternalControls.test.ts` 7/8; `openShortcuts` with 16) |
 | **Selection** | none/single/multiple; checkbox column rules (`checkboxSelection` unset vs `true`); `isRowSelectable`; select all across pages (`mode: 'all'`) with the status banner; tri-state for tree and groups; group rows stand for their leaves; `onSelectionChange(state, rows)` built only when set; O(1) per-row check state | `features/selection, features/grouping/groupSelection.ts, core/useDataGrid.ts` | `features/selection` | ◐ in progress (column, rules, `isRowSelectable`, banners, `onSelectionChange`: `Selection.test.ts`; tri-state for tree and groups and group rows standing for leaves with groups 9/10) |
 | **Cell range and clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range, DataGrid.tsx` | `features/range, DataGrid.svelte` | ◐ in progress (drag, Shift+click, copy order, `copyHeaders`: `Selection.test.ts`, `CellMenu.test.ts`; Shift+arrows and Mod+C with group 16; collapsed groups in copy with group 9) |
-| **Editing** | Built-in editors text/number/select/date/checkbox and custom components; `editable` bool/fn; `validate`; `valueParser` (locale numbers); typing starts an edit with `initialText`; F2/Enter; Enter/Shift+Enter/Tab/Shift+Tab move (snapshot of rows as last rendered, trap 5); Escape cancels; async save with saving/saved/error and revert on reject; row mode batch save; `focusout` during unmount ignored (trap 4) | `features/editing` | `features/editing` | ☐ todo |
-| **Paste and clear** | Paste TSV at the range or focus, validated per value; Delete clears the range; Backspace clears a multi-cell range; batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts, useCellEditing.ts` | `features/editing` | ☐ todo |
-| **Fill handle** | Corner handle drag, Mod+D fills down, one undo step, `source: 'fill'`, `classNames.fillHandle` | `features/fill` | `features/fill` | ☐ todo |
-| **Undo and redo** | One timeline for edits and layout (sequence counter); toolbar, hotkeys and ref; "row is gone" decided from the data source; search coalesces | `features/editing/editHistory.ts, features/persistence/useGridConfig.ts` | `same` | ☐ todo |
+| **Editing** | Built-in editors text/number/select/date/checkbox and custom components; `editable` bool/fn; `validate`; `valueParser` (locale numbers); typing starts an edit with `initialText`; F2/Enter; Enter/Shift+Enter/Tab/Shift+Tab move (snapshot of rows as last rendered, trap 5); Escape cancels; async save with saving/saved/error and revert on reject; row mode batch save; `focusout` during unmount ignored (trap 4) | `features/editing` | `features/editing` | ☑ done (`CellEditing.test.ts` 23/25, `RowEditing`, `EditingReviewFixes`, `EditingDataModes`, `EditingUi.test.ts`; the two shortcuts-dialog twins with 16; D36) |
+| **Paste and clear** | Paste TSV at the range or focus, validated per value; Delete clears the range; Backspace clears a multi-cell range; batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts, useCellEditing.ts` | `features/editing` | ☑ done (`PasteClear.test.ts` 8/8) |
+| **Fill handle** | Corner handle drag, Mod+D fills down, one undo step, `source: 'fill'`, `classNames.fillHandle` | `features/fill` | `features/fill` | ☑ done (`FillHandle.test.ts` 17/18; the paged Mod+D twin with 14) |
+| **Undo and redo** | One timeline for edits and layout (sequence counter); toolbar, hotkeys and ref; "row is gone" decided from the data source; search coalesces | `features/editing/editHistory.ts, features/persistence/useGridConfig.ts` | `same` | ☑ done (`EditUndo.test.ts` 11/11, `HeadlessHistory.test.ts`, toolbar `Toolbar.test.ts`; ref undo/redo) |
 | **Row grouping and aggregation** | Group panel drop zone (`showGroupPanel`, `groupPanelSize`, `groupPanelHeight`); a header lands where it is dropped among the chips; chips reorder by pointer or keyboard and are removed by dragging out, with announcements; group from menu or sidebar; `groupDefaultExpanded`; "(Blank)" group; built-in and custom aggregations; footer totals; off with `treeData`/`renderDetail`; `toggleGroupRow` | `features/grouping` | `features/grouping` | ☐ todo |
 | **Server grouping** | `fetchGroups` level by level and paged, group status rows that fetch when they mount (render-driven), last level loads rows through `fetchPage` + `groupKeys`, aggregates from the server, `JSON.stringify(path)` keys, `serverGroupExpandingFeature`, cursors compared by value | `features/grouping/useServerGroups.ts, serverGroups.ts, GroupStatusRow.tsx` | `features/grouping` | ☐ todo |
 | **Tree data** | Three input styles, filler rows, `defaultExpanded`/`isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel` snippet, aggregates through `SET_LEAF_READER`, `treegrid` keyboard and `aria-level` | `features/tree` | `features/tree` | ☐ todo |
@@ -724,7 +724,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/detail/DetailRow.tsx` | `src/features/detail/DetailRow.svelte` | rewrite as component | ☐ todo |
 | `src/features/detail/useMasterDetail.tsx` | `src/features/detail/useMasterDetail.svelte.ts` | rewrite (logic) + expand-column cell component | ☐ todo |
 | `src/features/dnd/HeaderDndContext.tsx` | `src/features/dnd/HeaderDndContext.svelte` | rewrite as component | ◐ in progress (provider, sensors, announcements; group panel drops with group 9; helpers in `columnDrag.ts`) |
-| `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | rewrite as component | ☐ todo |
+| `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | rewrite as component | ☑ done (the group 8 twins, `EditingUi.test.ts`) |
 | `src/features/editing/editHistory.ts` | `src/features/editing/editHistory.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/editing/overlay.ts` | `src/features/editing/overlay.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/editing/parse.ts` | `src/features/editing/parse.ts` | patch: `EditorKind` uses Svelte `Component` | ☑ done + tested |
@@ -736,7 +736,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/export/exportExcel.ts` | `src/features/export/exportExcel.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/export/exportModel.ts` | `src/features/export/exportModel.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/fill/planFill.ts` | `src/features/fill/planFill.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
-| `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | rewrite with runes (getters in, live getters out) | ☐ todo |
+| `src/features/fill/useFillHandle.ts` | `src/features/fill/useFillHandle.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done (`FillHandle.test.ts`) |
 | `src/features/filter/ColumnFilter.tsx` | `src/features/filter/ColumnFilter.svelte` | rewrite as component | ☑ done + tested |
 | `src/features/filter/FilterChips.tsx` | `src/features/filter/FilterChips.svelte` | rewrite as component | ☑ done + tested |
 | `src/features/filter/GlobalSearch.tsx` | `src/features/filter/GlobalSearch.svelte` | rewrite as component | ☑ done + tested |
@@ -757,7 +757,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/grouping/toggleGroup.ts` | `src/features/grouping/toggleGroup.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/grouping/useRowGrouping.ts` | `src/features/grouping/useRowGrouping.ts` | copy, adapter import only (drift `same` with substitution) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
 | `src/features/grouping/useServerGroups.ts` | `src/features/grouping/useServerGroups.svelte.ts` | rewrite with runes (getters in, live getters out) | ◐ in progress (implemented; ServerGrouping twin in Phase 4) |
-| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | plain `.ts` (D22): `defaultHotkeys`, `resolveHotkeys`, types since Phase 2 (drift `patch`); the attachment in Phase 4 | ◐ in progress |
+| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | plain `.ts` (D22): `defaultHotkeys`, `resolveHotkeys`, types since Phase 2 (drift `patch`); the attachment in Phase 4 | ◐ in progress (registration ported in group 8 as two attachments, D36; drift patch rewritten; per-action twins with 16) |
 | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` | plain `.ts` (D22): `mergeLocale` since Phase 2; context helpers (`setContext`/`getContext`, D6) in Phase 4 | ◐ in progress |
 | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/infinite/useInfiniteRows.ts` | `src/features/infinite/useInfiniteRows.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (useInfiniteRows twin) |
@@ -828,29 +828,29 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `tests/unit/useInfiniteRows.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/views.test.ts` | 31 | `tests/unit/views.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `tests/components/ApiRenames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (6/11: column events, getFilterOptions context, cellSelection, selectAll; the rest with groups 5, 9, 11, 14, 16) |
-| `tests/components/CellEditing.test.tsx` | 25 | `tests/components/CellEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (9/11; 'Shift+F10…' needs arrow navigation (16), 'a group row menu…' grouping (9)) |
+| `tests/components/CellEditing.test.tsx` | 25 | `tests/components/CellEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (23/25; the two shortcuts-dialog tests with 16) |
+| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (10/11; 'a group row menu…' with 9) |
 | `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (2/2) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `tests/components/ColumnColors.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (4/5; 'group rows and footer totals are not coloured' with group 9) |
 | `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (25/25) |
-| `tests/components/EditUndo.test.tsx` | 11 | `tests/components/EditUndo.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditUndo.test.tsx` | 11 | `tests/components/EditUndo.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (11/11) |
 | `tests/components/EditingCore.test.tsx` | 19 | `tests/components/EditingCore.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
-| `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/EditingReviewFixes.test.tsx` | 9 | `tests/components/EditingReviewFixes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (6/6) |
+| `tests/components/EditingReviewFixes.test.tsx` | 9 | `tests/components/EditingReviewFixes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (9/9) |
 | `tests/components/ExternalControls.test.tsx` | 8 | `tests/components/ExternalControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (7/8; shortcuts 16) |
-| `tests/components/FillHandle.test.tsx` | 18 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/FillHandle.test.tsx` | 18 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (17/18; the paged Mod+D test with 14) |
 | `tests/components/FitColumns.test.tsx` | 7 | `tests/components/FitColumns.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (7/7) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `tests/components/HeadlessHistory.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (3/3) |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `tests/components/InfiniteCursor.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/MasterDetail.test.tsx` | 26 | `tests/components/MasterDetail.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | `tests/components/NumberDateFilters.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (3/3) |
 | `tests/components/Pagination.test.tsx` | 25 | `tests/components/Pagination.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/PasteClear.test.tsx` | 8 | `tests/components/PasteClear.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/PasteClear.test.tsx` | 8 | `tests/components/PasteClear.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (8/8) |
 | `tests/components/PinnedRows.test.tsx` | 7 | `tests/components/PinnedRows.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | `tests/components/ReactQueryAdapter.test.ts` | twin on `@tanstack/svelte-query` (keeps React's file name, as Vue did) | ☑ done + tested |
 | `tests/components/RowDrag.test.tsx` | 22 | `tests/components/RowDrag.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/RowEditing.test.tsx` | 11 | `tests/components/RowEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/RowEditing.test.tsx` | 11 | `tests/components/RowEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (11/11) |
 | `tests/components/RowGrouping.test.tsx` | 26 | `tests/components/RowGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `tests/components/ServerGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (17/18; 'the sidebar shortcut reopens…' with 16) |

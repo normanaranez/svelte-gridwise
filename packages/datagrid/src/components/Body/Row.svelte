@@ -3,6 +3,7 @@
   snippets. Row drag markers (`data-dragging`, `data-drop`) arrive with group 12.
 -->
 <script lang="ts">
+  import type { EditingInternal } from '../../features/editing/useCellEditing.svelte';
   import { untrack, type Snippet } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridRow } from '../../types';
@@ -55,6 +56,7 @@
   role="row"
   aria-rowindex={ui.headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(grid) + index + 1}
   aria-level={treeLike ? row.depth + 1 : undefined}
+  aria-busy={(grid.editing as EditingInternal<RowData>).isRowSaving(row.id) || undefined}
   aria-selected={selectable ? selected : undefined}
   aria-expanded={treeLike && row.getCanExpand() ? row.getIsExpanded() : undefined}
   data-index={index}
