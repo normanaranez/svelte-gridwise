@@ -10,7 +10,9 @@
   const ui = useGridUi();
   const grid = ui.grid;
   const filler = $derived(grid.tree?.model.fillers.has(row.original) ?? false);
-  const selectable = $derived(grid.options.isRowSelectable && !filler ? grid.options.isRowSelectable(row.original) : true);
+  // `ui.props`, not `grid.options`: that getter rebuilds the whole options object and tracks every prop, per row.
+  const isRowSelectable = $derived(ui.props.isRowSelectable);
+  const selectable = $derived(isRowSelectable && !filler ? isRowSelectable(row.original) : true);
   const state = $derived(grid.selection.checkState(row.id));
 </script>
 

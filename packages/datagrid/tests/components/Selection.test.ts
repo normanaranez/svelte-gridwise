@@ -78,11 +78,29 @@ describe('checkbox column', () => {
   });
 
   it('clicking a checkbox does not also select by row click or start a cell range', async () => {
-    renderGrid({ selectionMode: 'multiple' });
+    // A row click would also fire onRowClick/onCellClick and replace the selection with that one row.
+    const onRowClick = vi.fn();
+    const onCellClick = vi.fn();
+    renderGrid({ selectionMode: 'multiple', onRowClick, onCellClick });
     await fireEvent.mouseDown(rowBox('2'));
     await fireEvent.click(rowBox('2'));
+    await fireEvent.mouseDown(rowBox('4'));
+    await fireEvent.click(rowBox('4'));
     expect(rowBox('2')).toBeChecked();
+    expect(rowBox('4')).toBeChecked();
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onCellClick).not.toHaveBeenCalled();
     expect(document.querySelectorAll('[data-range]')).toHaveLength(0);
+  });
+
+  it('a prop change unrelated to selection does not re-run isRowSelectable for every row', async () => {
+    // Per-row work stays O(1): a row box reads only the props it needs, never the whole options object.
+    const isRowSelectable = vi.fn(() => true);
+    const { rerender } = renderGrid({ selectionMode: 'multiple', isRowSelectable, data: makePeople(20) });
+    const before = isRowSelectable.mock.calls.length;
+    expect(before).toBeGreaterThan(0);
+    await rerender({ copyHeaders: true });
+    expect(isRowSelectable.mock.calls.length - before).toBe(0);
   });
 
   it('without the checkbox column a row click selects, Ctrl toggles and Shift extends', async () => {

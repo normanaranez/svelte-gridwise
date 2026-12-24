@@ -11,7 +11,7 @@
   const all = $derived(loadedIds.length > 0 && selectedLoaded === loadedIds.length);
 </script>
 
-{#if grid.options.selectionMode === 'multiple'}
+{#if ui.props.selectionMode === 'multiple'}
   <Checkbox
     checked={all}
     indeterminate={selectedLoaded > 0 && !all}
