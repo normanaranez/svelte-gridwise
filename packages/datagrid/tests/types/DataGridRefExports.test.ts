@@ -29,6 +29,8 @@ test('the bind:this exports match DataGridRef', () => {
   expectTypeOf<Exports['setPagination']>().toEqualTypeOf<Ref['setPagination']>();
   expectTypeOf<Exports['refresh']>().toEqualTypeOf<Ref['refresh']>();
   expectTypeOf<Exports['focus']>().toEqualTypeOf<Ref['focus']>();
+  // A stub that warns until the shortcuts dialog lands (src/core/comingSoon.ts).
+  expectTypeOf<Exports['openShortcuts']>().toEqualTypeOf<Ref['openShortcuts']>();
   expectTypeOf<Exports['selectAll']>().toEqualTypeOf<Ref['selectAll']>();
   expectTypeOf<Exports['copySelection']>().toEqualTypeOf<Ref['copySelection']>();
   expectTypeOf<Exports['openSidebar']>().toEqualTypeOf<Ref['openSidebar']>();

@@ -89,6 +89,7 @@
   import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
   import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.svelte';
   import { useWarnOnce } from './core/warnOnce.svelte';
+  import { warnComingSoon, warnComingSoonProps } from './core/comingSoon';
 
   function sumSizes(cols: GridColumn<TData>[]): number {
     let s = 0;
@@ -138,6 +139,10 @@
   const sidebarTab = $derived<SidebarTab>(chosenTab && sidebarTabs.includes(chosenTab) ? chosenTab : (sidebarTabs[0] ?? 'columns'));
   // Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
   let sidebarOpener: HTMLElement | null = null;
+  // Unfinished props and column meta fields warn once in development (src/core/comingSoon.ts).
+  $effect(() => {
+    warnComingSoonProps(props as DataGridProps<RowData>);
+  });
   useWarnOnce(
     () => props.toolbarControls?.sidebarToggle !== undefined,
     '[svelte-gridwise] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use openSidebar() for your own control.',
@@ -645,6 +650,10 @@
   }
   export function focus(): void {
     scrollEl?.focus();
+  }
+  // Coming soon (the shortcuts dialog, Step C): callable so apps don't throw, but it only warns.
+  export function openShortcuts(): void {
+    warnComingSoon('openShortcuts');
   }
 
   /* ------------------------------- hotkeys ------------------------------- */

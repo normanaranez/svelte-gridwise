@@ -6,6 +6,19 @@ on its own branch off `master`, ending with a stop for the user's review. Each p
 written at its start, and a git-ignored ledger in `.superpowers/sdd/<plan>/progress.md` for rulings
 (`Ruling: <what> — <why> — <cost if wrong>`).
 
+## Order from 2026-12-24 (user): release early, then docs, then the rest
+
+This replaces the order below (and in `svelte-gridwise-port-prompt.md`); finished work stays, and full parity is still
+the goal. Phases 0–3 and Phase 4 groups 1–14 are merged. One step per session, each ending with a stop for the user's
+review. The standing approval to merge finished work covers neither an npm publish nor making the docs site public.
+
+| Step | Branch | Scope | Done when |
+| --- | --- | --- | --- |
+| A | `chore/release-0.1.0` | First npm release, `@gridwise/svelte` 0.1.0, of what works on `master`: parity rows corrected from tests; "Available now" / "Coming soon" lists; a development warning for every unfinished prop, column meta field and ref method (one typed list); README rewritten as the npm page; `"private"` removed; a 0.1.0 changeset | The user approves the version, changelog, packed files and both lists; the user publishes by hand; the registry package passes the quick start in a fresh SvelteKit app; the publish workflow is proposed and merged only on the user's yes |
+| B | `feat/docs-site` | The complete docs site before any new grid feature: header, footer, sidebar, search, table of contents, theme toggle, framework switcher, landing, overview, playground, API pages, mobile layout, SEO; all 46 pages at React's slugs and order; full pages with live examples for what is available, Coming soon pages (noindex, out of the sitemap, linking React's page labelled as React) for the rest; statuses in `apps/docs/src/featureStatus.ts`, tested against the README lists and the library's unfinished list; "Soon" badges; spike pages moved out of the public site | Builds with no broken links or console errors; axe passes light and dark; the user approves before deploy |
+| C | `feat/phase-4-<group>` | Remaining features: hotkeys and accessibility (group 16) first, then group 15 (theming, i18n, RTL) and any other open group in the existing order | Per group: tests pass, the Coming soon page is replaced by a full page with working examples, the status is ready, its names leave the unfinished list, README updated, changeset added; then a release is offered and waits for the user's yes |
+| — | — | Then Phase 6 (e2e, size budgets) and Phase 7 (independent audit) | Before 1.0.0 |
+
 **Global constraints (every phase)**
 - React `aed373c` decides behaviour; `react-gridwise` and `vue-gridwise` are never modified.
 - Tests first; never delete, skip or loosen a test to get green; flaky means broken (run new async tests 3×).
@@ -20,7 +33,7 @@ written at its start, and a git-ignored ledger in `.superpowers/sdd/<plan>/progr
 | 1 | `feat/phase-1-scaffold` | Monorepo, tooling, CI, spikes | ☑ All eight spikes pass (DECISIONS, "Phase 1 spike results") |
 | 2 | `feat/phase-2-core` | Copied pure modules, their tests, drift check, `types.ts` | ☑ Unit tests and drift check pass (62 files; `headless.ts`/`publicTypes.ts` moved to Phase 3, D24) |
 | 3 | `feat/phase-3-headless` | `createDataGrid`, data modes, config, selection, grouping, tree, editing logic, query adapter | ☑ Headless twins pass (D25–D28; `describeFilter`, HeadlessHistory's ref block and the virtualizer/sticky-stack hooks move to Phase 4) |
-| 4 | `feat/phase-4-<group>` | UI, one feature group at a time (§4 below) | Each group's parity rows are ☑ |
+| 4 | `feat/phase-4-<group>` | UI, one feature group at a time (§4 below) | Each group's parity rows are ☑ (groups 1–14 merged by 2026-12-24; 15–16 move to Step C) |
 | 5 | `feat/phase-5-docs` | Site shell, then pages and examples by section | Site builds; no broken links or console errors |
 | 6 | `feat/phase-6-release-prep` | E2E, axe, visual, size, bench, README, repro template | The full check is green |
 | 7 | (fresh session) | Independent audit from React's source | The user approves the report |

@@ -1,7 +1,6 @@
 {
   "name": "@gridwise/svelte",
   "version": "0.0.0",
-  "private": true,
   "description": "AG Grid-style data grid for Svelte 5 built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "svelte",
@@ -70,18 +69,22 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "svelte-package -i src -o dist && rm dist/src/styles.css && tailwindcss -i src/styles.css -o dist/styles.css --minify && publint --strict",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepack": "cp ../../LICENSE ../../README.md .",
+    "prepublishOnly": "pnpm run build",
     "test:pack": "node scripts/test-pack.mjs",
     "size": "node size/build.mjs && size-limit"
   },
   "peerDependencies": {
     "@tanstack/svelte-query": ">=6.0.0",
-    "svelte": "^5.40.0"
+    "svelte": "^5.56.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/svelte-query": {
@@ -98,6 +101,7 @@
     "@tanstack/svelte-pacer": "^0.2.0",
     "@tanstack/svelte-table": "^9.3.5",
     "@tanstack/svelte-virtual": "^3.14.4",
+    "esm-env": "^1.2.2",
     "write-excel-file": "^4.1.21"
   },
   "devDependencies": {

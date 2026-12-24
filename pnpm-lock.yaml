@@ -294,6 +294,9 @@ importers:
       '@tanstack/svelte-virtual':
         specifier: ^3.14.4
         version: 3.14.4(svelte@5.63.0)
+      esm-env:
+        specifier: ^1.2.2
+        version: 1.2.2
       write-excel-file:
         specifier: ^4.1.21
         version: 4.1.21(bare-buffer@3.7.4)

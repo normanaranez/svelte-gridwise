@@ -3,7 +3,7 @@
 // are checked too), builds them, and checks the rendered output. Run after `pnpm build`: `pnpm test:pack`.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,11 @@ const docs = JSON.parse(readFileSync(join(pkgDir, '../../apps/docs/package.json'
 try {
   run('pnpm', ['pack', '--pack-destination', root], pkgDir);
   const tarball = join(root, readdirSync(root).find((f) => f.endsWith('.tgz')));
-  // The package is "private" until a release is asked for (D18); the apps install the tarball, which is allowed.
+  // The README is the npm page: each block marked `<!-- readme-example:NAME -->` must type-check, build and prerender
+  // as a page of the SvelteKit app, so the quick start shown to users really runs.
+  const readme = readFileSync(join(pkgDir, '../../README.md'), 'utf8');
+  const examples = [...readme.matchAll(/<!-- readme-example:([\w-]+) -->\n```svelte\n([\s\S]*?)\n```/g)];
+  assert.deepEqual(examples.map((m) => m[1]), ['quick-start', 'ref'], 'README examples');
 
   for (const app of ['vite-app', 'kit-app']) {
     const dir = join(root, app);
@@ -35,7 +39,13 @@ try {
     writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'packages: []\nallowBuilds:\n  esbuild: true\n');
     console.log(`[${app}] install`);
     run('pnpm', ['install', '--ignore-workspace'], dir);
-    if (app === 'kit-app') run('pnpm', ['exec', 'svelte-kit', 'sync'], dir);
+    if (app === 'kit-app') {
+      for (const [, name, code] of examples) {
+        mkdirSync(join(dir, `src/routes/readme-${name}`), { recursive: true });
+        writeFileSync(join(dir, `src/routes/readme-${name}/+page.svelte`), `${code}\n`);
+      }
+      run('pnpm', ['exec', 'svelte-kit', 'sync'], dir);
+    }
     console.log(`[${app}] svelte-check (skipLibCheck: false)`);
     run('pnpm', ['exec', 'svelte-check', '--fail-on-warnings'], dir);
     console.log(`[${app}] build`);
@@ -53,6 +63,13 @@ try {
   assert.match(html, /role="grid"/);
   assert.match(html, /data-row-id="2"/);
   assert.match(html, /Grace Hopper/);
+  // The README's examples prerender with their rows.
+  const quick = readFileSync(join(root, 'kit-app/build/readme-quick-start.html'), 'utf8');
+  assert.match(quick, /role="grid"/);
+  assert.match(quick, /Grace Hopper/);
+  const refPage = readFileSync(join(root, 'kit-app/build/readme-ref.html'), 'utf8');
+  assert.match(refPage, /Export CSV/);
+  assert.match(refPage, /Ada Lovelace/);
   console.log('packed package: ok');
 } finally {
   if (keep) console.log(`kept ${root}`);
