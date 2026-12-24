@@ -93,13 +93,16 @@
     {:else if grid.isGroupRow(row)}
       <GroupRow {row} index={item.index} start={item.start} />
     {:else}
-      {#if ui.props.renderDetail && row.getCanExpand() && row.getIsExpanded()}
-        <Row {row} index={item.index} start={item.start} selected={grid.selection.isSelected(row.id)}>
-          {#snippet detail()}<DetailRow {row} index={item.index} />{/snippet}
-        </Row>
-      {:else}
-        <Row {row} index={item.index} start={item.start} selected={grid.selection.isSelected(row.id)} />
-      {/if}
+      <!-- One Row whether or not its panel is open, as React keeps one keyed Row and only changes its `detail`: two
+           branches would re-create the row (and the focused cell) on every open and close. -->
+      {#snippet panel()}<DetailRow {row} index={item.index} />{/snippet}
+      <Row
+        {row}
+        index={item.index}
+        start={item.start}
+        selected={grid.selection.isSelected(row.id)}
+        detail={ui.props.renderDetail && row.getCanExpand() && row.getIsExpanded() ? panel : undefined}
+      />
     {/if}
   {/each}
   {#if showEnd}

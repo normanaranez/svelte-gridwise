@@ -1,6 +1,6 @@
 <!--
   Detail panel under an expanded row (React's `DetailRow.tsx`). It stays pinned to the visible width of the grid while
-  the row scrolls horizontally, and its height is measured (the row measures itself while it has a detail).
+  the row scrolls horizontally, and its height is measured (with `renderDetail` set, every row measures itself).
 -->
 <script lang="ts">
   import type { RowData } from '@tanstack/svelte-table';
@@ -13,7 +13,20 @@
 
   const ui = useGridUi();
   const grid = ui.grid;
-  const width = $derived(ui.scrollRef.current?.clientWidth);
+  // React reads `clientWidth` on every body render (scrolls and resizes re-render it); `clientWidth` isn't reactive here,
+  // so the panel follows the scroll element with a ResizeObserver while it is open. Never runs on the server.
+  let width = $state<number | undefined>(undefined);
+  $effect(() => {
+    const el = ui.scrollRef.current;
+    if (!el) return;
+    width = el.clientWidth;
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      width = el.clientWidth;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
   const height = $derived(ui.props.detailHeight ?? 'auto');
   // The number a screen reader announces for the row itself (Row's aria-rowindex counts the header rows).
   const rowNumber = $derived(ui.headerRowCount + index + 1);

@@ -1,7 +1,8 @@
 // Svelte-only master-detail tests, for what React's twins don't cover: the expand column surviving unrelated prop
 // changes (inline props are new on every parent update; new column objects would re-create every cell), `detailHeight`,
-// a panel whose snippet throws, the arrow not focusing its cell, and the ref not reporting a panel a row can't have.
-import { fireEvent, render, screen } from '@testing-library/svelte';
+// a panel whose snippet throws, the arrow not focusing its cell, the ref not reporting a panel a row can't have, the
+// row (and its focused cell) surviving a panel opening, and the panel following the grid's width.
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { createRawSnippet, flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type GridColumnDef, type GridRow } from '../../src';
@@ -45,6 +46,58 @@ describe('master-detail in Svelte', () => {
     flushSync(() => ref.setDetailExpanded('b', true));
     expect(onDetailExpandedChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('region', { name: /Details for row/ })).toBeNull();
+  });
+
+  test('opening and closing a panel keeps the row: the focused cell stays focused and the keys keep working', async () => {
+    renderGrid();
+    const cell = () => document.querySelector<HTMLElement>('[data-row-id="b"] [role="gridcell"][data-col-id="name"]')!;
+    // A mouse press marks the cell focused; keyboard navigation moves DOM focus (as in CellMenu's twin).
+    const start = document.querySelector<HTMLElement>('[data-row-id="a"] [role="gridcell"][data-col-id="name"]')!;
+    await fireEvent.mouseDown(start);
+    await fireEvent.mouseUp(start);
+    await fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' });
+    const first = cell();
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    await fireEvent.keyDown(first, { key: 'Enter', altKey: true });
+    expect(screen.getByRole('region', { name: /Details for row/ })).toBeInTheDocument();
+    expect(cell()).toBe(first);
+    expect(first.isConnected).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    await fireEvent.keyDown(document.activeElement!, { key: 'Enter', altKey: true });
+    expect(screen.queryByRole('region', { name: /Details for row/ })).toBeNull();
+    expect(cell()).toBe(first);
+  });
+
+  test('an open panel follows the grid when its width changes', async () => {
+    const observers: { cb: ResizeObserverCallback; targets: Element[] }[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        targets: Element[] = [];
+        constructor(cb: ResizeObserverCallback) {
+          observers.push({ cb, targets: this.targets });
+        }
+        observe(el: Element) {
+          this.targets.push(el);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    try {
+      renderGrid();
+      await fireEvent.click(arrow('a'));
+      const panelCell = () => document.querySelector<HTMLElement>('[data-dg-detail]')!;
+      await waitFor(() => expect(panelCell().style.width).toBe('1200px'));
+      const scroll = screen.getByRole('grid');
+      Object.defineProperty(scroll, 'clientWidth', { configurable: true, get: () => 800 });
+      flushSync(() => {
+        for (const o of observers) if (o.targets.includes(scroll)) o.cb([], {} as ResizeObserver);
+      });
+      expect(panelCell().style.width).toBe('800px');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test('detailHeight sets the panel height in pixels', async () => {

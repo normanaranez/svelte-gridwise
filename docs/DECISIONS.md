@@ -397,7 +397,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
 - **D39 — Phase 4 group 11: master-detail** *(Phase 4)*: React's `useMasterDetail.tsx` helpers are copied as they are
   into `useMasterDetail.ts` (no runes); its inner `ExpandToggle` and `DetailHeader` components are `.svelte` files.
   `DetailRow.svelte` renders through `Row.svelte`'s `detail` snippet and catches a throwing `renderDetail` snippet with
-  `CellErrorBoundary`. The expand column is added from a boolean derived (`renderDetail` set, no `treeData`) rather
+  `CellErrorBoundary`. `VirtualBody` keeps one `Row` per item and only switches its `detail` snippet, as React keeps one
+  keyed `Row`: an `{#if}` with two `Row`s re-created the row on every open and close, dropping the focused cell (and
+  with it keyboard focus) out of the grid. The panel's width follows the scroll element through a `ResizeObserver`,
+  because `clientWidth` isn't reactive and React re-reads it on every body render. The expand column is added from a boolean derived (`renderDetail` set, no `treeData`) rather
   than from the props directly: inline props are new on every parent update, and rebuilding the system columns
   re-created every cell (the checkbox column's isRowSelectable perf twin caught it). The panel's click, mousedown and
   double-click stops are delegated in Svelte, so they stop the row's own delegated handlers, which is all React's stop
