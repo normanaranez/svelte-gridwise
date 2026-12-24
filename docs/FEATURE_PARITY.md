@@ -114,14 +114,14 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `fetchPage` | `FetchPage<TData>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `dataSource` | `ExternalDataSource<TData>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `fetchAllForExport` | `(params: FetchAllParams) => Promise<TData[]>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts` getFilterOptions context; "stays current" twin with the sidebar, group 5) |
+| `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`: getFilterOptions context, and stays current) |
 | `pageSize` | `number` |  | 100 (25 with `pagination`) | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `pagination` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `pageSizeOptions` | `number[]` |  | [10, 25, 50, 100] | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `onPaginationChange` | `(state: PaginationState) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedTopRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `pinnedBottomRows` | `TData[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `cellContextMenu` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`CellMenu.test.ts`, `Menus.test.ts`) |
 | `rowDrag` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
@@ -151,7 +151,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `locale` | `Partial<GridLocale>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `dir` | `'ltr' \| 'rtl'` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
-| `sidebar` | `SidebarOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `sidebar` | `SidebarOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`SidebarTabs.test.ts`, `Sidebar.test.ts`, `ExternalControls.test.ts`) |
 | `initialConfig` | `Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
 | `config` | `GridConfigInput` |  |  | prop + `bind:config` (Q1) | `src/DataGrid.svelte` | ☐ todo |
 | `onConfigChange` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
@@ -164,7 +164,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☐ todo |
 | `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
-| `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
+| `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`CellMenu.test.ts` onCellContextMenu still fires) |
 | `onSortChange` | `(sorting: SortItem[]) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`DataGridBehaviour.test.ts` sorting block) |
 | `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`DataGridBehaviour.test.ts` global search) |
 | `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`) |
@@ -175,7 +175,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `onScrollEnd` | `() => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `onExport` | `(options: ExportOptions) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
 | `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☐ todo |
-| `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☐ todo |
+| `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`CellMenu.test.ts` kind cell, `Menus.test.ts` kind header) |
 | `emptyState` | `ReactNode` |  |  | snippet prop `emptyState?: Snippet` (`Snippet` or string, Q2) | `src/DataGrid.svelte` | ☐ todo |
 | `loadingState` | `ReactNode` |  |  | snippet prop `loadingState?: Snippet` (`Snippet` or string, Q2) | `src/DataGrid.svelte` | ☐ todo |
 | `errorState` | `(error: unknown, retry: () => void) => ReactNode` |  |  | snippet prop `errorState?: Snippet<[error: unknown, retry: () => void]>` | `src/DataGrid.svelte` | ☐ todo |
@@ -222,8 +222,8 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | `export function autosizeColumns` | `src/DataGrid.svelte` | ☑ done + tested (`Resizing.test.ts`: the ref with and without ids, and double-click) |
 | `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | `export function sizeColumnsToFit` | `src/DataGrid.svelte` | ☑ done + tested (`FitColumns.test.ts`; undo step in `Resizing.test.ts`) |
 | `setSearch` | `(text: string) => void` | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | `export function setSearch` | `src/DataGrid.svelte` | ☑ done + tested (`ExternalControls.test.ts`) |
-| `openSidebar` | `(tab?: SidebarTab) => void` | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | `export function openSidebar` | `src/DataGrid.svelte` | ☐ todo |
-| `closeSidebar` | `() => void` | Closes the sidebar. | `export function closeSidebar` | `src/DataGrid.svelte` | ☐ todo |
+| `openSidebar` | `(tab?: SidebarTab) => void` | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | `export function openSidebar` | `src/DataGrid.svelte` | ☑ done + tested (`ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `closeSidebar` | `() => void` | Closes the sidebar. | `export function closeSidebar` | `src/DataGrid.svelte` | ☑ done + tested (`ExternalControls.test.ts`) |
 | `openShortcuts` | `() => void` | Opens the keyboard shortcuts dialog. | `export function openShortcuts` | `src/DataGrid.svelte` | ☐ todo |
 | `views` | `ViewsApi` | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | `export const views` (live object) | `src/DataGrid.svelte` | ☐ todo |
 | `setPagination` | `(next: Partial<PaginationState>) => void` | Pagination: goes to a page and/or changes the page size. | `export function setPagination` | `src/DataGrid.svelte` | ☐ todo |
@@ -348,7 +348,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 | `clearFilters` | `() => void` | Clears every column filter and the quick search. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `setGlobalFilter` | `(value: string) => void` | Sets the quick search text. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `setSorting` | `(sorting: SortingState) => void` | Replaces the sorting. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `toggleSidebar` | `(open?: boolean) => void` | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
+| `toggleSidebar` | `(open?: boolean) => void` | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ☑ done + tested (`SidebarTabs.test.ts` panels open and close through it) |
 | `setDensity` | `(density: Density) => void` | Sets the row density. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `setGrouping` | `(grouping: string[]) => void` | Sets the grouped column ids, outermost first; `[]` ungroups. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `setColumnSizes` | `(sizes: Record<string, number>) => void` | Sets the width of the given columns, in pixels. Other columns keep theirs. | same | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
@@ -421,14 +421,14 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | Member | Type | Description | Svelte | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `enabled` | `boolean` | Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `position` | `'left' \| 'right'` | Which side of the grid the sidebar opens on. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `buttons` | `boolean` | Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own controls, with `ref.openSidebar()` and `ref.closeSidebar()`. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `columns` | `boolean` | Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `filters` | `boolean` | Shows the Filters tab. Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `views` | `boolean` | Shows the Views tab (saved views). Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `tabs` | `SidebarTab[]` | The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `defaultTab` | `SidebarTab` | The tab shown first. Default: the first tab shown. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
+| `enabled` | `boolean` | Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `position` | `'left' \| 'right'` | Which side of the grid the sidebar opens on. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `buttons` | `boolean` | Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own controls, with `ref.openSidebar()` and `ref.closeSidebar()`. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `columns` | `boolean` | Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `filters` | `boolean` | Shows the Filters tab. Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `views` | `boolean` | Shows the Views tab (saved views). Default: off, unless `tabs` lists it. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `tabs` | `SidebarTab[]` | The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
+| `defaultTab` | `SidebarTab` | The tab shown first. Default: the first tab shown. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`SidebarTabs.test.ts`, `ExternalControls.test.ts`, `Sidebar.test.ts`) |
 
 **`ToolbarControls`**
 
@@ -439,7 +439,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 | `density` | `boolean` | The density picker (compact, standard, comfortable). | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `export` | `boolean` | The export button and menu. Its shortcut works either way. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
 | `shortcuts` | `boolean` | The keyboard shortcuts button. Its shortcut works either way. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `sidebarToggle` | `boolean` | @deprecated Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
+| `sidebarToggle` | `boolean` | @deprecated Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Sidebar.test.ts` warns once) |
 
 **`TreeDataCommonOptions`** (plus one of `getDataPath` / `getChildren` / `getParentId`, and `getLabel`)
 
@@ -474,10 +474,10 @@ from the locale in a test (or pinned by `locale.test`).
 | Toolbar and density (8) | `density` `densityCompact` `densityStandard` `densityComfortable` `toggleSidebar` `shortcuts` `undo` `redo` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Sorting (3) | `sortAscending` `sortDescending` `clearSort` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Filter UI (4) | `filter` `clearFilter` `clearAllFilters` `activeFilters` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
-| Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; header and cell menus, sidebar, resize handle tests; `groupBy`/`ungroup` render with grouping, group 9) |
 | Filter operators and editors (25) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (strings asserted in `Selection.test.ts`) |
-| Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; `SidebarTabs.test.ts`, `Sidebar.test.ts`; `alignment` is a config key React never renders) |
 | Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Shortcuts dialog (3) | `shortcutsTitle` `close` `shortcutLabels` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
 | Editing, paste, fill (9) | `edit` `invalidValue` `editCell` `editSaving` `editSaveFailed` `editInvalid` `pasteSkipped` `cellsCleared` `cellsFilled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
@@ -539,8 +539,8 @@ from the locale in a test (or pinned by `locale.test`).
 | `body` | the body | `src/components/Body/VirtualBody.tsx` | `src/components/Body/VirtualBody.svelte` | ◐ in progress (applied; untested) |
 | `row` | each data row | `src/components/Body/Row.tsx` | `src/components/Body/Row.svelte` | ◐ in progress (applied; untested) |
 | `cell` | each data cell | `src/components/Body/Cell.tsx` | `src/components/Body/Cell.svelte` | ◐ in progress (applied; untested) |
-| `sidebar` | the sidebar | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | ☐ todo |
-| `menu` | menus | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | ☐ todo |
+| `sidebar` | the sidebar | `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | ☑ done + tested (`Sidebar.test.ts` classNames.sidebar) |
+| `menu` | menus | `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | ☑ done + tested (`ClassNames.test.ts` classNames.menu) |
 | `overlay` | loading/empty/error overlays | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/Center.svelte` | ◐ in progress (applied in `Overlay/Center.svelte`; untested) |
 | `editor` | the built-in editor input | `src/features/editing/CellEditor.tsx` | `src/features/editing/CellEditor.svelte` | ☐ todo |
 | `pager` | the pager bar | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | ☐ todo |
@@ -621,11 +621,11 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | --- | --- | --- | --- | --- |
 | Printable character on an editable cell | Starts editing with that character (capture-phase listener on the body) | `src/DataGrid.tsx` | `src/DataGrid.svelte` | ☐ todo |
 | Paste event | Pastes TSV through the browser's paste event (no clipboard permission); `hotkeys.bindings.paste` can only be `null` | `src/DataGrid.tsx` | same | ☐ todo |
-| ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☐ todo |
+| ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☑ done + tested (`Menus.test.ts`: cell and header; the Shift+F10 twin after arrow navigation with group 16) |
 | Space, arrows, Escape on the row-drag grip | Lift, move, drop, cancel a row | `src/features/rowDrag/useRowDrag.ts` | `useRowDrag.svelte.ts` | ☐ todo |
 | Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☑ done + tested (`ColumnDrag.test.ts`: Space lifts, Enter sorts, locked columns stay; real moves in the header e2e, Phase 6) |
 | Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☐ todo |
-| Menu keys (arrows, Home, End, Escape, typeahead) | Menu navigation | `src/components/Menu/Menu.tsx` | `Menu.svelte` | ☐ todo |
+| Menu keys (arrows, Home, End, Escape, typeahead) | Menu navigation | `src/components/Menu/Menu.tsx` | `Menu.svelte` | ☑ done + tested (`Menus.test.ts`; React has no typeahead either, so none here) |
 
 ---
 
@@ -644,11 +644,11 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Fit columns** | `fitColumns` on first render and on width or visible-column change (ResizeObserver), within min/max, `meta.fit: false`, no undo steps; `sizeColumnsToFit` records one; `scrollbar-gutter: stable`; floor of a block child's width (high-DPI) | `DataGrid.tsx, core/columnTree.ts (`fitWidths`)` | `DataGrid.svelte` | ◐ in progress (`FitColumns.test.ts`, `Resizing.test.ts`; `scrollbar-gutter` and high-DPI floor are `fit-scrollbars.spec`, Phase 6) |
 | **Grid size** | `height` (480) and `width` (`'100%'`), numbers become px, `box-sizing: border-box`, works in a flex row | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`height`/`width`/`box-sizing` tested in `DataGrid.test.ts`; the flex-row case is `grid-size.spec`, Phase 6) |
 | **Column colours** | `meta.headerBgColor`, `meta.cellBgColor` (colour or function of value and source row), not on group rows or totals, hover/selection/range paint over it | `components/Body/Cell.tsx, Header/HeaderCell.tsx` | `Cell.svelte, HeaderCell.svelte` | ◐ in progress (`ColumnColors.test.ts`; group rows and totals with group 9; paint order is `column-colors.spec`, Phase 6) |
-| **Header menu** | Sort/pin/align/hide/group/autosize/size-to-fit/reset items, `getContextMenuItems` (`kind: 'header'`), keyboard-operable `menuitem`/`menuitemcheckbox`, popover focus on open and again in a frame | `components/Header/HeaderMenu.tsx, components/Menu` | `HeaderMenu.svelte, Menu/*.svelte` | ☐ todo |
-| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ☐ todo |
-| **Sidebar** | AG Grid-style panels: always-shown button strip (unless `sidebar.buttons: false`), one panel at a time with header and close button, Columns (tree with reorder, visibility, pin) / Filters / Views panels, row-groups section, `position`, `tabs`, `defaultTab`, flags, `complementary` landmark only while open, focus return to the opener | `components/Sidebar` | `components/Sidebar` | ☐ todo |
+| **Header menu** | Sort/pin/align/hide/group/autosize/size-to-fit/reset items, `getContextMenuItems` (`kind: 'header'`), keyboard-operable `menuitem`/`menuitemcheckbox`, popover focus on open and again in a frame | `components/Header/HeaderMenu.tsx, components/Menu` | `HeaderMenu.svelte, Menu/*.svelte` | ◐ in progress (sort, filter, pin, align, size, size-to-fit, hide, reset, `getContextMenuItems`, keys, shortcuts: `DataGridBehaviour.test.ts`, `FitColumns.test.ts`, `Menus.test.ts`; the group-by item renders with grouping (group 9), expand/collapse all with tree data (10)) |
+| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value; `getContextMenuItems` (`kind: 'cell'`); `onCellContextMenu` presence suppresses the browser menu | `features/menu/CellMenu.tsx` | `features/menu/CellMenu.svelte` | ◐ in progress (right-click, ContextMenu/Shift+F10, copy, copy with headers, range copy, filter by value, `getContextMenuItems`, `onCellContextMenu`: `CellMenu.test.ts` 8/11, `Menus.test.ts`; Export CSV/Excel items with group 6, group rows with 9) |
+| **Sidebar** | AG Grid-style panels: always-shown button strip (unless `sidebar.buttons: false`), one panel at a time with header and close button, Columns (tree with reorder, visibility, pin) / Filters / Views panels, row-groups section, `position`, `tabs`, `defaultTab`, flags, `complementary` landmark only while open, focus return to the opener | `components/Sidebar` | `components/Sidebar` | ◐ in progress (strip, panels, close and focus return, Columns tree visibility/pin/align/search/reset, Filters panel, `position`, `tabs`, `defaultTab`, flags, landmark only while open: `SidebarTabs.test.ts` 15/18, `Sidebar.test.ts`, `ExternalControls.test.ts`; row-groups section with group 9, Views panel content with 7, tree drag in e2e (Phase 6)) |
 | **Toolbar** | Search, views, undo/redo, density, export, shortcuts; `showToolbar`; `toolbar` snippet gets the default toolbar; `toolbarControls` (only search by default; hidden controls' shortcuts still work); deprecated `sidebarToggle` warns once | `components/Toolbar` | `components/Toolbar` | ◐ in progress (search, undo/redo, density, `showToolbar`, `toolbar` snippet: `Toolbar.test.ts`, `ToolbarControls.test.ts`; views with group 7, export with 6, shortcuts and title hints with 16) |
-| **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts`, live `views` object whose actions commit at once | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`setSearch`: `ExternalControls.test.ts` 1/8; sidebar with group 5, views with 7, shortcuts with 16) |
+| **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts`, live `views` object whose actions commit at once | `DataGrid.tsx` | `DataGrid.svelte` | ◐ in progress (`setSearch`, `openSidebar`, `closeSidebar`: `ExternalControls.test.ts` 5/8; views with group 7, `openShortcuts` with 16) |
 | **Selection** | none/single/multiple; checkbox column rules (`checkboxSelection` unset vs `true`); `isRowSelectable`; select all across pages (`mode: 'all'`) with the status banner; tri-state for tree and groups; group rows stand for their leaves; `onSelectionChange(state, rows)` built only when set; O(1) per-row check state | `features/selection, features/grouping/groupSelection.ts, core/useDataGrid.ts` | `features/selection` | ◐ in progress (column, rules, `isRowSelectable`, banners, `onSelectionChange`: `Selection.test.ts`; tri-state for tree and groups and group rows standing for leaves with groups 9/10) |
 | **Cell range and clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range, DataGrid.tsx` | `features/range, DataGrid.svelte` | ◐ in progress (drag, Shift+click, copy order, `copyHeaders`: `Selection.test.ts`, `CellMenu.test.ts`; Shift+arrows and Mod+C with group 16; collapsed groups in copy with group 9) |
 | **Editing** | Built-in editors text/number/select/date/checkbox and custom components; `editable` bool/fn; `validate`; `valueParser` (locale numbers); typing starts an edit with `initialText`; F2/Enter; Enter/Shift+Enter/Tab/Shift+Tab move (snapshot of rows as last rendered, trap 5); Escape cancels; async save with saving/saved/error and revert on reject; row mode batch save; `focusout` during unmount ignored (trap 4) | `features/editing` | `features/editing` | ☐ todo |
@@ -667,12 +667,12 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `useGridHotkeys.svelte.ts` | ☐ todo |
 | **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ◐ in progress (loading skeleton, `loadingState`, empty, error and footer count render; their tests come with groups 3, 14 and 9) |
 | **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block; resets only a failed cell, D29) |
-| **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ◐ in progress (popovers: `Filters.test.ts` portal and sole-node tests, D31; menus with group 5, shortcuts dialog with 16, drag preview with 12) |
+| **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ◐ in progress (popovers and menus: `Filters.test.ts` portal and sole-node tests, D31, `Menus.test.ts`; shortcuts dialog with 16, drag preview with 12) |
 | **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☐ todo |
 | **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☐ todo |
 | **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ◐ in progress (`ssr.test.ts` 5/5 with the real grid; the hydration check moves to the real grid with the docs, Phase 5) |
 | **Performance** | Throttled scroll and pointer handlers, debounced saves and callbacks, O(1) per-row checks, no option objects rebuilt per row (trap 7), bench budgets | `bench/run.ts` | `bench/run.ts` | ☐ todo |
-| **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ☐ todo |
+| **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ◐ in progress (deprecated `sidebarToggle`: `Sidebar.test.ts`; pagination, grouping and paste warnings with their groups) |
 
 ---
 
@@ -703,17 +703,17 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/components/Header/Header.tsx` | `src/components/Header/Header.svelte` | rewrite as component | ◐ in progress (floating filter row with group 3) |
 | `src/components/Header/HeaderCell.tsx` | `src/components/Header/HeaderCell.svelte` | rewrite as component | ◐ in progress (sort indicator and resize with group 2, filter with 3, menu with 5) |
 | `src/components/Header/HeaderGroupRow.tsx` | `src/components/Header/HeaderGroupRow.svelte` | rewrite as component | ☑ done + tested (`DataGrid.test.ts`; `windowHeaders` in `HeaderGroupRow`'s sibling `windowHeaders.ts`) |
-| `src/components/Header/HeaderMenu.tsx` | `src/components/Header/HeaderMenu.svelte` | rewrite as component | ☐ todo |
-| `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | rewrite as component | ☐ todo |
-| `src/components/Menu/Popover.tsx` | `src/components/Menu/Popover.svelte` | rewrite as component | ☑ done + tested (filters; menus reuse it in group 5) |
+| `src/components/Header/HeaderMenu.tsx` | `src/components/Header/HeaderMenu.svelte` | rewrite as component | ☑ done + tested (`DataGridBehaviour.test.ts`, `Menus.test.ts`; items in `headerMenuItems.ts`) |
+| `src/components/Menu/Menu.tsx` | `src/components/Menu/Menu.svelte` | rewrite as component | ☑ done + tested (`Menus.test.ts`; `MenuList.svelte` and `menu.ts` hold `MenuList`, `MenuEntry`, `onMenuKeyDown`) |
+| `src/components/Menu/Popover.tsx` | `src/components/Menu/Popover.svelte` | rewrite as component | ☑ done + tested (filters and menus) |
 | `src/components/Overlay/Overlays.tsx` | `src/components/Overlay/{Center,Loading,Empty,ErrorState}.svelte` | Empty/ErrorState/Loading as one file per component if needed | ◐ in progress (`Center`/`Loading`/`Empty`/`ErrorState.svelte`, one component per file) |
 | `src/components/Overlay/ShortcutsDialog.tsx` | `src/components/Overlay/ShortcutsDialog.svelte` | rewrite as component | ☐ todo |
-| `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | rewrite as component | ☐ todo |
-| `src/components/Sidebar/FiltersPanel.tsx` | `src/components/Sidebar/FiltersPanel.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/ColumnsSidebar.tsx` | `src/components/Sidebar/ColumnsSidebar.svelte` | rewrite as component | ◐ in progress (`SidebarTabs.test.ts`, `Sidebar.test.ts`; row-groups section with group 9, Views panel with 7) |
+| `src/components/Sidebar/FiltersPanel.tsx` | `src/components/Sidebar/FiltersPanel.svelte` | rewrite as component | ☑ done + tested (`Sidebar.test.ts`, `ApiRenames.test.ts`) |
 | `src/components/Sidebar/RowGroupsSection.tsx` | `src/components/Sidebar/RowGroupsSection.svelte` | rewrite as component | ☐ todo |
-| `src/components/Sidebar/SidebarTree.tsx` | `src/components/Sidebar/SidebarTree.svelte` | rewrite as component | ☐ todo |
+| `src/components/Sidebar/SidebarTree.tsx` | `src/components/Sidebar/SidebarTree.svelte` | rewrite as component | ☑ done + tested (`Sidebar.test.ts`; split into `SidebarTree`, `SidebarTreeLevel`, `SidebarTreeItem`; drag in e2e, Phase 6) |
 | `src/components/Sidebar/ViewsPanel.tsx` | `src/components/Sidebar/ViewsPanel.svelte` | rewrite as component | ☐ todo |
-| `src/components/Sidebar/sidebarTabs.ts` | `src/components/Sidebar/sidebarTabs.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
+| `src/components/Sidebar/sidebarTabs.ts` | `src/components/Sidebar/sidebarTabs.ts` | copy, byte-identical (drift `same`) | ☑ done + tested (copied, drift `same`; `SidebarTabs.test.ts`) |
 | `src/components/Toolbar/Toolbar.tsx` | `src/components/Toolbar/Toolbar.svelte` | rewrite as component | ◐ in progress (search, undo/redo, density; views 7, export 6, shortcuts 16) |
 | `src/core/columnTree.ts` | `src/core/columnTree.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/core/columns.ts` | `src/core/columns.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done + tested |
@@ -761,7 +761,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` | plain `.ts` (D22): `mergeLocale` since Phase 2; context helpers (`setContext`/`getContext`, D6) in Phase 4 | ◐ in progress |
 | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/infinite/useInfiniteRows.ts` | `src/features/infinite/useInfiniteRows.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (useInfiniteRows twin) |
-| `src/features/menu/CellMenu.tsx` | `src/features/menu/CellMenu.svelte` | rewrite as component | ☐ todo |
+| `src/features/menu/CellMenu.tsx` | `src/features/menu/CellMenu.svelte` | rewrite as component | ◐ in progress (`CellMenu.test.ts`, `Menus.test.ts`; export items with group 6) |
 | `src/features/pagination/Pager.tsx` | `src/features/pagination/Pager.svelte` | rewrite as component | ☐ todo |
 | `src/features/persistence/config.ts` | `src/features/persistence/config.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/persistence/storageAdapters.ts` | `src/features/persistence/storageAdapters.ts` | copy, byte-identical (drift `same`) | ◐ in progress (copied, drift-checked; tested with its users in Phase 3/4) |
@@ -829,18 +829,18 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/views.test.ts` | 31 | `tests/unit/views.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `tests/components/ApiRenames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (6/11: column events, getFilterOptions context, cellSelection, selectAll; the rest with groups 5, 9, 11, 14, 16) |
 | `tests/components/CellEditing.test.tsx` | 25 | `tests/components/CellEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (1/11: ref.copySelection; the menu with group 5) |
-| `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (1/2: filterCell; menu with group 5) |
+| `tests/components/CellMenu.test.tsx` | 11 | `tests/components/CellMenu.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (8/11; 'default items' needs the export items (group 6), 'Shift+F10…' arrow navigation (16), 'a group row menu…' grouping (9)) |
+| `tests/components/ClassNames.test.tsx` | 2 | `tests/components/ClassNames.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (2/2) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `tests/components/ColumnColors.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (4/5; 'group rows and footer totals are not coloured' with group 9) |
 | `tests/components/DataGrid.test.tsx` | 5 | `tests/components/DataGrid.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
-| `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (20/25: alignment config/meta, CellErrorBoundary, RTL, sorting, global search, filter popover; menus with group 5) |
+| `tests/components/DataGridBehaviour.test.tsx` | 25 | `tests/components/DataGridBehaviour.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (25/25) |
 | `tests/components/EditUndo.test.tsx` | 11 | `tests/components/EditUndo.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/EditingCore.test.tsx` | 19 | `tests/components/EditingCore.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested |
 | `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | `tests/components/EditingReviewFixes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/ExternalControls.test.tsx` | 8 | `tests/components/ExternalControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (1/8: setSearch; sidebar 5, views 7, shortcuts 16) |
+| `tests/components/ExternalControls.test.tsx` | 8 | `tests/components/ExternalControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (5/8; views 7, shortcuts 16) |
 | `tests/components/FillHandle.test.tsx` | 18 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/FitColumns.test.tsx` | 7 | `tests/components/FitColumns.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (5/7; the built-in column case with group 4, the header menu case with group 5) |
+| `tests/components/FitColumns.test.tsx` | 7 | `tests/components/FitColumns.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (7/7) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `tests/components/HeadlessHistory.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (3/3) |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `tests/components/InfiniteCursor.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/MasterDetail.test.tsx` | 26 | `tests/components/MasterDetail.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
@@ -853,7 +853,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/RowEditing.test.tsx` | 11 | `tests/components/RowEditing.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/RowGrouping.test.tsx` | 26 | `tests/components/RowGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `tests/components/ServerGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
-| `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
+| `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (15/18; the two toolbar Views button tests with group 7, 'the sidebar shortcut reopens…' with 16) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `tests/components/ToolbarControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ◐ in progress (3/5; "shows each control that is turned on" needs export and shortcuts, groups 6/16; the export shortcut test with 6) |
 | `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☐ todo |
@@ -867,7 +867,7 @@ object; theme context through `DataGridThemeProvider`; listener and attachment c
 don't answer each other's keys; hydration has no mismatch (server HTML vs the hydrated DOM in Chromium, D21); `contracts/` tests
 that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-kit/svelte` behaviour (as Vue's do).
 
-**Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Virtualization.test.ts`,
+**Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
 `Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).

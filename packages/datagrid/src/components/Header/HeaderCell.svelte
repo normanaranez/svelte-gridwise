@@ -1,7 +1,4 @@
-<!--
-  One column header (React's `HeaderCell.tsx`). The column menu button, the menu and Shift+F10 / ContextMenu arrive
-  with menus (Phase 4 group 5); their parity rows stay open until then (FEATURE_PARITY §7).
--->
+<!-- One column header (React's `HeaderCell.tsx`). -->
 <script lang="ts">
   import { FlexRender, type RowData } from '@tanstack/svelte-table';
   import { createSortable } from '@dnd-kit/svelte/sortable';
@@ -13,6 +10,7 @@
   import SortIndicator from '../../features/sort/SortIndicator.svelte';
   import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
   import Popover from '../Menu/Popover.svelte';
+  import HeaderMenu from './HeaderMenu.svelte';
   import ColumnFilter from '../../features/filter/ColumnFilter.svelte';
   import Icon from '../Icon.svelte';
   import { stopEvents } from '../../core/stopEvents';
@@ -47,6 +45,8 @@
   const label = $derived(ui.grid.getLabel(id));
   const filterOpen = $derived(ui.filterOpenFor === id);
   let filterButton = $state<HTMLButtonElement | null>(null);
+  let menuButton = $state<HTMLButtonElement | null>(null);
+  let menuOpen = $state(false);
 
   // System columns never register, so dnd-kit adds nothing to them (React doesn't spread its attributes either).
   const sortable = createSortable({
@@ -101,7 +101,15 @@
     } else if (e.key === 'ArrowDown' && e.altKey && canFilter) {
       e.preventDefault();
       ui.setFilterOpenFor(id);
+    } else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+      e.preventDefault();
+      menuOpen = true;
     }
+  };
+  const oncontextmenu = (e: MouseEvent) => {
+    if (isSystem) return;
+    e.preventDefault();
+    menuOpen = true;
   };
 </script>
 
@@ -117,6 +125,7 @@
   data-header-group={isGroup || undefined}
   {onclick}
   {onkeydown}
+  {oncontextmenu}
   class="dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none {canSort
     ? 'cursor-pointer'
     : ''} {over ? 'bg-dg-hover' : ''} {ui.classNames.headerCell ?? ''}"
@@ -139,30 +148,49 @@
       <Icon name="filter" fill="currentColor" width={12} height={12} />
     </span>
   {/if}
-  {#if canFilter}
-    <!-- The menu button joins this span with group 5 (React renders it for every non-system column). -->
+  {#if canFilter || !isSystem}
     <span
-      class="absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 {filterOpen
+      class="absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 {menuOpen ||
+      filterOpen
         ? 'opacity-100'
         : ''}"
       style:background-color={headerBg}
     >
       <!-- Native stops: dnd-kit's sensors on the header would lift the column on a press or on Space (stopEvents). -->
-      <button
-        bind:this={filterButton}
-        {@attach stopEvents('pointerdown', 'keydown')}
-        type="button"
-        aria-label="{ui.grid.locale.filter} {label}"
-        aria-haspopup="dialog"
-        aria-expanded={filterOpen}
-        onclick={(e) => {
-          e.stopPropagation();
-          ui.setFilterOpenFor(filterOpen ? null : id);
-        }}
-        class="rounded p-0.5 hover:bg-dg-hover {filtered ? 'text-dg-accent' : 'text-dg-muted'}"
-      >
-        <Icon name="filter" fill={filtered ? 'currentColor' : 'none'} />
-      </button>
+      {#if canFilter}
+        <button
+          bind:this={filterButton}
+          {@attach stopEvents('pointerdown', 'keydown')}
+          type="button"
+          aria-label="{ui.grid.locale.filter} {label}"
+          aria-haspopup="dialog"
+          aria-expanded={filterOpen}
+          onclick={(e) => {
+            e.stopPropagation();
+            ui.setFilterOpenFor(filterOpen ? null : id);
+          }}
+          class="rounded p-0.5 hover:bg-dg-hover {filtered ? 'text-dg-accent' : 'text-dg-muted'}"
+        >
+          <Icon name="filter" fill={filtered ? 'currentColor' : 'none'} />
+        </button>
+      {/if}
+      {#if !isSystem}
+        <button
+          bind:this={menuButton}
+          {@attach stopEvents('pointerdown', 'keydown')}
+          type="button"
+          aria-label={ui.grid.locale.columnMenu(label)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onclick={(e) => {
+            e.stopPropagation();
+            menuOpen = !menuOpen;
+          }}
+          class="rounded p-0.5 text-dg-muted hover:bg-dg-hover"
+        >
+          <Icon name="menu" />
+        </button>
+      {/if}
     </span>
   {/if}
   {#if column.getCanResize() && !isSystem}
@@ -173,6 +201,7 @@
     />
   {/if}
 </div>
+<HeaderMenu {column} {isGroup} anchor={menuButton} open={menuOpen} onClose={() => (menuOpen = false)} />
 <Popover
   open={filterOpen}
   anchor={filterButton}

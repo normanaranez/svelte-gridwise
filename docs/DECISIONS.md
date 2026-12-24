@@ -315,6 +315,24 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   reads the table untracked at call time. The banners derive from one value (`selectionBanner`). Range by drag and
   Shift+click and row-click selection were ported with the body in group 1 and are tested here; Shift+arrows and the
   Mod+C/Mod+A shortcuts arrive with keyboard navigation (group 16), and e2e twins (grid.spec's range copy) with Phase 6.
+- **D33 — Phase 4 group 5: menus, sidebar, external controls** *(Phase 4)*: React's `Menu.tsx` is split into
+  `Menu.svelte`, `MenuList.svelte` and `menu.ts` (the `MenuEntry` type and `onMenuKeyDown`, so the two components don't
+  import each other). `MenuEntry.icon` is an icon name for `Icon.svelte` (D25), not a node; the type stays internal.
+  `MenuList` keeps React's `aria-label` on its `role="none"` wrapper (a svelte-check warning, ignored for parity), and
+  its buttons hold no template whitespace, so an item's `textContent` is its label as in React. React's
+  `useHeaderMenuItems` is a plain function (`headerMenuItems.ts`) of the grid context. React mounts the header and
+  cell menus only while open; here they stay mounted with `open` / a nullable `target`, because a portalled popover must
+  be alone in its block (D31), and they build their entries only while open, so closed menus cost nothing per header.
+  `formatHotkey` uses `getFormatForDisplay()` from `@tanstack/svelte-hotkeys` (the provider's platform and keyboard
+  layout, React's `useFormatForDisplay`); toolbar title hints stay with hotkeys (group 16), since a server render can't
+  know the platform and the titles would hydrate differently on a Mac. The cell menu's Export CSV / Excel items join
+  with export (group 6). The ContextMenu / Shift+F10 listener and `isGridTarget` are React's, on the scroll element.
+  React's `SidebarTree.tsx` (an item and a level component in one file) becomes `SidebarTree.svelte`,
+  `SidebarTreeLevel.svelte` and `SidebarTreeItem.svelte`; each item is a `createSortable` with the grip as its handle
+  and the row as its element, in group `sidebar:<parent>`, as Vue's 0.5-generation port does. The visibility box is
+  controlled like the selection checkbox (D32). The panel shown (`chosenTab`) reads `sidebar.defaultTab` once, as
+  React's `useState` does. The row-groups section (group 9) and the Views panel's content (group 7) join with their
+  groups; until then the Views tab shows its title and an empty panel.
 
 ## Phase 1 spike results (2026-12-22)
 
