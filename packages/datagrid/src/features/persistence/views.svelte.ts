@@ -6,7 +6,7 @@ import { untrack } from 'svelte';
 import type { GridConfig, GridConfigInput, GridView, ViewsState } from '../../types';
 import type { StorageAdapter } from '../../types';
 import { parseConfig } from './config';
-import { read, type MaybeGetter } from '../../core/getter';
+import { handler, read, type MaybeGetter } from '../../core/getter';
 import {
   addView,
   deleteView,
@@ -133,20 +133,21 @@ export function useViews(options: MaybeGetter<ViewsOptions>): ViewsApi {
     get modified() {
       return modified;
     },
-    apply: (id) => {
+    // Actions run untracked (D27): one called from an app's `$effect` must not subscribe it to the list it changes.
+    apply: handler((id: string) => {
       const view = state.views.find((v) => v.id === id);
       if (!view) return;
       read(options).applyConfig(view.config);
       change((s) => ({ ...s, activeViewId: id }));
-    },
-    saveAsNew: (name) => change((s) => addView(s, name, config)),
-    saveActive: () => {
+    }),
+    saveAsNew: handler((name: string) => change((s) => addView(s, name, config))),
+    saveActive: handler(() => {
       if (state.activeViewId) change((s) => saveView(s, s.activeViewId as string, config));
-    },
-    rename: (id, name) => change((s) => renameView(s, id, name)),
-    duplicate: (id) => change((s) => duplicateView(s, id, read(options).copySuffix)),
-    remove: (id) => change((s) => deleteView(s, id)),
-    setDefault: (id) => change((s) => setDefaultView(s, id)),
-    clearActive: () => change((s) => ({ ...s, activeViewId: null })),
+    }),
+    rename: handler((id: string, name: string) => change((s) => renameView(s, id, name))),
+    duplicate: handler((id: string) => change((s) => duplicateView(s, id, read(options).copySuffix))),
+    remove: handler((id: string) => change((s) => deleteView(s, id))),
+    setDefault: handler((id: string | null) => change((s) => setDefaultView(s, id))),
+    clearActive: handler(() => change((s) => ({ ...s, activeViewId: null }))),
   };
 }

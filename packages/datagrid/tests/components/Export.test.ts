@@ -185,3 +185,17 @@ describe('cell menu export items', () => {
     expect(downloads[0]!.name).toBe('export.csv');
   });
 });
+
+describe('ref.views and export', () => {
+  it('applying a view commits at once: an export in the same handler has the view\'s order', async () => {
+    const { component: ref } = renderGrid();
+    flushSync(() => ref.setConfig({ sorting: [{ id: 'age', desc: true }] }));
+    flushSync(() => ref.views.saveAsNew('Oldest first'));
+    flushSync(() => ref.setConfig({ sorting: [] }));
+    const id = ref.views.state.views[0]!.id;
+    // One handler, as an app button would do it: no flush between the action and the export.
+    ref.views.apply(id);
+    await ref.exportData({ format: 'csv' });
+    expect((await csvText()).split('\n').slice(2).map((l) => l.split(',')[0])).toEqual(['Cy', 'Bob', 'Ada']);
+  });
+});

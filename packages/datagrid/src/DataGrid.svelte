@@ -35,10 +35,11 @@
 </script>
 
 <script lang="ts" generics="TData extends RowData">
-  import { untrack } from 'svelte';
+  import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridLocale, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
+  import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
   import { fitWidths } from './core/columnTree';
@@ -439,6 +440,20 @@
     return () => observer.disconnect();
   });
 
+  /* ------------------------- apply default view -------------------------- */
+  // Once the stored layout has loaded (the views may load later; this re-runs until they do), the default view applies
+  // unless one is already active. It applies once; until then a default picked with no view active applies at once,
+  // as React's effect (re-run on every views change) does.
+  let defaultApplied = false;
+  $effect(() => {
+    if (defaultApplied || !grid.configApi.hydrated) return;
+    const { defaultViewId, activeViewId } = grid.views.state;
+    if (defaultViewId && !activeViewId) {
+      defaultApplied = true;
+      grid.views.apply(defaultViewId);
+    }
+  });
+
   /* ------------------------------ ref API -------------------------------- */
   // Used through `bind:this` (D-mapping). The rest of `DataGridRef` arrives with its feature groups.
 
@@ -454,6 +469,32 @@
   export function resetConfig(): void {
     grid.configApi.reset();
   }
+  // React's `liveViews` (D35): the fields read the grid's live views, and each action commits at once, so a ref call
+  // right after it (`exportData`, `scrollToRow`) sees the new rows. TanStack takes new state in an effect, hence the
+  // flush; inside an app's own effect Svelte forbids flushing, and that effect's batch commits it anyway.
+  const commitNow = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
+    if ($effect.tracking()) fn(...args);
+    else flushSync(() => fn(...args));
+  };
+  export const views: ViewsApi = {
+    get state() {
+      return grid.views.state;
+    },
+    get activeView() {
+      return grid.views.activeView;
+    },
+    get modified() {
+      return grid.views.modified;
+    },
+    apply: commitNow((id: string) => grid.views.apply(id)),
+    saveAsNew: commitNow((name: string) => grid.views.saveAsNew(name)),
+    saveActive: commitNow(() => grid.views.saveActive()),
+    rename: commitNow((id: string, name: string) => grid.views.rename(id, name)),
+    duplicate: commitNow((id: string) => grid.views.duplicate(id)),
+    remove: commitNow((id: string) => grid.views.remove(id)),
+    setDefault: commitNow((id: string | null) => grid.views.setDefault(id)),
+    clearActive: commitNow(() => grid.views.clearActive()),
+  };
   export function exportConfig(): string {
     return JSON.stringify(grid.config, null, 2);
   }
@@ -770,7 +811,7 @@
     />
   {/snippet}
   <!-- React passes `null` as the default toolbar when `showToolbar` is false; a snippet that renders nothing is ours. -->
-  {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} />{/if}{/snippet}
+  {#snippet defaultToolbar()}{#if showToolbar}<Toolbar controls={props.toolbarControls} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />{/if}{/snippet}
   {#if props.toolbar}{@render props.toolbar(defaultToolbar)}{:else}{@render defaultToolbar()}{/if}
   <HeaderDndContext axis="horizontal" onMove={onHeaderDrop} getLabel={grid.getLabel}>
     <FilterChips />

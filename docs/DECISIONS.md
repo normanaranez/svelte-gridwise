@@ -349,6 +349,21 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   (21 kB) to the eager bundle; the entry plus the chunks it imports statically (`eager-*`, e.g. `exportModel`) is
   "DataGrid (all features)", and the lazy chunks get their own line.
 
+- **D35 — Phase 4 group 7: persistence and views** *(Phase 4)*: `ViewsPanel.svelte` is React's, rendered by the sidebar's
+  Views tab and by the toolbar's Views popover (`viewsEnabled`: `storage`, built-in `views` or the Views tab, as React).
+  `ref.views` is React's `liveViews`: getters on the grid's live views, and actions that commit at once. Svelte's
+  state is already synchronous, but `@tanstack/svelte-table` takes new state in an `$effect.pre`, so without a flush an
+  `exportData` or `scrollToRow` right after `apply` saw the old rows (whole-branch review); each action runs in
+  `flushSync`, except inside an app's own effect, where Svelte forbids flushing and that effect's batch commits it
+  (`Export.test.ts` 'applying a view commits at once…'). The grid's own `useViews` actions run untracked (`handler`,
+  D27), so an app `$effect` that saves a view does not loop (`ViewsTracking.svelte.test.ts`). The rename field saves on
+  blur a microtask later, and only if the panel is still mounted and still renaming: Svelte removes a closing panel's
+  DOM before its teardown runs, and Chrome blurs the focused field as it goes, which React's root listener never sees
+  (`Views.test.ts` 'a blur fired while the panel is removed…'; the real-Chrome case is a Phase 6 e2e). The default
+  view applies from an `$effect` once the layout has hydrated, re-running until it applies, as React's effect does. React tests persistence only
+  through unit tests (twinned in Phase 3) and the `ref.views` twins; `Persistence.test.ts` and `Views.test.ts` pin the
+  component wiring here, including a config as `@gridwise/react` stores it (schema 1) loading unchanged.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

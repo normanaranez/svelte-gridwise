@@ -1,7 +1,6 @@
 <!--
-  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts. The views button and popover arrive
-  with views (Phase 4 group 7), the shortcuts button and the shortcut hints in button titles with hotkeys (group 16).
-  FEATURE_PARITY §7 tracks them.
+  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts. The shortcuts button and the
+  shortcut hints in button titles arrive with hotkeys (group 16). FEATURE_PARITY §7 tracks them.
 -->
 <script lang="ts">
   import type { Density, ToolbarControls } from '../../types';
@@ -10,8 +9,17 @@
   import GlobalSearch from '../../features/filter/GlobalSearch.svelte';
   import Icon from '../Icon.svelte';
   import ExportMenu from '../../features/export/ExportMenu.svelte';
+  import Popover from '../Menu/Popover.svelte';
+  import ViewsPanel from '../Sidebar/ViewsPanel.svelte';
 
-  let { controls: controlsProp }: { controls?: ToolbarControls | undefined } = $props();
+  let {
+    controls: controlsProp,
+    viewsEnabled,
+  }: {
+    controls?: ToolbarControls | undefined;
+    /** Storage, built-in views or the sidebar's Views tab turn on the Views button. */
+    viewsEnabled: boolean;
+  } = $props();
 
   const iconBtn =
     'inline-flex h-8 items-center gap-1.5 rounded-dg px-2 text-dg-text hover:bg-dg-hover disabled:opacity-40 aria-pressed:bg-dg-hover aria-expanded:bg-dg-hover';
@@ -31,11 +39,30 @@
   const t = $derived(grid.locale);
   let toolbarEl = $state<HTMLDivElement | null>(null);
   let exportButton = $state<HTMLButtonElement | null>(null);
+  let viewsButton = $state<HTMLButtonElement | null>(null);
+  let viewsOpen = $state(false);
+  const active = $derived(grid.views.activeView);
 </script>
 
 <div bind:this={toolbarEl} role="toolbar" aria-label={t.grid} class="flex flex-wrap items-center gap-1 border-b border-dg-border p-2 {ui.classNames.toolbar ?? ''}">
   {#if controls.search}<GlobalSearch />{/if}
   <div class="flex-1"></div>
+  {#if viewsEnabled}
+    <button bind:this={viewsButton} type="button" class={iconBtn} aria-haspopup="dialog" aria-expanded={viewsOpen} onclick={() => (viewsOpen = !viewsOpen)}
+      ><Icon name="views" /><span class="max-w-40 truncate">{active?.name ?? t.views}</span>{#if active && grid.views.modified}<span
+          class="size-2 rounded-full bg-dg-accent"
+          aria-label={t.viewModified}
+        ></span>{/if}</button
+    >
+  {/if}
+  <!-- Outside the `{#if}` above: a portalled popover must be the only node of its own block (portal.ts). -->
+  {#if viewsEnabled}
+    <Popover open={viewsOpen} anchor={viewsButton} container={ui.portal} onClose={() => (viewsOpen = false)} label={t.views} placement="bottom-end">
+      <div class="w-80">
+        <ViewsPanel onApplied={() => (viewsOpen = false)} />
+      </div>
+    </Popover>
+  {/if}
   {#if controls.undoRedo}
     <button type="button" class={iconBtn} aria-label={t.undo} title={t.undo} disabled={!editing.canUndo} onclick={() => editing.undo()}>
       <Icon name="undo" />

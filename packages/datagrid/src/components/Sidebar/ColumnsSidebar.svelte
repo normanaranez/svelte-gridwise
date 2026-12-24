@@ -2,7 +2,7 @@
   React's `ColumnsSidebar.tsx`. AG Grid-style sidebar: a vertical strip with a button per tool panel (Columns, Filters,
   Views), always shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
   Which panel is open is session state; the config only stores whether the sidebar is open. The row groups section
-  joins with grouping (group 9) and the Views panel's content with views (group 7): FEATURE_PARITY §7.
+  joins with grouping (group 9): FEATURE_PARITY §7.
 -->
 <script lang="ts">
   import { createDebouncer } from '@tanstack/svelte-pacer';
@@ -10,6 +10,7 @@
   import { useGridUi } from '../GridContext';
   import SidebarTree from './SidebarTree.svelte';
   import FiltersPanel from './FiltersPanel.svelte';
+  import ViewsPanel from './ViewsPanel.svelte';
   import { inputClass } from '../../features/filter/filters/shared.svelte';
   import Icon from '../Icon.svelte';
 
@@ -153,6 +154,8 @@
           </div>
         {:else if tab === 'filters'}
           <FiltersPanel />
+        {:else if tab === 'views'}
+          <ViewsPanel />
         {/if}
       </div>
     </div>

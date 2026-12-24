@@ -1,5 +1,5 @@
 // Twin of React's ExternalControls.test.tsx. React's ref is the component `render` returns and `act` is `flushSync`.
-// openShortcuts lands with hotkeys (group 16) and ref.views with views (group 7).
+// openShortcuts lands with hotkeys (group 16).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -67,5 +67,26 @@ describe('external controls', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(document.activeElement).toBe(outside);
     outside.remove();
+  });
+
+  it('ref.views saves the layout as a view, lists it and applies it', () => {
+    const { ref } = renderGrid({ showToolbar: false });
+    flushSync(() => ref.setConfig({ sorting: [{ id: 'age', desc: true }] }));
+    flushSync(() => ref.views.saveAsNew('Oldest first'));
+    const view = ref.views.state.views.find((v) => v.name === 'Oldest first');
+    expect(view).toBeDefined();
+    expect(ref.views.activeView?.name).toBe('Oldest first');
+    flushSync(() => ref.setConfig({ sorting: [] }));
+    expect(ref.views.modified).toBe(true);
+    flushSync(() => ref.views.apply(view!.id));
+    expect(ref.getConfig().sorting).toEqual([{ id: 'age', desc: true }]);
+  });
+
+  it('ref.views is live: a held views object shows a change as soon as the action returns', () => {
+    const { ref } = renderGrid({ showToolbar: false });
+    const views = ref.views;
+    views.saveAsNew('Mine');
+    expect(views.state.views.map((v) => v.name)).toEqual(['Mine']);
+    expect(views.activeView?.name).toBe('Mine');
   });
 });
