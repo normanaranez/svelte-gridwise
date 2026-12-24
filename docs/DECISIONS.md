@@ -386,6 +386,14 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   checker fails on the redundant one. `FooterTotals` sits at the end of the scroll area; pinned bottom rows join that
   sticky stack with group 13. A header dropped on the panel only reaches `onHeaderDrop` through a real drag, so that path
   and chip drags by pointer and keyboard are tested in `grouping.spec` (Phase 6).
+- **D38 — Phase 4 group 10: tree data** *(Phase 4)*: the tree column and model arrived in Phase 3; this group adds the
+  twins and writes `TreeCell.svelte` flush, because Svelte keeps the whitespace of formatted markup and the cell's
+  `textContent` (what Copy and the twins read) read ` Documents ` instead of React's `Documents`. `TreeCell` keeps
+  taking the locale through a `getLocale` parameter instead of the grid context React reads: the column factory is also
+  used by `createDataGrid` alone, where an app renders cells in its own markup and there is no grid context. React's
+  component tests don't render `renderLabel`, `showChildCount`, `column.header`, `isOpenByDefault`,
+  `excludeChildrenWhenFiltering`, `selectDescendants: false` or the tree column's indentation (on screen and in
+  exports), so `TreeDataUi.test.ts` checks each reaches the grid.
 
 ## Phase 1 spike results (2026-12-22)
 
