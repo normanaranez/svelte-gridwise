@@ -28,7 +28,7 @@ for (const path of pages) {
     await page.goto(path);
     // The router only runs after hydration: hovering a link makes SvelteKit preload it, proving the page hydrated.
     const preload = page.waitForRequest((r) => r.url().includes('/_app/') && r.url().endsWith('.js'));
-    await page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Overview' }).hover();
+    await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Overview' }).hover();
     await preload;
     const server = await page.evaluate((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('main')?.innerHTML ?? '', serverHtml);
     const live = await page.locator('main').innerHTML();

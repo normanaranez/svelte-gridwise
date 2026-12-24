@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# i18n &amp; RTL
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/i18n-rtl">React docs</a> for now.</Callout>

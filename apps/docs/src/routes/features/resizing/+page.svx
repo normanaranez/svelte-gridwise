@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Resizing
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/resizing">React docs</a> for now.</Callout>

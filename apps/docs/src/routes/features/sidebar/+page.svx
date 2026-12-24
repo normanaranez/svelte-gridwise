@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Columns Sidebar
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/sidebar">React docs</a> for now.</Callout>

@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Recipes
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/recipes">React docs</a> for now.</Callout>

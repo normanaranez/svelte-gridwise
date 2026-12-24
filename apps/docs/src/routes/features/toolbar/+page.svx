@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Toolbar
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/toolbar">React docs</a> for now.</Callout>

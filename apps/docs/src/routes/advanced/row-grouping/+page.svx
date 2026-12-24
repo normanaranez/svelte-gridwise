@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Row Grouping &amp; Aggregation
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/advanced/row-grouping">React docs</a> for now.</Callout>

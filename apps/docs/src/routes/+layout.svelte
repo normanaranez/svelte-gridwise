@@ -1,17 +1,33 @@
 <script lang="ts">
   import '../app.css';
-  import { asset, resolve } from '$app/paths';
   import { page } from '$app/state';
   import type { Snippet } from 'svelte';
-  import { nav, pageBySlug, siteUrl } from '../nav';
+  import { statusOf } from '../featureStatus';
+  import { pageBySlug, pageTitle, siteUrl } from '../nav';
+  import { currentSlug } from '#lib/currentSlug.svelte.ts';
+  import Drawer from '#lib/Drawer.svelte';
+  import SideNav from '#lib/SideNav.svelte';
+  import SiteFooter from '#lib/SiteFooter.svelte';
+  import SiteHeader from '#lib/SiteHeader.svelte';
+  import { theme } from '#lib/theme.svelte.ts';
+  import Toc from '#lib/Toc.svelte';
 
+  // React's DocLayout: skip link, header, mobile drawer, then either the full-width page (overview, playground) or
+  // sidebar + article + table of contents, and the footer.
   let { children }: { children: Snippet } = $props();
 
-  const slug = $derived(page.route.id ? page.route.id.replace(/^\//, '') : null);
-  const current = $derived(slug === null ? undefined : pageBySlug(slug));
-  const title = $derived(current ? (current.slug ? `${current.title} · GridWise for Svelte` : 'GridWise: the Svelte data grid') : 'Page not found · GridWise for Svelte');
+  const slug = $derived(currentSlug());
+  // An error page (404) has no route; a spike page has a route but no nav entry: both stay out of search engines.
+  const current = $derived(slug === null || page.status !== 200 ? undefined : pageBySlug(slug));
+  const title = $derived(pageTitle(current));
   const canonical = $derived(current ? `${siteUrl}${current.slug}` : undefined);
-  const href = (s: string) => resolve(`/${s}` as '/');
+  const noindex = $derived(!current || statusOf(current.slug) === 'soon');
+  const full = $derived(current?.layout === 'full');
+
+  let menuOpen = $state(false);
+  const closeMenu = () => (menuOpen = false);
+
+  $effect(() => theme.start());
 </script>
 
 <svelte:head>
@@ -21,42 +37,28 @@
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:url" content={canonical} />
-  {:else}
-    <meta name="robots" content="noindex" />
   {/if}
+  {#if noindex}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
 
-<div class="min-h-screen bg-white text-slate-900">
-  <header class="flex items-center gap-3 border-b border-slate-200 px-6 py-3">
-    <a href={href('')} class="flex items-center gap-2 font-semibold">
-      <img src={asset('favicon.svg')} alt="" width="24" height="24" />
-      GridWise <span class="text-slate-500">for Svelte</span>
-    </a>
-  </header>
-  <div class="flex">
-    <nav aria-label="Docs" class="w-60 shrink-0 border-r border-slate-200 p-4">
-      {#each nav as section (section.title)}
-        <p class="mb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">{section.title}</p>
-        <ul class="mb-4">
-          {#each section.pages as p (p.slug)}
-            <li>
-              <a
-                href={href(p.slug)}
-                aria-current={current?.slug === p.slug ? 'page' : undefined}
-                class="block rounded px-2 py-1 text-sm hover:bg-slate-100 aria-[current=page]:font-semibold"
-              >
-                {p.title}
-              </a>
-            </li>
-          {/each}
-        </ul>
-      {/each}
-    </nav>
-    <main class="min-w-0 flex-1 p-8">
-      {@render children()}
-    </main>
-  </div>
-  <footer class="border-t border-slate-200 px-6 py-4 text-sm text-slate-500">
-    MIT licensed · <a class="underline" href="https://github.com/normanaranez/svelte-gridwise">GitHub</a>
-  </footer>
+<div class="flex min-h-screen flex-col">
+  <a
+    href="#content"
+    class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-page focus:px-4 focus:py-2 focus:font-semibold focus:text-heading focus:shadow-lg"
+    >Skip to content</a
+  >
+  <SiteHeader {menuOpen} onopenmenu={() => (menuOpen = true)} />
+  <Drawer open={menuOpen} onclose={closeMenu} />
+  {#if full}
+    <main id="content" class="flex-1">{@render children()}</main>
+  {:else}
+    <div class="mx-auto flex w-full max-w-[90rem] flex-1 gap-10 px-4 sm:px-6">
+      <aside class="hidden w-60 shrink-0 lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-4rem)] lg:overflow-auto lg:py-8 lg:pe-2">
+        <SideNav />
+      </aside>
+      <main id="content" class="min-w-0 flex-1 py-10">{@render children()}</main>
+      <div class="py-10"><Toc /></div>
+    </div>
+  {/if}
+  <SiteFooter />
 </div>

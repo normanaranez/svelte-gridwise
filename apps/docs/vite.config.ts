@@ -4,7 +4,17 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
+import { createHighlighter } from 'shiki';
 import { defineConfig } from 'vite';
+
+// Fenced code in .svx pages is highlighted here, at build time, with React's two shiki themes at once: light inline,
+// dark in --shiki-dark (app.css switches on data-theme). mdsvex 1 wants a synchronous highlighter, so it loads first.
+const LANGS = ['svelte', 'ts', 'js', 'bash', 'sh', 'json', 'css', 'html'];
+const shiki = await createHighlighter({ themes: ['github-light', 'github-dark'], langs: LANGS });
+const highlight = (code: string, { lang, inline }: { lang: string; inline: boolean }) =>
+  inline
+    ? null
+    : shiki.codeToHtml(code, { lang: LANGS.includes(lang) ? lang : 'text', themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light' });
 
 const lib = (file: string) => fileURLToPath(new URL(`../../packages/datagrid/src/${file}`, import.meta.url));
 
@@ -12,19 +22,29 @@ const lib = (file: string) => fileURLToPath(new URL(`../../packages/datagrid/src
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    // mdsvex 1 is a Vite plugin. Code highlighting is off until Phase 5 picks the site's highlighter (React uses shiki).
-    mdsvex({ extensions: ['.svx'], templates: { default: '#lib/mdsvex/Page.svelte' }, highlight: false }),
+    // mdsvex 1 is a Vite plugin. heading_ids feeds the table of contents; links.base puts the base path in front of
+    // root links written in markdown; components swaps each fence's <pre> for CodeBlock (copy button).
+    mdsvex({
+      extensions: ['.svx'],
+      templates: { default: '#lib/mdsvex/Page.svelte' },
+      components: '#lib/mdsvex/components.ts',
+      heading_ids: true,
+      links: { base: { import: 'resolve', from: '$app/paths' } },
+      highlight,
+    }),
     sveltekit({
       extensions: ['.svelte', '.svx'],
       preprocess: [vitePreprocess()],
       compilerOptions: { runes: true },
       // A noindex 404 page for GitHub Pages; every real route is prerendered to <slug>.html (D3).
-      adapter: adapter({ fallback: '404.html' }),
+      // DOCS_OUT lets e2e keep a public build (build-public) next to the one with the spike pages.
+      adapter: adapter({ pages: process.env.DOCS_OUT ?? 'build', assets: process.env.DOCS_OUT ?? 'build', fallback: '404.html' }),
       // Project Pages are served from /<repo> (no trailing slash); CI sets DOCS_BASE.
       paths: { base: (process.env.DOCS_BASE ?? '') as '' | `/${string}`, relative: false },
       prerender: { entries: ['*'], handleHttpError: 'fail', handleMissingId: 'fail' },
     }),
   ],
+  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
   // The docs consume the library's source directly so edits hot-reload (as React's and Vue's do).
   resolve: {
     alias: [

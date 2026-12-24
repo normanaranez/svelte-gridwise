@@ -1,0 +1,7 @@
+<script lang="ts">
+  import Callout from '#lib/Callout.svelte';
+</script>
+
+# Virtualization
+
+<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/virtualization">React docs</a> for now.</Callout>

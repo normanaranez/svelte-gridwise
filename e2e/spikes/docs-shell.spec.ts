@@ -27,8 +27,9 @@ test.describe('docs shell', () => {
   });
 
   test('navigates between pages from the sidebar', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Getting Started' }).click();
+    // The overview is full width (no sidebar), as React's; start on a docs page.
+    await page.goto('/features/sorting');
+    await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Getting Started' }).click();
     await expect(page).toHaveURL(/\/getting-started$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting Started');
     await expect(page).toHaveTitle('Getting Started · GridWise for Svelte');
