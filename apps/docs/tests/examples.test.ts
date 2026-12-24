@@ -1,5 +1,6 @@
 // Every example file is shown on some page, and every <Example name> on a page names a file that exists, so neither a
-// dead example nor an "Unknown example" box can ship. Shared .ts helpers (columns.ts, mockApi.ts, …) are exempt.
+// dead example nor an "Unknown example" box can ship. An example's own components (`files={['RatingEditor']}`) are shown
+// in its Code tab. Shared .ts helpers (columns.ts, mockApi.ts, …) are exempt.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,12 @@ const pages = walk(join(src, 'routes')).filter((f) => f.endsWith('.svx') || f.en
 const uses = pages.flatMap((page) =>
   [...readFileSync(page, 'utf8').matchAll(/<Example\b[^>]*?\bname="([^"]+)"/g)].map((m) => [relative(src, page), m[1]!] as const),
 );
+/** `[page, file name]` for every component an `<Example files={[…]}>` shows next to its example. */
+const parts = pages.flatMap((page) =>
+  [...readFileSync(page, 'utf8').matchAll(/<Example\b[^>]*?\bfiles=\{\[([^\]]*)\]\}/g)].flatMap((m) =>
+    [...m[1]!.matchAll(/'([^']+)'/g)].map((f) => [relative(src, page), f[1]!] as const),
+  ),
+);
 const examples = readdirSync(join(src, 'examples'))
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => f.slice(0, -'.svelte'.length));
@@ -25,15 +32,16 @@ describe('examples', () => {
   it('finds the examples and the pages that use them', () => {
     expect(examples).toContain('BasicGrid');
     expect(uses).toContainEqual(['routes/getting-started/+page.svx', 'BasicGrid']);
+    expect(parts).toContainEqual(['routes/advanced/cell-editing/+page.svx', 'RatingEditor']);
   });
 
   it('shows every example on at least one page', () => {
-    const used = new Set(uses.map(([, name]) => name));
+    const used = new Set([...uses, ...parts].map(([, name]) => name));
     expect(examples.filter((name) => !used.has(name))).toEqual([]);
   });
 
   it('names only examples that exist', () => {
-    const missing = uses.filter(([, name]) => !existsSync(join(src, 'examples', `${name}.svelte`)));
+    const missing = [...uses, ...parts].filter(([, name]) => !existsSync(join(src, 'examples', `${name}.svelte`)));
     expect(missing).toEqual([]);
   });
 });

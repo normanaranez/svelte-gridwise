@@ -1,7 +1,20 @@
 <script lang="ts">
-  import Callout from '#lib/Callout.svelte';
+  import Example from '#lib/Example.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
 </script>
 
 # i18n &amp; RTL
 
-<Callout kind="note">This page is being written; see the <a href="https://normanaranez.github.io/react-gridwise/features/i18n-rtl">React docs</a> for now.</Callout>
+Every string the grid shows comes from a locale object. Pass a partial one to override some strings; `code` sets the number and date formats.
+
+```svelte
+<DataGrid locale={{ code: 'de-DE', searchPlaceholder: 'Alle Spalten durchsuchen…' }} />
+```
+
+Set `dir="rtl"` for right-to-left languages: the layout mirrors, the start-pinned columns sit on the right, and the left and right arrow keys swap.
+
+<Example name="I18nRtl" />
+
+## All strings
+
+<PropsTable of="GridLocale" />
