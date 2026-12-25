@@ -63,19 +63,18 @@ describe('repro template', () => {
   });
 });
 
-describe('the Version Packages PR gets CI', () => {
-  // GitHub holds a `pull_request` run that github-actions[bot] triggered at "action required" until someone approves
-  // it, so the release workflow starts CI on the version branch itself (a workflow_dispatch the token may start).
-  it('CI can be started by hand or by the release workflow', () => {
-    expect(read('.github/workflows/ci.yml')).toMatch(/^on:\n(?:  .*\n)*  workflow_dispatch:/m);
-  });
-
-  it('the release workflow runs CI on changeset-release/master after it opens or updates the PR', () => {
+describe('the release workflow is react-gridwise\'s and vue-gridwise\'s', () => {
+  // As React and Vue (user, 2026-12-25): the repo doesn't let Actions open PRs, so the Version Packages PR is opened from
+  // the owner's account and its CI runs as any PR's does; the workflow never starts CI itself (D18).
+  it('has React\'s permissions and steps, and starts no CI of its own', () => {
     const release = read('.github/workflows/release.yml');
-    expect(release).toContain('actions: write');
-    expect(release).toMatch(/id: changesets\n\s+uses: changesets\/action@v2/);
-    // changesets/action v2's outputs are kebab-case (`pr-number`); a misspelt output is just empty, so the step never ran.
-    expect(release).toContain("if: steps.changesets.outputs['pr-number'] != ''");
-    expect(release).toContain('gh workflow run ci.yml --ref changeset-release/master');
+    expect((release.match(/^permissions:\n((?:  .*\n)+)/m)?.[1] ?? '').split('\n').filter(Boolean).map((l) => l.trim().split(':')[0])).toEqual([
+      'contents',
+      'pull-requests',
+      'id-token',
+    ]);
+    expect(release).toContain('uses: changesets/action@v2');
+    expect(release).not.toContain('gh workflow run');
+    expect(read('.github/workflows/ci.yml')).not.toContain('workflow_dispatch');
   });
 });
