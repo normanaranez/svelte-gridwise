@@ -519,7 +519,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     Performance describe this package and repo (no headless benchmark yet). The changelog page compiles
     `packages/datagrid/CHANGELOG.md` with mdsvex. The Hotkeys table adds a row React's lacks, "Open or close a detail
     panel, group or tree row | Alt+Enter" (`toggleExpand` is a default binding in both grids; React's table leaves it
-    out), and writes help as "? (Shift+/)", the binding's own spelling.
+    out), its "Move focus" row adds Mod+Home (first cell) and Mod+End (last cell), which React's `navigate` handles but
+    its table leaves out, and writes help as "? (Shift+/)", the binding's own spelling.
 
 - **D45 — Step B: ARIA fixes the docs crawl found** *(Step B, 2026-12-24; D44 is the site structure, Task 11)*:
   `e2e/site.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) over every docs page in light and dark, where React's a11y spec

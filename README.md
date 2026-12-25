@@ -162,8 +162,8 @@ Each of these is covered by the package's tests:
 - **International:** every text translatable through `locale`, and right-to-left layouts with `dir="rtl"`.
 - **Keyboard and accessibility:** full keyboard use: arrow keys, Home, End, PageUp, PageDown, Mod+Home and Mod+End
   (Shift+arrows extend a range), Enter/F2 and typing to edit, every default shortcut (copy, paste, select all, search,
-  filter, alignment, pinning, the sidebar, undo/redo, export, fill down, detail panels), each one rebindable or off
-  through `hotkeys`, and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
+  filter, alignment, pinning, the sidebar, undo/redo, export, fill down, detail panels), each one off and all but
+  paste rebindable through `hotkeys`, and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
   ARIA `grid`/`treegrid` roles with row and column counts, sort and selection states, and screen-reader
   announcements. See the [Hotkeys docs](https://normanaranez.github.io/svelte-gridwise/hotkeys).
 - **Headless:** `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection, clipboard, export and
