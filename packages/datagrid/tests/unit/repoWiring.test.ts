@@ -74,7 +74,8 @@ describe('the Version Packages PR gets CI', () => {
     const release = read('.github/workflows/release.yml');
     expect(release).toContain('actions: write');
     expect(release).toMatch(/id: changesets\n\s+uses: changesets\/action@v2/);
-    expect(release).toContain("if: steps.changesets.outputs.pullRequestNumber != ''");
+    // changesets/action v2's outputs are kebab-case (`pr-number`); a misspelt output is just empty, so the step never ran.
+    expect(release).toContain("if: steps.changesets.outputs['pr-number'] != ''");
     expect(release).toContain('gh workflow run ci.yml --ref changeset-release/master');
   });
 });
