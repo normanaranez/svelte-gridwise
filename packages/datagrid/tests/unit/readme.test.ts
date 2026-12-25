@@ -90,6 +90,13 @@ describe('README', () => {
     expect(intro).not.toMatch(/still coming|not in it yet/);
   });
 
+  it('no longer lists what the Phase 6 grid e2e checks as open: column pointer drags, the fill handle, fitColumns refits', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toContain('`fitColumns` refitting when the grid resizes');
+    expect(limits).not.toMatch(/dragging columns[^.]*with the keyboard only/);
+    expect(limits).not.toMatch(/the fill handle with\s+simulated pointer events/);
+  });
+
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
     const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
     // Sections 1–7 are the library itself (exports, API, locale, styling, hotkeys, behaviours).
