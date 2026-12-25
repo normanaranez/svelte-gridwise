@@ -1,6 +1,8 @@
 /**
  * React's `useRepoStats` (`components/RepoLinks.tsx`): weekly npm downloads and GitHub stars, cached for an hour per
  * browser session (GitHub allows 60 requests an hour). `@gridwise/svelte` has no former package name to add up.
+ * As in React, a result with neither count is stored but read as a miss, so a failed fetch is retried on the next page
+ * load (kept for parity, Phase 8).
  */
 import { onMount } from 'svelte';
 
