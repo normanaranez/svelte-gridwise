@@ -7,6 +7,7 @@
     ]
   ],
   "files": {
+    "bench/run.ts": "patch",
     "src/components/Sidebar/sidebarTabs.ts": "same",
     "src/components/layout.ts": "same",
     "src/core/columnTree.ts": "same",

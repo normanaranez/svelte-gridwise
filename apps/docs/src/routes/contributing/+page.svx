@@ -2,7 +2,7 @@
 
 ## Found a bug?
 
-Please [open an issue](https://github.com/normanaranez/svelte-gridwise/issues/new/choose) with a **minimal reproduction**: a StackBlitz or CodeSandbox project, or a public GitHub repository, with a small Svelte or SvelteKit app that shows the bug. Issues without a reproduction are labelled `needs-repro` and closed after 14 days without one.
+Please [open an issue](https://github.com/normanaranez/svelte-gridwise/issues/new/choose) with a **minimal reproduction**. The fastest way is to fork the `examples/repro-template` app (on StackBlitz or locally) and change it until the bug shows. Issues without a reproduction are labelled `needs-repro` and closed after 14 days without one.
 
 ## Questions
 

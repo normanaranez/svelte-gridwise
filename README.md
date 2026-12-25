@@ -196,8 +196,6 @@ Nothing right now: everything that was listed here has landed. New work is track
   covered by tests yet: that every class string and `data-dg-*` attribute matches the React grid's, that server data
   sorts and filters on the server by default, and the skeleton rows shown while more rows load. The features work;
   these are the checks that they match React exactly.
-- **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to
-  come.
 
 ## Other GridWise packages
 

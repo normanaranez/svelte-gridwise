@@ -80,7 +80,8 @@
     "prepack": "cp ../../LICENSE ../../README.md .",
     "prepublishOnly": "pnpm run build",
     "test:pack": "node scripts/test-pack.mjs",
-    "size": "node size/build.mjs && size-limit"
+    "size": "node size/build.mjs && size-limit",
+    "bench": "tsx bench/run.ts"
   },
   "peerDependencies": {
     "@tanstack/svelte-query": ">=6.0.0",
@@ -121,6 +122,7 @@
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

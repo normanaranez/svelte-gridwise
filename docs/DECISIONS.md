@@ -203,8 +203,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   | hotkeys | 13.10 kB | 12.69 kB |
   | dnd | 16.43 kB | 33.92 kB |
 
-  Almost all of the gap is dnd-kit's newer generation (Vue measured +17.4 kB for it). `.size-limit.json` holds 200 kB
-  placeholder limits, marked measurement only, until Phase 6 proposes budgets from the real grid.
+  Almost all of the gap is dnd-kit's newer generation (Vue measured +17.4 kB for it). `.size-limit.json` held 200 kB
+  placeholder limits until Phase 6 set budgets from the real grid (D50); the runtime-dependency line stays
+  measurement only.
 - **D20 — Toolchain versions forced by the adapters** *(Phase 1)*: SvelteKit 3 reads no `svelte.config.js` (its config
   is `sveltekit({...})` in `vite.config.ts`), replaces `$lib` with package.json subpath imports (`#lib`) and deprecates
   `alias` (the docs alias the library to `src` with Vite's `resolve.alias`). mdsvex 1 is a Vite plugin (`templates.default`
@@ -607,6 +608,32 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   heard once the pointer rests outside the panel. The column headers (`HeaderDndContext`) had the same loss ("Column X
   is over X." replaced "Picked up column X.") and take the same fix. Tested in `I18n.test.ts`, `ColumnDrag.test.ts`,
   `e2e/grouping.spec.ts` and `e2e/grid.spec.ts`.
+
+- **D50 — Phase 6: size budgets, the bench, the reproduction template** *(Phase 6, 2026-12-25)*:
+  - **Budgets** follow React's rule ("raise only by the measured amount, rounded up to the next whole kB, plus 1 kB";
+    React's plans, Vue D-G5): measured 2026-12-25 with D19's method, DataGrid 152.72 kB → **154 kB** (1.28 kB, 0.8%
+    headroom), Excel writer (lazy) 21.01 kB → **23 kB** (1.99 kB), headless 53.48 kB → **55 kB** (1.52 kB, 2.8%),
+    styles 3.98 kB → **4.5 kB**, React's own limit for the same stylesheet (0.52 kB). For comparison, the same day:
+    React 127.52/128 (0.48 kB), 45.00/46 (1.0 kB), 4.13/4.5 kB (0.37 kB); Vue 150.07/154 (3.93 kB), 45.11/46
+    (0.89 kB), 3.99/4 kB (0.01 kB). The tight margins are the point: a budget catches the next feature's cost, and
+    raising one is a recorded decision. Runtime dependencies (83.82 kB) stay measurement only (200 kB): they are
+    counted inside the grid's line already. The headless entry is 8.5 kB over React's (Vue's is React's size);
+    where those bytes go isn't measured yet, so the budget records the size, not a target.
+  - **Bench:** React's `packages/datagrid/bench/run.ts` is copied (drift `patch`: the package name in its comment),
+    as Vue did. It times pure modules only (filters, CSV/TSV, aggregations, column moves, config validation on 100k
+    rows), none of them framework code, so there is nothing to adapt to `createDataGrid`; runes would only add the
+    framework's overhead to numbers React budgets without it. Runs with `tsx` (dev dependency), `pnpm --filter
+    @gridwise/svelte bench`, in CI after `size` as in React's `ci.yml`, with React's budgets unchanged.
+  - **`examples/repro-template`** is React's template as Vite + Svelte 5 (React's is Vite + React; SvelteKit would add
+    routing and a config for no gain in a bug report): `src/App.svelte` with React's columns and rows, `src/main.ts`
+    mounting it with the stylesheet, `svelte-check` (with `@sveltejs/ts-content-mapper`, as TypeScript 7 needs) as
+    its `check` script, which CI runs after `pnpm build` (React's `tsc --noEmit` step; not named `typecheck`, so
+    `pnpm typecheck` doesn't run it before the library is built). It is `private` and in Changesets' `ignore`, as in
+    React, so `changeset publish` and versioning skip it. The bug template, the needs-repro comment (now React's text
+    byte for byte), CONTRIBUTING and the docs' Contributing page point at it; `tests/unit/repoWiring.test.ts` pins
+    that wiring.
+  - **CHANGELOG:** `.changeset/config.json` is React's (`@changesets/changelog-github` with this repo), so
+    `packages/datagrid/CHANGELOG.md` gets the same PR, commit and author links React's has.
 
 ## Phase 1 spike results (2026-12-22)
 

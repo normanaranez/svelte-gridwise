@@ -16,4 +16,4 @@ Run the benchmark below on your machine. It mounts 100,000 rows of `@gridwise/sv
 - Filtering, quick search and persistence are debounced.
 - The Excel writer is only loaded when someone exports.
 
-The bundle sizes are checked by `size-limit` on every push (`pnpm --filter @gridwise/svelte size`). A headless benchmark that fails the build when the grid gets slower, as React's `bench/` does, isn't part of the Svelte repository yet.
+The repository's `bench/` folder runs the same scenarios headlessly in CI and fails the build when they get slower than the budget. The bundle sizes are checked against their budgets by `size-limit` on every push (`pnpm --filter @gridwise/svelte size`).

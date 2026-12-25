@@ -18,6 +18,9 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm --filter @gridwise/svelte size
+      - run: pnpm --filter @gridwise/svelte bench
+      # Needs the built library, so it runs after `pnpm build` rather than in `pnpm typecheck`.
+      - run: pnpm --filter repro-template check
       # Packs the library and installs it into fresh Vite + Svelte and SvelteKit apps (spike S7).
       - run: pnpm --filter @gridwise/svelte test:pack
       # Copied pure modules and tests must still match React's at the commit this port targets

@@ -16,6 +16,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `packages/datagrid/tests/{unit,components,contracts,ssr,types}` | Vitest + Testing Library Svelte (jsdom); `contracts/` pins the official Svelte libraries' behaviour |
 | `apps/docs/` | Docs site (SvelteKit + adapter-static + mdsvex, D3; structure D44): React's 46 pages as `src/routes/<slug>/+page.svx`, nav in `src/nav.ts`, `ready`/`soon` statuses in `src/featureStatus.ts`, shared pieces in `src/lib/` (`#lib/…`), tests in `apps/docs/tests/` |
 | `apps/docs/src/examples/*.svelte` | Live examples; the docs show each file's own source (`<Example name files>`) |
+| `examples/repro-template/` | Vite + Svelte app for bug reproductions (private, Changesets-ignored; the bug template and needs-repro link it) |
 | `e2e/` | Playwright: `site.spec` crawls every docs page of the public build (links, console, axe light/dark), `site-shell.spec`, `spikes/` (Phase 1 spike pages, built only with `VITE_DOCS_SPIKES=1`) |
 | `docs/FEATURE_PARITY.md` | Row-by-row parity inventory with React; keep statuses true |
 | `docs/DECISIONS.md` | Every dependency choice and every intentional difference from React |
@@ -59,7 +60,9 @@ Run from the repo root unless noted.
 | `pnpm lint` | oxlint |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs |
-| `pnpm --filter @gridwise/svelte size` | Bundle sizes: one Vite build per entry (`size/build.mjs`), measured by `size-limit` (D19). Limits are placeholders until Phase 6 |
+| `pnpm --filter @gridwise/svelte size` | Bundle sizes: one Vite build per entry (`size/build.mjs`), measured by `size-limit` (D19). Budgets from measurement, React's rule: measured, rounded up to the next whole kB, plus 1 kB (D50); raising one is a recorded decision |
+| `pnpm --filter @gridwise/svelte bench` | React's headless benchmark (`bench/run.ts`, copied): 100k-row filters, export, clipboard against budgets; CI runs it |
+| `pnpm --filter repro-template check` | `svelte-check` of `examples/repro-template` (the bug-report app). Run after `pnpm build` |
 | `pnpm --filter @gridwise/svelte test:pack` | Packs the tarball and installs it into a fresh Vite app and a fresh SvelteKit app (type-check, build, prerender). Run after `pnpm build`; takes 1–2 min |
 | `pnpm check:drift` | Copied React modules and twin tests still match React at the pin; `--write` regenerates the recorded patches |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
@@ -185,6 +188,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-25: `@dnd-kit/dom` fires a draggable's `dragover` onto itself in the same tick as `dragstart`, and its live region writes only the *latest* announcement a frame later (`dragover`/`dragmove` also debounced 500 ms), so a "moved to" announcement silently replaced "Picked up" (React's `@dnd-kit/core` writes both). Skip the self-over right after a lift (`GroupPanel.svelte`, `HeaderDndContext.svelte`, D49). In e2e, record the live region's texts with `recordAnnouncements`/`announcements` (`e2e/helpers.ts`).
 - 2026-12-22: Shell `cd` drifts between commands: a heredoc meant for this repo once ran in `../react-gridwise`. Start every command that writes with `cd /home/cody/Development/Personal/gridwise/svelte-gridwise/...` (absolute), and check `git -C ../react-gridwise status` if in doubt.
 - 2026-12-25: SvelteKit's static output differs from React's `seo-pages` in ways a string check sees: Svelte writes void tags as `…"/>` (React's template `… " />`), and adapter-static's fallback `404.html` is the bare shell with no head, so its noindex tag is added by wrapping the adapter (`vite.config.ts`). `$app/paths` in SvelteKit 3 has no `base`: strip `resolve('/')`.
+- 2026-12-25: `pnpm typecheck` and `pnpm test` are `pnpm -r`, so any workspace package with a `typecheck`/`test` script joins them, and CI typechecks before it builds. `examples/repro-template` imports the built library, so its `svelte-check` script is `check` and CI runs it after `pnpm build` (D50).
 
 ### Inherited from vue-gridwise (port traps that hold for any non-React port)
 
