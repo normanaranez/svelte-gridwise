@@ -18,3 +18,7 @@ export async function openExample(page: Page, path: string, title: string): Prom
   await expect(grid.getByRole('row').nth(2)).toBeVisible();
   return grid;
 }
+
+export function header(grid: Locator, id: string): Locator {
+  return grid.locator(`[role="columnheader"][data-col-id="${id}"]`);
+}
