@@ -8,6 +8,7 @@
   import { useGridUi } from '../../components/GridContext';
   import Icon from '../../components/Icon.svelte';
   import { SORTABLE_PLUGINS } from '../dnd/columnDrag';
+  import { useDndDescribedBy } from '../dnd/dndAccessibility';
 
   let {
     id,
@@ -35,6 +36,7 @@
       return collision;
     },
   });
+  const describedBy = useDndDescribedBy();
   const isDragging = $derived(!!sortable.isDragging);
   const isTarget = $derived(!!sortable.isDropTarget && !isDragging);
 </script>
@@ -49,7 +51,10 @@
     {@attach sortable.attachHandle}
     role="button"
     tabindex="0"
+    aria-disabled="false"
+    aria-pressed={isDragging ? 'true' : undefined}
     aria-roledescription={t.groupChipRoleDescription}
+    aria-describedby={describedBy()}
     class="cursor-grab touch-none rounded-dg">{label}</span
   >
   <button type="button" aria-label="{t.ungroup} {label}" class="rounded-full hover:text-dg-danger" onclick={onRemove}

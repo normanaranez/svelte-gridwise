@@ -156,7 +156,7 @@
   });
   useWarnOnce(
     () => props.toolbarControls?.sidebarToggle !== undefined,
-    '[svelte-gridwise] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use openSidebar() for your own control.',
+    '[svelte-gridwise] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use ref.openSidebar() for your own control.',
   );
 
   /* ------------------------------ grid model ----------------------------- */
@@ -1364,9 +1364,10 @@
       {data.status === 'loadingMore' ? grid.locale.loadingMore : ''}{grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : ''}
     </span>
   </div>
+  <!-- React's order (`DataGrid.tsx`). The dialog, the menu and the preview render into the portal element. -->
   {#if showAnnouncer}<Announcer bind:this={announcer} />{/if}
-  {#if props.rowDrag}<RowDragPreview />{/if}
   <div bind:this={portalEl}></div>
   <ShortcutsDialog open={shortcutsOpen} onClose={() => (shortcutsOpen = false)} />
   <CellMenu target={cellMenu} onClose={() => (cellMenu = null)} />
+  {#if props.rowDrag}<RowDragPreview />{/if}
 </div>

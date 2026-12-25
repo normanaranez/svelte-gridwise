@@ -266,7 +266,7 @@ test.describe('column drag announcements', () => {
     await page.keyboard.press('Space');
     await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.']);
     await page.keyboard.press('ArrowRight');
-    // Over announcements follow dnd-kit's 500 ms debounce.
+    // Over announcements come at once, as in React (D49).
     await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.', 'Column First name is over Last name.']);
     await page.keyboard.press('Space');
     await expect.poll(() => announcements(page, /column/)).toEqual([
@@ -274,5 +274,35 @@ test.describe('column drag announcements', () => {
       'Column First name is over Last name.',
       'Dropped column First name at Last name.',
     ]);
+  });
+});
+
+// Svelte-only (Phase 7 audit): behaviours React has that its e2e doesn't drive.
+test.describe('column drags across the grid', () => {
+  test('a top-level column dropped on a pinned one moves into that pin zone', async ({ page }) => {
+    const grid = await openExample(page, '/features/pinning', 'Pinning');
+    await expect(grid.locator('.dg-pinned-start [role="columnheader"][data-col-id="email"]')).toHaveCount(0);
+    await drag(page, header(grid, 'email'), header(grid, 'name'), 0.25);
+    await expect(grid.locator('.dg-pinned-start [role="columnheader"][data-col-id="email"]')).toHaveCount(1);
+    await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
+  });
+
+  test('Enter on a picked-up header drops it and sorts it, as in React', async ({ page }) => {
+    const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+    await header(grid, 'firstName').focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
+    await expect(header(grid, 'firstName')).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  test('the sidebar column tree reorders columns by pointer drag', async ({ page }) => {
+    const grid = await openExample(page, '/features/sidebar', 'Sidebar');
+    const aside = exampleSection(page, 'Sidebar').getByRole('complementary');
+    await drag(page, aside.getByRole('button', { name: 'Move Email', exact: true }), aside.getByRole('button', { name: 'Move Name', exact: true }), 0.5);
+    await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
   });
 });

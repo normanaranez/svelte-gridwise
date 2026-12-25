@@ -24,6 +24,8 @@
   import { useGridUi } from '../../components/GridContext';
   import Icon from '../../components/Icon.svelte';
   import GroupChip from './GroupChip.svelte';
+  import { DndAnnouncer, setDndDescribedBy } from '../dnd/dndAccessibility';
+  import DndLiveRegion from '../dnd/DndLiveRegion.svelte';
 
   const ui = useGridUi();
   const grid = ui.grid;
@@ -66,29 +68,23 @@
     }),
   ];
 
-  const instructions = {
-    get draggable() {
-      return t.groupChipInstructions;
-    },
-  };
-  // dnd-kit writes the instructions once, into the element the chips' aria-describedby names; React re-renders them
-  // when the locale changes, so update that element in place.
-  $effect(() => {
-    const text = t.groupChipInstructions;
-    const id = el?.querySelector('[aria-describedby]')?.getAttribute('aria-describedby');
-    const hidden = id ? document.getElementById(id) : null;
-    if (hidden && hidden.textContent !== text) hidden.textContent = text;
-  });
+  // React's accessibility with `container: portal` (dndAccessibility.ts): the chips' instructions and live region in
+  // the grid, the instructions re-rendered with the locale.
+  const uid = $props.id();
+  const describedById = `DndDescribedBy-${uid}`;
+  setDndDescribedBy(() => describedById);
+  let announcement = $state('');
 
   type OperationEvent = { operation: Operation };
-  // dnd-kit/dom fires the chip's dragover onto itself in the same tick as dragstart, and its live region writes only the
-  // latest announcement, a frame later: "Moved to position n" (where it already is) would replace "Picked up" unheard.
+  // dnd-kit/dom fires the chip's dragover onto itself in the same tick as dragstart: "Moved to position n" (where it
+  // already is) would replace "Picked up" before the live region updated.
   // React's @dnd-kit/core announces the two in separate renders. So the chip being over its own place right after the
   // lift isn't announced; once it has been over another chip or outside the panel, coming back is.
   let leftHome = false;
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
-    Accessibility.configure({
+    DndAnnouncer.configure({
+      announce: (text: string) => (announcement = text),
       announcements: {
         dragstart: ({ operation }: OperationEvent) => {
           leftHome = false;
@@ -113,8 +109,6 @@
           return operation.target ? t.groupChipDropped(name, position(operation.target.id), grouping.length) : t.groupChipCancelled(name);
         },
       },
-      // A getter: dnd-kit reads it when it (re)creates its hidden description, which may be after a locale change.
-      screenReaderInstructions: instructions,
     }),
   ];
 
@@ -164,6 +158,7 @@
     onDragMove={(e) => (outside = isOutside(e.operation))}
     {onDragEnd}
   >
+    <DndLiveRegion {describedById} liveRegionId="DndLiveRegion-{uid}" instructions={t.groupChipInstructions} {announcement} />
     {#each grouping as id, i (id)}
       <GroupChip {id} index={i} chip={s.chip} iconSize={s.icon} {collision} onRemove={() => remove(id)} />
     {/each}

@@ -1,5 +1,6 @@
 // Twin of React's DataGrid.test.tsx.
-import { render, screen, within } from '@testing-library/svelte';
+import { cleanup, render, screen, within } from '@testing-library/svelte';
+import type { ComponentProps } from 'svelte';
 import { DataGrid } from '../../src';
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 
@@ -50,4 +51,35 @@ describe('DataGrid', () => {
       expect(root().style.width).toBe('60rem');
     });
   });
+});
+
+// Svelte-only (FEATURE_PARITY §5.3, Q6): like React's, the root takes no class or style from the app; `classNames.root`
+// is the way in.
+test('class and style given to the grid never reach its root; classNames.root does', () => {
+  const props = { columns: [{ accessorKey: 'name', header: 'Name' }], data: [{ name: 'Ada' }], getRowId: (r: { name: string }) => r.name, class: 'mine', style: 'color: red' };
+  render(DataGrid, props as unknown as ComponentProps<typeof DataGrid>);
+  const root = document.querySelector<HTMLElement>('.dg-root')!;
+  expect(root).not.toHaveClass('mine');
+  expect(root.style.color).toBe('');
+  cleanup();
+  render(DataGrid, { ...props, classNames: { root: 'mine' } } as unknown as ComponentProps<typeof DataGrid>);
+  expect(document.querySelector('.dg-root')).toHaveClass('mine');
+});
+
+// Svelte-only (Phase 7 audit M5): React's root ends with the status footer, the announcer (when something announces)
+// and the portal element; dialogs, menus and the drag preview render inside the portal, never as siblings.
+test('the root ends with the footer, the announcer and the portal element', () => {
+  render(DataGrid<Person>, {
+    columns: [{ accessorKey: 'firstName', header: 'First name', meta: { editable: true } }],
+    data: makePeople(3),
+    getRowId,
+    rowDrag: true,
+  });
+  const children = [...document.querySelector('.dg-root')!.children];
+  const [footer, announcer, portal] = children.slice(-3);
+  expect(footer).toHaveAttribute('aria-live', 'polite');
+  expect(announcer).toHaveClass('dg-sr');
+  expect(announcer).toHaveAttribute('role', 'status');
+  expect(portal!.tagName).toBe('DIV');
+  expect(portal!.attributes).toHaveLength(0);
 });

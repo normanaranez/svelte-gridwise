@@ -73,7 +73,7 @@
       ondblclick={(e) => e.stopPropagation()}
       {onkeydown}
     >
-      <CellErrorBoundary resetKey={row.id}>
+      <CellErrorBoundary>
         {@render renderDetail(row)}
         {#snippet fallback()}<span class="text-dg-danger">{grid.locale.renderError}</span>{/snippet}
       </CellErrorBoundary>

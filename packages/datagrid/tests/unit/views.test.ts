@@ -249,6 +249,29 @@ describe('useViews', () => {
     expect(stored.activeViewId).toBe(result.current.state.activeViewId);
   });
 
+  // Svelte-only (D52): React's `loaded` starts as `!storage`, so storage given after mount takes writes before its
+  // load. The port waits for the stored list, so a view saved meanwhile never writes over it.
+  it('storage added after mount: nothing is written before its stored views load', async () => {
+    let resolve: (v: string | null) => void = () => undefined;
+    const set = vi.fn();
+    const storage = { get: () => new Promise<string | null>((r) => (resolve = r)), set, remove: vi.fn() };
+    const applyConfig = vi.fn<(c: GridConfigInput) => void>();
+    const { result, rerender } = renderHook(
+      (props: { storage?: typeof storage }) =>
+        useViews(() => ({ ...(props.storage ? { storage: props.storage } : {}), storageKey: 'grid', config: base, applyConfig, copySuffix: 'copy' })),
+      { initialProps: {} as { storage?: typeof storage } },
+    );
+    rerender({ storage });
+    act(() => result.current.saveAsNew('Early'));
+    expect(set).not.toHaveBeenCalled();
+    await act(async () => resolve(JSON.stringify({ views: [{ id: 'u', name: 'Stored', config: base }], activeViewId: null, defaultViewId: null })));
+    await waitFor(() => expect(result.current.state.views.map((v) => v.name)).toContain('Stored'));
+    act(() => result.current.saveAsNew('Later'));
+    await waitFor(() => expect(set).toHaveBeenCalled());
+    const written = JSON.parse(set.mock.calls.at(-1)![1] as string) as ViewsState;
+    expect(written.views.map((v) => v.name)).toContain('Stored');
+  });
+
   it('applies a view and reports modifications against the current config', () => {
     const { result, applyConfig, rerender } = setup();
     act(() => result.current.apply('b'));

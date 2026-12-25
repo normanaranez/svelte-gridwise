@@ -100,6 +100,9 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
   let initialConfig: GridConfig | undefined;
   let internal = $state.raw<GridConfig | undefined>(undefined);
   let hydratedState = $state.raw<boolean | undefined>(undefined);
+  // React's `useState(!storage)`: whether there was storage when first asked, kept from then on (storage added later
+  // loads without reporting "not hydrated" in between). A plain variable: it is read in deriveds, never written there.
+  let initiallyHydrated: boolean | undefined;
   const current = $derived.by(() => {
     void treeSignature;
     const base = controlled ?? internal ?? (initialConfig ??= defaultConfig);
@@ -263,7 +266,7 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
       return future.length > 0;
     },
     get hydrated() {
-      return hydratedState ?? !storage;
+      return hydratedState ?? (initiallyHydrated ??= !storage);
     },
     peekUndoSeq: () => pastSeq.at(-1),
     peekRedoSeq: () => futureSeq[0],
