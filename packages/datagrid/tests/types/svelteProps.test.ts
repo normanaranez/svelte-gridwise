@@ -1,7 +1,7 @@
-// Compile-time pins of the Svelte-native public types (DECISIONS D4, D5, Q2). `pnpm typecheck` fails if they drift;
+// Compile-time pins of the Svelte-native public types (DECISIONS D4, D5, Q1, Q2). `pnpm typecheck` fails if they drift;
 // everything else in types.ts is React's, kept in step by the drift check.
 import type { Component, ComponentProps, Snippet } from 'svelte';
-import type { CellEditorProps, CellEventParams, ColorMode, DataGridProps, Density, GridColumnMeta, GridRow, ThemeInput, TreeDataCommonOptions } from '../../src';
+import type { CellEditorProps, CellEventParams, ColorMode, DataGridProps, Density, GridColumnMeta, GridConfigInput, GridRow, ThemeInput, TreeDataCommonOptions } from '../../src';
 import type { DataGridThemeProvider } from '../../src';
 
 interface Item {
@@ -40,4 +40,11 @@ test("DataGridThemeProvider takes React's props, with a children snippet (D6)", 
   expectTypeOf<Props['colorMode']>().toEqualTypeOf<ColorMode | undefined>();
   expectTypeOf<Props['density']>().toEqualTypeOf<Density | undefined>();
   expectTypeOf<Props['children']>().toEqualTypeOf<Snippet>();
+});
+
+test('config is bindable, and its bound type is the config prop type (Q1)', () => {
+  // `bind:config` itself compiles in tests/components/fixtures/BindConfigHost.svelte (svelte-check).
+  type Bindings = NonNullable<import('../../src/DataGrid.svelte').default<Item>['$$bindings']>;
+  expectTypeOf<Bindings>().toEqualTypeOf<'config'>();
+  expectTypeOf<P['config']>().toEqualTypeOf<GridConfigInput | undefined>();
 });
