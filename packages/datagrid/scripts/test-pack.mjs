@@ -21,10 +21,14 @@ try {
   run('pnpm', ['pack', '--pack-destination', root], pkgDir);
   const tarball = join(root, readdirSync(root).find((f) => f.endsWith('.tgz')));
   // The README is the npm page: each block marked `<!-- readme-example:NAME -->` must type-check, build and prerender
-  // as a page of the SvelteKit app, so the quick start shown to users really runs.
+  // as a page of the SvelteKit app, so the quick start shown to users really runs. A block marked
+  // `<!-- readme-check:NAME -->` needs something a page can't give it alone (the Svelte Query client above it), so it
+  // is only type-checked, as a component in `src/lib`.
   const readme = readFileSync(join(pkgDir, '../../README.md'), 'utf8');
   const examples = [...readme.matchAll(/<!-- readme-example:([\w-]+) -->\n```svelte\n([\s\S]*?)\n```/g)];
-  assert.deepEqual(examples.map((m) => m[1]), ['quick-start', 'ref'], 'README examples');
+  assert.deepEqual(examples.map((m) => m[1]), ['quick-start', 'infinite', 'ref', 'theming'], 'README examples');
+  const checks = [...readme.matchAll(/<!-- readme-check:([\w-]+) -->\n```svelte\n([\s\S]*?)\n```/g)];
+  assert.deepEqual(checks.map((m) => m[1]), ['svelte-query'], 'README type-checked blocks');
 
   for (const app of ['vite-app', 'kit-app']) {
     const dir = join(root, app);
@@ -44,6 +48,8 @@ try {
         mkdirSync(join(dir, `src/routes/readme-${name}`), { recursive: true });
         writeFileSync(join(dir, `src/routes/readme-${name}/+page.svelte`), `${code}\n`);
       }
+      mkdirSync(join(dir, 'src/lib'), { recursive: true });
+      for (const [, name, code] of checks) writeFileSync(join(dir, `src/lib/readme-${name}.svelte`), `${code}\n`);
       run('pnpm', ['exec', 'svelte-kit', 'sync'], dir);
     }
     console.log(`[${app}] svelte-check (skipLibCheck: false)`);
@@ -70,6 +76,7 @@ try {
   const quick = readFileSync(join(root, 'kit-app/build/readme-quick-start.html'), 'utf8');
   assert.match(quick, /role="grid"/);
   assert.match(quick, /Grace Hopper/);
+  for (const name of ['infinite', 'theming']) assert.match(readFileSync(join(root, `kit-app/build/readme-${name}.html`), 'utf8'), /role="grid"/);
   const refPage = readFileSync(join(root, 'kit-app/build/readme-ref.html'), 'utf8');
   assert.match(refPage, /Export CSV/);
   assert.match(refPage, /Ada Lovelace/);

@@ -1,6 +1,9 @@
 // @vitest-environment node
 // The root README is also the npm page (`prepack` copies it into the package), so it must stand alone there.
-import { readFileSync } from 'node:fs';
+// Since Phase 8 it has react-gridwise's (and angular-gridwise's) structure: the same header block and sections in the
+// same order; the Svelte-only parts (what is coming, known limits, from React to Svelte, the other packages) are
+// subsections of the closest section.
+import { existsSync, readFileSync } from 'node:fs';
 import { COMING_SOON, type ComingSoonEntry } from '../../src/core/comingSoon';
 
 const readme = readFileSync(new URL('../../../../README.md', import.meta.url), 'utf8');
@@ -8,12 +11,16 @@ const readme = readFileSync(new URL('../../../../README.md', import.meta.url), '
 const names = (text: string, { kind, name }: ComingSoonEntry) =>
   new RegExp(`\`${name.replace(/\./g, '\\.')}${kind === 'ref' ? '(\\(\\))?' : ''}\``).test(text);
 
+/** A section's own text: from its `##` or `###` heading to the next heading of either level. */
 const section = (title: string) => {
-  const start = readme.indexOf(`\n## ${title}\n`);
-  expect(start, `section "${title}"`).toBeGreaterThan(-1);
-  const end = readme.indexOf('\n## ', start + 1);
-  return readme.slice(start, end === -1 ? undefined : end);
+  const match = new RegExp(`\n#{2,3} ${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\n`).exec(readme);
+  expect(match, `section "${title}"`).not.toBeNull();
+  const start = match!.index;
+  const next = readme.slice(start + match![0].length).search(/\n#{2,3} /);
+  return readme.slice(start, next === -1 ? undefined : start + match![0].length + next);
 };
+const intro = () => readme.slice(0, readme.indexOf('\n## '));
+const headings = (level: 2 | 3) => [...readme.matchAll(new RegExp(`^${'#'.repeat(level)} (.+)$`, 'gm'))].map((m) => m[1]!);
 
 describe('README', () => {
   it('uses only absolute links, which also work on npm', () => {
@@ -27,9 +34,9 @@ describe('README', () => {
     }
   });
 
-  it('lists every unfinished name under "Coming soon", and none under "Available now"', () => {
+  it('lists every unfinished name under "Coming soon", and none under "Features"', () => {
     const soon = section('Coming soon');
-    const now = section('Available now');
+    const now = section('Features');
     for (const entry of COMING_SOON) {
       expect(names(soon, entry), entry.name).toBe(true);
       expect(names(now, entry), entry.name).toBe(false);
@@ -57,22 +64,21 @@ describe('README', () => {
   it('lists the keyboard and accessibility pass as done: not coming, not a known limit', () => {
     expect(section('Coming soon')).not.toContain('Keyboard and accessibility pass');
     expect(section('Known limits')).not.toContain("Keyboard navigation and accessibility aren't finished");
-    expect(section('Available now')).toContain('Hotkeys');
+    expect(section('Features')).toContain('Hotkeys');
   });
 
   it('gives no finished name as an example of the coming-soon warning', () => {
     // The status note once quoted `openShortcuts`' warning; the shortcuts dialog has landed.
-    const intro = readme.slice(0, readme.indexOf('\n## '));
-    for (const name of ['openShortcuts', 'toolbarControls.shortcuts', 'hotkeys.bindings.help']) expect(intro, name).not.toContain(name);
+    for (const name of ['openShortcuts', 'toolbarControls.shortcuts', 'hotkeys.bindings.help']) expect(intro(), name).not.toContain(name);
   });
 
-  it('lists the shortcuts dialog as available now', () => {
-    const now = section('Available now');
+  it('lists the shortcuts dialog as a feature', () => {
+    const now = section('Features');
     for (const name of ['`toolbarControls.shortcuts`', '`openShortcuts()`', '`Shift+/`']) expect(now).toContain(name);
   });
 
-  it('lists the theme provider, the locale and right-to-left layouts as available now (Step C group 15)', () => {
-    const now = section('Available now');
+  it('lists the theme provider, the locale and right-to-left layouts as features (Step C group 15)', () => {
+    const now = section('Features');
     expect(now).toContain('`DataGridThemeProvider`');
     expect(now).toContain('`locale`');
     expect(now).toContain('`dir="rtl"`');
@@ -80,14 +86,13 @@ describe('README', () => {
     expect(section('Known limits')).not.toContain("Arrow keys in right-to-left layouts aren't verified yet");
   });
 
-  it('lists bind:config as available now, and nothing as coming soon (Q1)', () => {
-    expect(section('Available now')).toContain('`bind:config`');
+  it('lists bind:config as a feature, and nothing as coming soon (Q1)', () => {
+    expect(section('Features')).toContain('`bind:config`');
     const soon = section('Coming soon');
     expect(soon).not.toContain('bind:config');
     expect(soon.match(/^- /gm)).toBeNull();
     // The intro no longer promises features that are still coming.
-    const intro = readme.slice(0, readme.indexOf('\n## '));
-    expect(intro).not.toMatch(/still coming|not in it yet/);
+    expect(intro()).not.toMatch(/still coming|not in it yet/);
   });
 
   it('no longer lists what the Phase 6 grid e2e checks as open: column pointer drags, the fill handle, fitColumns refits', () => {
@@ -115,10 +120,9 @@ describe('README', () => {
     const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
     const library = parity.slice(parity.indexOf('\n## 1. '), parity.indexOf('\n## 8. '));
     expect(library.split('\n').filter((l) => l.startsWith('|') && /☐|◐/.test(l))).toEqual([]);
-    const intro = readme.slice(0, readme.indexOf('\n## '));
-    expect(intro).not.toMatch(/early release/i);
-    expect(intro).not.toContain('not every detail of the parity is tested');
-    expect(intro).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
+    expect(intro()).not.toMatch(/early release/i);
+    expect(intro()).not.toContain('not every detail of the parity is tested');
+    expect(intro()).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
     expect(section('Known limits')).not.toMatch(/parity checks are still open/);
   });
 
@@ -132,9 +136,85 @@ describe('README', () => {
     const library = parity.slice(parity.indexOf('\n## 1. '), parity.indexOf('\n## 8. '));
     const open = library.split('\n').filter((l) => l.startsWith('|') && /☐|◐/.test(l));
     if (open.length === 0) return;
-    const intro = readme.slice(0, readme.indexOf('\n## '));
     // Every feature is implemented (the unfinished list is empty), but not every parity row is tested yet.
-    expect(intro).not.toContain('Every feature of `@gridwise/react` is in this release;');
+    expect(intro()).not.toContain('Every feature of `@gridwise/react` is in this release;');
     expect(section('Known limits')).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
+  });
+
+  it('has react-gridwise\'s sections, in its order (Phase 8)', () => {
+    // React's README at aed373c (CI has no React checkout); angular-gridwise's has the same.
+    expect(headings(2)).toEqual([
+      'Features',
+      'How it compares',
+      'What it looks like',
+      'Install',
+      'Quick start',
+      'Theming',
+      'Documentation',
+      'Developing this project',
+      'Contributing',
+      'Support this project',
+      'License',
+    ]);
+    // React's subsections, in order, with the Svelte-only ones in their closest section.
+    expect(headings(3)).toEqual([
+      'A quick tour',
+      'Coming soon',
+      'Server-side infinite loading',
+      'Imperative API',
+      'From React to Svelte',
+      'Known limits',
+      'Other GridWise packages',
+      'Layout',
+      'Scripts',
+    ]);
+    expect(readme.indexOf('\n### A quick tour\n')).toBeLessThan(readme.indexOf('\n## Features\n'));
+    expect(readme.indexOf('\n### Coming soon\n')).toBeGreaterThan(readme.indexOf('\n## Features\n'));
+    expect(readme.indexOf('\n### Coming soon\n')).toBeLessThan(readme.indexOf('\n## How it compares\n'));
+    for (const sub of ['From React to Svelte', 'Known limits', 'Other GridWise packages']) {
+      expect(readme.indexOf(`\n### ${sub}\n`), sub).toBeGreaterThan(readme.indexOf('\n## Documentation\n'));
+      expect(readme.indexOf(`\n### ${sub}\n`), sub).toBeLessThan(readme.indexOf('\n## Developing this project\n'));
+    }
+  });
+
+  it('opens with React\'s header block: the logo, the title, the badges and the docs link, pointed at this package', () => {
+    const head = intro();
+    expect(head.startsWith('<p align="center">')).toBe(true);
+    expect(head).toContain('https://raw.githubusercontent.com/normanaranez/svelte-gridwise/master/apps/docs/static/logo_with_name.png');
+    expect(head).toContain('https://raw.githubusercontent.com/normanaranez/svelte-gridwise/master/apps/docs/static/logo_with_name_dark.png');
+    expect(head).toContain('\n# @gridwise/svelte\n');
+    for (const badge of [
+      '[![npm version](https://img.shields.io/npm/v/@gridwise/svelte)](https://www.npmjs.com/package/@gridwise/svelte)',
+      '[![license: MIT](https://img.shields.io/npm/l/@gridwise/svelte)](https://github.com/normanaranez/svelte-gridwise/blob/master/LICENSE)',
+      '[![docs](https://img.shields.io/badge/docs-live%20demo-3355ff)](https://normanaranez.github.io/svelte-gridwise/)',
+      '(https://github.com/sponsors/normanaranez)',
+      '(https://buymeacoffee.com/normanaranez)',
+    ]) {
+      expect(head, badge).toContain(badge);
+    }
+    expect(head).toContain('**Documentation and live demos: <https://normanaranez.github.io/svelte-gridwise/>**');
+    // The family sentence names every other GridWise package.
+    for (const pkg of ['react', 'vue', 'angular']) expect(head, pkg).toContain(`[\`@gridwise/${pkg}\`](https://github.com/normanaranez/${pkg}-gridwise)`);
+  });
+
+  it('shows only this repo\'s own pictures, each of which exists', () => {
+    const images = [...readme.matchAll(/(?:src|srcset)="(https:\/\/raw\.githubusercontent\.com\/[^"]+)"/g)].map((m) => m[1]!);
+    expect(images.length).toBeGreaterThanOrEqual(15); // the logo pair, six picture pairs, the coffee QR code
+    for (const url of images) {
+      expect(url, url).toMatch(/^https:\/\/raw\.githubusercontent\.com\/normanaranez\/svelte-gridwise\/master\//);
+      const path = url.replace(/^https:\/\/raw\.githubusercontent\.com\/normanaranez\/svelte-gridwise\/master\//, '');
+      expect(existsSync(new URL(`../../../../${path}`, import.meta.url)), path).toBe(true);
+    }
+    // Light and dark pictures come in pairs.
+    for (const name of ['live', 'tour', 'compare', 'team', 'ledger', 'tree']) {
+      expect(readme, name).toContain(`.github/assets/${name}-light.png`);
+      expect(readme, name).toContain(`.github/assets/${name}-dark.png`);
+    }
+  });
+
+  it('marks every Svelte code block, so test:pack type-checks it against the packed package', () => {
+    const blocks = [...readme.matchAll(/(<!-- readme-(?:example|check):[\w-]+ -->\n)?```svelte\n/g)];
+    expect(blocks.length).toBeGreaterThanOrEqual(5);
+    for (const b of blocks) expect(b[1], b[0]).toBeDefined();
   });
 });

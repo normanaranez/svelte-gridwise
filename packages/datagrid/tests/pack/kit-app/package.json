@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@tanstack/svelte-query": "workspace",
     "svelte": "workspace"
   },
   "devDependencies": {
