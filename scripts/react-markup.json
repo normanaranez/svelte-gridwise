@@ -1,7 +1,7 @@
 {
   "react": "aed373c",
-  "folders": {
-    ".": {
+  "files": {
+    "DataGrid.tsx": {
       "classes": [
         "absolute",
         "bg-dg-selected",
@@ -13,7 +13,6 @@
         "dg-cell",
         "dg-root",
         "dg-skeleton",
-        "filter",
         "flex",
         "flex-1",
         "flex-col",
@@ -59,18 +58,17 @@
         "data-row-id"
       ]
     },
-    "components": {
+    "components/Announcer.tsx": {
       "classes": [
         "dg-sr"
       ],
       "data": []
     },
-    "components/Body": {
+    "components/Body/Cell.tsx": {
       "classes": [
         "absolute",
         "accent-dg-accent",
         "bg-dg-accent",
-        "bg-dg-bg",
         "border",
         "border-b",
         "border-dg-bg",
@@ -82,15 +80,8 @@
         "dg-cell",
         "dg-cell-content",
         "dg-fill-handle",
-        "dg-pinned-end",
-        "dg-pinned-start",
-        "dg-row",
-        "dg-skeleton",
         "end-0",
         "flex",
-        "flex-col",
-        "h-3",
-        "h-8",
         "items-center",
         "justify-center",
         "justify-end",
@@ -99,28 +90,19 @@
         "ms-1",
         "overflow-hidden",
         "relative",
-        "rounded",
         "shrink-0",
         "size-[7px]",
-        "start-0",
-        "sticky",
         "text-center",
         "text-dg-danger",
-        "text-dg-muted",
         "text-end",
         "text-start",
-        "text-xs",
-        "top-0",
         "truncate",
-        "w-3/4",
         "z-10"
       ],
       "data": [
         "data-bg",
         "data-col-id",
         "data-dg-fill-handle",
-        "data-dragging",
-        "data-drop",
         "data-edge-bottom",
         "data-edge-end",
         "data-edge-start",
@@ -130,38 +112,118 @@
         "data-editing",
         "data-fill",
         "data-focused",
+        "data-range"
+      ]
+    },
+    "components/Body/Row.tsx": {
+      "classes": [
+        "absolute",
+        "bg-dg-bg",
+        "border-b",
+        "border-dg-border",
+        "dg-cell",
+        "dg-pinned-end",
+        "dg-pinned-start",
+        "dg-row",
+        "dg-skeleton",
+        "end-0",
+        "flex",
+        "flex-col",
+        "h-3",
+        "items-center",
+        "rounded",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "top-0",
+        "w-3/4",
+        "z-10"
+      ],
+      "data": [
+        "data-dragging",
+        "data-drop",
         "data-index",
-        "data-range",
         "data-row-id"
       ]
     },
-    "components/Header": {
+    "components/Body/VirtualBody.tsx": {
       "classes": [
         "absolute",
-        "bg-dg-accent",
+        "flex",
+        "h-8",
+        "items-center",
+        "justify-center",
+        "relative",
+        "start-0",
+        "text-dg-muted",
+        "text-xs"
+      ],
+      "data": []
+    },
+    "components/Header/FilterRow.tsx": {
+      "classes": [
         "bg-dg-header",
-        "bg-dg-hover",
         "bg-dg-input",
         "border",
         "border-b",
         "border-dg-border",
         "border-dg-input-border",
         "border-e",
-        "cursor-pointer",
-        "dg-cell",
         "dg-pinned-end",
         "dg-pinned-start",
         "end-0",
+        "flex",
+        "focus-visible:border-dg-accent",
+        "gap-1",
+        "h-6",
+        "h-full",
+        "items-center",
+        "min-w-0",
+        "outline-none",
+        "px-1",
+        "px-1.5",
+        "rounded-dg",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "text-dg-muted",
+        "text-dg-text",
+        "text-start",
+        "truncate",
+        "w-full",
+        "z-20"
+      ],
+      "data": []
+    },
+    "components/Header/Header.tsx": {
+      "classes": [
+        "bg-dg-header",
+        "sticky",
+        "top-0",
+        "z-30"
+      ],
+      "data": [
+        "data-dg-sticky"
+      ]
+    },
+    "components/Header/HeaderCell.tsx": {
+      "classes": [
+        "absolute",
+        "bg-dg-accent",
+        "bg-dg-header",
+        "bg-dg-hover",
+        "border-b",
+        "border-dg-border",
+        "border-e",
+        "cursor-pointer",
+        "dg-cell",
         "end-1.5",
-        "filter",
         "flex",
         "flex-1",
-        "focus-visible:border-dg-accent",
         "focus-within:opacity-100",
         "gap-0.5",
         "gap-1",
         "group-hover/header:opacity-100",
-        "h-6",
         "h-full",
         "hover:bg-dg-hover",
         "inset-y-0",
@@ -173,45 +235,52 @@
         "min-w-0",
         "opacity-0",
         "opacity-100",
-        "outline-none",
         "p-0.5",
         "ps-1",
-        "px-1",
-        "px-1.5",
         "relative",
         "rounded",
-        "rounded-dg",
         "select-none",
         "shrink-0",
         "start-0",
-        "sticky",
         "text-center",
         "text-dg-accent",
         "text-dg-header-text",
         "text-dg-muted",
-        "text-dg-text",
         "text-end",
         "text-start",
-        "top-0",
         "truncate",
-        "w-0.5",
-        "w-full",
-        "z-20",
-        "z-30"
+        "w-0.5"
       ],
       "data": [
         "data-col-id",
-        "data-dg-sticky",
         "data-header-group"
       ]
     },
-    "components/Menu": {
+    "components/Header/HeaderGroupRow.tsx": {
+      "classes": [
+        "bg-dg-header",
+        "dg-pinned-end",
+        "dg-pinned-start",
+        "end-0",
+        "flex",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "z-20"
+      ],
+      "data": []
+    },
+    "components/Header/HeaderMenu.tsx": {
+      "classes": [
+        "filter"
+      ],
+      "data": []
+    },
+    "components/Menu/Menu.tsx": {
       "classes": [
         "bg-dg-border",
-        "bg-dg-menu",
         "disabled:cursor-not-allowed",
         "disabled:opacity-40",
-        "fixed",
         "flex",
         "flex-1",
         "flex-col",
@@ -222,30 +291,66 @@
         "hover:bg-dg-hover",
         "items-center",
         "justify-center",
-        "min-w-48",
         "ms-4",
         "my-1",
-        "outline-none",
-        "p-1",
         "px-2",
         "py-1.5",
-        "resize",
         "rounded-dg",
-        "shadow-dg-menu",
         "text-dg-muted",
-        "text-dg-text",
         "text-start",
         "text-xs",
         "w-4",
         "w-full",
-        "whitespace-nowrap",
+        "whitespace-nowrap"
+      ],
+      "data": []
+    },
+    "components/Menu/Popover.tsx": {
+      "classes": [
+        "bg-dg-menu",
+        "fixed",
+        "min-w-48",
+        "outline-none",
+        "p-1",
+        "resize",
+        "rounded-dg",
+        "shadow-dg-menu",
+        "text-dg-text",
         "z-50"
       ],
       "data": []
     },
-    "components/Overlay": {
+    "components/Overlay/Overlays.tsx": {
       "classes": [
         "bg-dg-accent",
+        "flex",
+        "flex-col",
+        "font-semibold",
+        "gap-2",
+        "hover:bg-dg-hover",
+        "items-center",
+        "justify-center",
+        "p-8",
+        "pointer-events-auto",
+        "pointer-events-none",
+        "px-2",
+        "px-3",
+        "py-1",
+        "rounded-dg",
+        "start-0",
+        "sticky",
+        "text-center",
+        "text-dg-accent",
+        "text-dg-accent-text",
+        "text-dg-danger",
+        "text-dg-muted",
+        "text-xs",
+        "w-full"
+      ],
+      "data": []
+    },
+    "components/Overlay/ShortcutsDialog.tsx": {
+      "classes": [
         "bg-dg-header",
         "bg-dg-menu",
         "bg-dg-overlay",
@@ -255,10 +360,8 @@
         "dg-shortcuts-title",
         "fixed",
         "flex",
-        "flex-col",
         "font-dg",
         "font-semibold",
-        "gap-2",
         "hover:bg-dg-hover",
         "inset-0",
         "items-center",
@@ -271,27 +374,14 @@
         "overflow-auto",
         "p-1",
         "p-4",
-        "p-8",
         "pe-4",
-        "pointer-events-auto",
-        "pointer-events-none",
         "px-1.5",
-        "px-2",
-        "px-3",
         "py-0.5",
-        "py-1",
         "py-1.5",
         "rounded",
         "rounded-dg",
         "shadow-dg-menu",
-        "start-0",
-        "sticky",
         "text-base",
-        "text-center",
-        "text-dg-accent",
-        "text-dg-accent-text",
-        "text-dg-danger",
-        "text-dg-muted",
         "text-dg-text",
         "text-end",
         "text-sm",
@@ -302,31 +392,152 @@
       ],
       "data": []
     },
-    "components/Sidebar": {
+    "components/Sidebar/ColumnsSidebar.tsx": {
       "classes": [
-        "[@media(hover:none)]:opacity-100",
         "[writing-mode:vertical-rl]",
-        "accent-[var(--dg-accent)]",
-        "bg-dg-accent",
         "bg-dg-bg",
         "bg-dg-header",
-        "bg-dg-input",
-        "border",
         "border-b",
         "border-dg-accent",
         "border-dg-border",
-        "border-dg-input-border",
         "border-e",
         "border-e-2",
         "border-s",
         "border-s-2",
-        "border-t",
         "border-transparent",
-        "cursor-grab",
+        "flex",
+        "flex-1",
+        "flex-col",
+        "font-semibold",
+        "gap-1",
+        "gap-2",
+        "hover:bg-dg-bg",
+        "hover:bg-dg-hover",
+        "hover:text-dg-text",
+        "inline-flex",
+        "items-center",
+        "justify-between",
+        "justify-center",
+        "min-h-0",
+        "min-w-0",
+        "overflow-auto",
+        "p-2",
+        "px-2",
+        "px-3",
+        "py-2",
+        "py-3",
+        "relative",
+        "rounded-dg",
+        "shadow-dg-menu",
+        "shrink-0",
+        "size-7",
+        "text-dg-accent",
+        "text-dg-header-text",
+        "text-sm",
+        "text-xs",
+        "truncate",
+        "w-80",
+        "w-9",
+        "z-10"
+      ],
+      "data": [
+        "data-dg-sidebar",
+        "data-dg-sidebar-strip",
+        "data-dg-sidebar-title"
+      ]
+    },
+    "components/Sidebar/FiltersPanel.tsx": {
+      "classes": [
+        "bg-dg-accent",
+        "border-b",
+        "border-dg-border",
         "cursor-pointer",
-        "disabled:cursor-default",
+        "flex",
+        "flex-col",
+        "font-medium",
+        "inline-block",
+        "ms-1.5",
+        "p-2",
+        "px-2",
+        "py-1.5",
+        "rounded-full",
+        "size-2",
+        "text-dg-muted"
+      ],
+      "data": []
+    },
+    "components/Sidebar/RowGroupsSection.tsx": {
+      "classes": [
+        "bg-dg-header",
+        "border",
+        "border-dg-border",
         "disabled:hover:bg-transparent",
         "disabled:opacity-30",
+        "flex",
+        "flex-1",
+        "flex-col",
+        "font-semibold",
+        "gap-1",
+        "hover:bg-dg-hover",
+        "hover:text-dg-danger",
+        "hover:text-dg-text",
+        "items-center",
+        "mb-1.5",
+        "p-0.5",
+        "p-2",
+        "px-2",
+        "py-1",
+        "rounded",
+        "rounded-dg",
+        "tabular-nums",
+        "text-dg-muted",
+        "text-xs",
+        "truncate"
+      ],
+      "data": []
+    },
+    "components/Sidebar/SidebarTree.tsx": {
+      "classes": [
+        "accent-[var(--dg-accent)]",
+        "bg-dg-input",
+        "border",
+        "border-dg-border",
+        "border-dg-input-border",
+        "border-s",
+        "cursor-grab",
+        "disabled:cursor-default",
+        "disabled:opacity-30",
+        "flex",
+        "flex-1",
+        "flex-col",
+        "font-semibold",
+        "gap-1.5",
+        "h-6",
+        "hover:bg-dg-hover",
+        "items-center",
+        "ms-5",
+        "p-0.5",
+        "ps-1",
+        "px-1",
+        "py-1",
+        "ring-1",
+        "ring-dg-accent",
+        "rounded",
+        "rounded-dg",
+        "size-4",
+        "text-dg-accent",
+        "text-dg-muted",
+        "text-xs",
+        "truncate"
+      ],
+      "data": []
+    },
+    "components/Sidebar/ViewsPanel.tsx": {
+      "classes": [
+        "[@media(hover:none)]:opacity-100",
+        "bg-dg-accent",
+        "border-dg-border",
+        "border-t",
         "flex",
         "flex-1",
         "flex-col",
@@ -340,72 +551,41 @@
         "gap-2",
         "group-focus-within/view:opacity-100",
         "group-hover/view:opacity-100",
-        "h-6",
         "hover:bg-dg-bg",
         "hover:bg-dg-hover",
         "hover:text-dg-danger",
         "hover:text-dg-text",
-        "inline-block",
-        "inline-flex",
         "items-center",
-        "justify-between",
         "justify-center",
-        "mb-1.5",
-        "min-h-0",
         "min-w-0",
-        "ms-1.5",
-        "ms-5",
         "opacity-0",
         "opacity-100",
-        "overflow-auto",
-        "p-0.5",
         "p-1",
         "p-2",
-        "ps-1",
         "ps-2",
         "pt-2",
-        "px-1",
         "px-1.5",
         "px-2",
-        "px-3",
         "py-0.5",
         "py-1",
-        "py-1.5",
-        "py-2",
         "py-3",
-        "relative",
-        "ring-1",
-        "ring-dg-accent",
         "rounded",
         "rounded-dg",
         "rounded-full",
-        "shadow-dg-menu",
         "shrink-0",
         "size-2",
-        "size-4",
-        "size-7",
-        "tabular-nums",
         "text-center",
         "text-dg-accent",
         "text-dg-danger",
-        "text-dg-header-text",
         "text-dg-muted",
-        "text-sm",
         "text-start",
         "text-xs",
         "truncate",
-        "w-4",
-        "w-80",
-        "w-9",
-        "z-10"
+        "w-4"
       ],
-      "data": [
-        "data-dg-sidebar",
-        "data-dg-sidebar-strip",
-        "data-dg-sidebar-title"
-      ]
+      "data": []
     },
-    "components/Toolbar": {
+    "components/Toolbar/Toolbar.tsx": {
       "classes": [
         "aria-expanded:bg-dg-hover",
         "aria-pressed:bg-dg-hover",
@@ -437,25 +617,26 @@
       ],
       "data": []
     },
-    "core": {
+    "core/columns.ts": {
+      "classes": [
+        "grid"
+      ],
+      "data": []
+    },
+    "core/useDataGrid.ts": {
       "classes": [
         "filter",
-        "grid",
         "resize"
       ],
       "data": []
     },
-    "features/detail": {
+    "features/detail/DetailRow.tsx": {
       "classes": [
         "bg-dg-bg",
         "border-b",
         "border-dg-border",
-        "dg-sr",
-        "hover:bg-dg-hover",
         "overflow-auto",
-        "p-0.5",
         "p-3",
-        "rounded",
         "start-0",
         "sticky",
         "text-dg-danger"
@@ -464,7 +645,16 @@
         "data-dg-detail"
       ]
     },
-    "features/dnd": {
+    "features/detail/useMasterDetail.tsx": {
+      "classes": [
+        "dg-sr",
+        "hover:bg-dg-hover",
+        "p-0.5",
+        "rounded"
+      ],
+      "data": []
+    },
+    "features/dnd/HeaderDndContext.tsx": {
       "classes": [
         "bg-dg-menu",
         "font-semibold",
@@ -476,7 +666,7 @@
       ],
       "data": []
     },
-    "features/editing": {
+    "features/editing/CellEditor.tsx": {
       "classes": [
         "dg-edit-msg",
         "dg-editor",
@@ -486,7 +676,7 @@
         "data-dg-detail"
       ]
     },
-    "features/export": {
+    "features/export/ExportMenu.tsx": {
       "classes": [
         "accent-[var(--dg-accent)]",
         "bg-dg-accent",
@@ -515,136 +705,199 @@
       ],
       "data": []
     },
-    "features/fill": {
-      "classes": [],
-      "data": []
-    },
-    "features/filter": {
+    "features/filter/ColumnFilter.tsx": {
       "classes": [
-        "[&::-webkit-search-cancel-button]:hidden",
-        "absolute",
-        "bg-dg-hover",
-        "bg-dg-input",
-        "border",
-        "border-b",
-        "border-dg-border",
-        "border-dg-input-border",
         "disabled:opacity-40",
-        "end-1.5",
         "flex",
         "flex-col",
-        "flex-wrap",
-        "focus-visible:border-dg-accent",
-        "font-semibold",
-        "gap-1",
-        "gap-1.5",
         "gap-2",
-        "h-8",
         "hover:bg-dg-hover",
-        "hover:text-dg-danger",
-        "inline-flex",
-        "items-center",
         "justify-end",
-        "ms-1",
-        "outline-none",
-        "p-0.5",
         "p-2",
-        "pe-7",
-        "placeholder:text-dg-muted",
-        "pointer-events-none",
-        "ps-7",
-        "px-1.5",
         "px-2",
-        "py-0.5",
         "py-1",
-        "py-1.5",
-        "relative",
-        "rounded",
         "rounded-dg",
-        "rounded-full",
-        "start-2",
         "text-dg-accent",
-        "text-dg-muted",
-        "text-dg-text",
         "text-xs",
-        "w-56",
         "w-64"
       ],
       "data": []
     },
-    "features/filter/filters": {
+    "features/filter/FilterChips.tsx": {
+      "classes": [
+        "bg-dg-hover",
+        "border-b",
+        "border-dg-border",
+        "flex",
+        "flex-wrap",
+        "font-semibold",
+        "gap-1",
+        "gap-1.5",
+        "hover:bg-dg-hover",
+        "hover:text-dg-danger",
+        "inline-flex",
+        "items-center",
+        "ms-1",
+        "px-1.5",
+        "px-2",
+        "py-0.5",
+        "py-1.5",
+        "rounded-dg",
+        "rounded-full",
+        "text-dg-accent",
+        "text-xs"
+      ],
+      "data": []
+    },
+    "features/filter/GlobalSearch.tsx": {
+      "classes": [
+        "[&::-webkit-search-cancel-button]:hidden",
+        "absolute",
+        "bg-dg-input",
+        "border",
+        "border-dg-input-border",
+        "end-1.5",
+        "flex",
+        "focus-visible:border-dg-accent",
+        "h-8",
+        "hover:bg-dg-hover",
+        "items-center",
+        "outline-none",
+        "p-0.5",
+        "pe-7",
+        "placeholder:text-dg-muted",
+        "pointer-events-none",
+        "ps-7",
+        "relative",
+        "rounded",
+        "rounded-dg",
+        "start-2",
+        "text-dg-muted",
+        "text-dg-text",
+        "w-56"
+      ],
+      "data": []
+    },
+    "features/filter/filters/DateFilter.tsx": {
       "classes": [
         "bg-dg-accent",
-        "bg-dg-input",
         "border",
         "border-dg-accent",
         "border-dg-input-border",
         "flex",
         "flex-col",
         "flex-wrap",
-        "focus-visible:border-dg-accent",
         "gap-1",
         "gap-2",
-        "h-8",
+        "px-2",
+        "py-0.5",
+        "rounded-dg",
+        "text-dg-accent-text",
+        "text-xs"
+      ],
+      "data": []
+    },
+    "features/filter/filters/NumberFilter.tsx": {
+      "classes": [
+        "flex",
+        "flex-col",
+        "gap-2"
+      ],
+      "data": []
+    },
+    "features/filter/filters/SetFilter.tsx": {
+      "classes": [
+        "flex",
+        "flex-col",
+        "gap-2",
         "hover:bg-dg-hover",
         "items-center",
         "max-h-56",
-        "outline-none",
         "overflow-auto",
         "p-2",
         "px-1",
-        "px-2",
-        "py-0.5",
         "py-1",
         "rounded-dg",
-        "text-dg-accent-text",
+        "text-dg-muted",
+        "truncate"
+      ],
+      "data": []
+    },
+    "features/filter/filters/TextFilter.tsx": {
+      "classes": [
+        "flex",
+        "flex-col",
+        "gap-2"
+      ],
+      "data": []
+    },
+    "features/filter/filters/shared.tsx": {
+      "classes": [
+        "bg-dg-input",
+        "border",
+        "border-dg-input-border",
+        "flex",
+        "flex-col",
+        "focus-visible:border-dg-accent",
+        "gap-1",
+        "h-8",
+        "outline-none",
+        "px-2",
+        "rounded-dg",
         "text-dg-muted",
         "text-dg-text",
         "text-xs",
-        "truncate",
         "w-full"
       ],
       "data": []
     },
-    "features/grouping": {
+    "features/grouping/FooterTotals.tsx": {
       "classes": [
-        "absolute",
         "bg-dg-header",
+        "border-dg-border",
+        "border-e",
+        "border-t-2",
+        "bottom-0",
+        "dg-cell",
+        "dg-pinned-end",
+        "dg-pinned-start",
+        "end-0",
+        "flex",
+        "font-semibold",
+        "items-center",
+        "justify-center",
+        "justify-end",
+        "justify-start",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "z-10",
+        "z-20"
+      ],
+      "data": [
+        "data-dg-sticky"
+      ]
+    },
+    "features/grouping/GroupPanel.tsx": {
+      "classes": [
         "bg-dg-menu",
         "bg-dg-range",
         "border",
         "border-b",
         "border-dg-border",
         "border-dg-danger",
-        "border-e",
-        "border-t-2",
-        "bottom-0",
         "cursor-grab",
-        "dg-cell",
         "dg-group-chip",
-        "dg-pinned-end",
-        "dg-pinned-start",
-        "dg-skeleton",
-        "end-0",
         "flex",
         "flex-wrap",
-        "font-semibold",
         "gap-1",
         "gap-1.5",
-        "gap-2",
-        "h-3",
         "hover:bg-dg-hover",
         "hover:text-dg-danger",
         "inline-flex",
         "items-center",
-        "justify-center",
-        "justify-end",
-        "justify-start",
-        "min-w-0",
         "ms-auto",
         "opacity-40",
-        "overflow-hidden",
-        "p-0.5",
         "px-1.5",
         "px-2",
         "px-2.5",
@@ -652,49 +905,96 @@
         "py-0.5",
         "py-1",
         "py-1.5",
-        "rounded",
         "rounded-dg",
         "rounded-full",
         "shadow-dg-menu",
         "shrink-0",
-        "start-0",
-        "sticky",
         "text-base",
         "text-dg-danger",
         "text-dg-muted",
         "text-dg-text",
         "text-sm",
         "text-xs",
-        "top-0",
-        "touch-none",
-        "truncate",
-        "w-3/4",
-        "z-10",
-        "z-20"
+        "touch-none"
       ],
       "data": [
-        "data-col-id",
         "data-dg-group-chip",
         "data-dg-group-chip-preview",
         "data-dg-group-panel",
-        "data-dg-size",
-        "data-dg-sticky",
-        "data-focused",
+        "data-dg-size"
+      ]
+    },
+    "features/grouping/GroupRow.tsx": {
+      "classes": [
+        "bg-dg-header",
+        "border-b",
+        "border-dg-border",
+        "border-e",
+        "dg-cell",
+        "end-0",
+        "flex",
+        "font-semibold",
+        "gap-1",
+        "hover:bg-dg-hover",
+        "items-center",
+        "justify-center",
+        "justify-end",
+        "justify-start",
+        "min-w-0",
+        "overflow-hidden",
+        "p-0.5",
+        "rounded",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "text-dg-muted",
+        "truncate",
+        "z-10"
+      ],
+      "data": [
+        "data-col-id",
+        "data-focused"
+      ]
+    },
+    "features/grouping/GroupStatusRow.tsx": {
+      "classes": [
+        "absolute",
+        "border",
+        "border-b",
+        "border-dg-border",
+        "dg-cell",
+        "dg-skeleton",
+        "flex",
+        "gap-2",
+        "h-3",
+        "hover:bg-dg-hover",
+        "items-center",
+        "px-2",
+        "px-3",
+        "py-0.5",
+        "rounded",
+        "rounded-dg",
+        "shrink-0",
+        "start-0",
+        "sticky",
+        "text-dg-danger",
+        "text-dg-text",
+        "text-xs",
+        "top-0",
+        "w-3/4"
+      ],
+      "data": [
         "data-row-id"
       ]
     },
-    "features/hotkeys": {
+    "features/hotkeys/useGridHotkeys.ts": {
       "classes": [],
       "data": [
         "data-dg-detail",
         "data-dg-drag-handle"
       ]
     },
-    "features/i18n": {
-      "classes": [],
-      "data": []
-    },
-    "features/i18n/locales": {
+    "features/i18n/locales/en.ts": {
       "classes": [
         "collapse",
         "filter",
@@ -702,17 +1002,13 @@
       ],
       "data": []
     },
-    "features/infinite": {
-      "classes": [],
-      "data": []
-    },
-    "features/menu": {
+    "features/menu/CellMenu.tsx": {
       "classes": [],
       "data": [
         "data-range"
       ]
     },
-    "features/pagination": {
+    "features/pagination/Pager.tsx": {
       "classes": [
         "-space-x-2",
         "bg-dg-input",
@@ -746,11 +1042,7 @@
       ],
       "data": []
     },
-    "features/persistence": {
-      "classes": [],
-      "data": []
-    },
-    "features/pinnedRows": {
+    "features/pinnedRows/PinnedRows.tsx": {
       "classes": [
         "bg-dg-header",
         "border-b",
@@ -778,15 +1070,16 @@
       ],
       "data": [
         "data-col-id",
-        "data-dg-sticky",
         "data-pinned"
       ]
     },
-    "features/range": {
+    "features/pinnedRows/useStickyStacks.ts": {
       "classes": [],
-      "data": []
+      "data": [
+        "data-dg-sticky"
+      ]
     },
-    "features/resize": {
+    "features/resize/ResizeHandle.tsx": {
       "classes": [
         "absolute",
         "bg-dg-accent",
@@ -803,33 +1096,44 @@
         "data-resizing"
       ]
     },
-    "features/rowDrag": {
+    "features/rowDrag/DragColumn.tsx": {
+      "classes": [
+        "cursor-grab",
+        "cursor-not-allowed",
+        "dg-drag-handle",
+        "dg-sr",
+        "flex",
+        "hover:text-dg-text",
+        "items-center",
+        "justify-center",
+        "opacity-40",
+        "rounded",
+        "size-3.5",
+        "size-6",
+        "text-dg-muted"
+      ],
+      "data": [
+        "data-dg-drag-handle"
+      ]
+    },
+    "features/rowDrag/RowDragPreview.tsx": {
       "classes": [
         "bg-dg-menu",
         "border",
         "border-dg-border",
-        "cursor-grab",
-        "cursor-not-allowed",
-        "dg-drag-handle",
         "dg-drag-preview",
-        "dg-sr",
         "fixed",
         "flex",
         "gap-2",
-        "hover:text-dg-text",
         "items-center",
-        "justify-center",
         "max-w-72",
-        "opacity-40",
         "pointer-events-none",
         "px-2.5",
         "py-1.5",
-        "rounded",
         "rounded-md",
         "shadow-lg",
         "shrink-0",
         "size-3.5",
-        "size-6",
         "text-dg-muted",
         "text-dg-text",
         "text-sm",
@@ -837,13 +1141,17 @@
         "z-50"
       ],
       "data": [
-        "data-dg-drag-handle",
         "data-dg-drag-preview",
-        "data-drop",
+        "data-drop"
+      ]
+    },
+    "features/rowDrag/useRowDrag.ts": {
+      "classes": [],
+      "data": [
         "data-row-id"
       ]
     },
-    "features/selection": {
+    "features/selection/SelectionColumn.tsx": {
       "classes": [
         "accent-[var(--dg-accent)]",
         "cursor-pointer",
@@ -851,7 +1159,7 @@
       ],
       "data": []
     },
-    "features/sort": {
+    "features/sort/SortIndicator.tsx": {
       "classes": [
         "bg-dg-accent",
         "gap-0.5",
@@ -868,9 +1176,8 @@
       ],
       "data": []
     },
-    "features/tree": {
+    "features/tree/treeColumns.tsx": {
       "classes": [
-        "dg-tree",
         "flex",
         "gap-1",
         "hover:bg-dg-hover",
@@ -887,16 +1194,17 @@
       ],
       "data": []
     },
-    "features/virtual": {
-      "classes": [],
+    "features/tree/treeData.ts": {
+      "classes": [
+        "dg-tree"
+      ],
       "data": []
     },
-    "theme": {
-      "classes": [],
-      "data": []
-    },
-    "theme/presets": {
-      "classes": [],
+    "types.ts": {
+      "classes": [
+        "filter",
+        "resize"
+      ],
       "data": []
     }
   }

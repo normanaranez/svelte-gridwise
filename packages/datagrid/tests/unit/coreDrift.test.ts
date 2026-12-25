@@ -150,8 +150,8 @@ test('the user git config cannot change the comparison (external diff tool)', ()
   expect(r.status).toBe(1);
 });
 
-// The markup recording (scripts/markup-parity.mjs): React's class tokens and data attributes by folder, re-extracted
-// from React at the pin.
+// The markup recording (scripts/markup-parity.mjs): React's class tokens and data attributes by source file,
+// re-extracted from React at the pin.
 describe('the markup recording', () => {
   const component = 'export const Chip = () => <span data-dg-chip="" className="dg-chip flex text-dg-muted">x</span>;\n';
   beforeEach(() => {
@@ -161,13 +161,12 @@ describe('the markup recording', () => {
   });
   const recorded = () => JSON.parse(readFileSync(join(svelte, 'scripts/react-markup.json'), 'utf8'));
 
-  test('--write records React\'s class tokens and data attributes by folder, at the pin', () => {
+  test('--write records React\'s class tokens and data attributes by file, at the pin', () => {
     expect(run('--write').code).toBe(0);
     expect(recorded()).toEqual({
       react: pin.slice(0, 7),
-      folders: {
-        '.': { classes: [], data: [] },
-        'features/chip': { classes: ['dg-chip', 'flex', 'text-dg-muted'], data: ['data-dg-chip'] },
+      files: {
+        'features/chip/Chip.tsx': { classes: ['dg-chip', 'flex', 'text-dg-muted'], data: ['data-dg-chip'] },
       },
     });
     expect(run().code).toBe(0);
@@ -179,7 +178,7 @@ describe('the markup recording', () => {
     expect(r.out).toContain('scripts/react-markup.json: missing');
   });
 
-  test('a recording React no longer matches fails and names the folder and the tokens', () => {
+  test('a recording React no longer matches fails and names the file and the tokens', () => {
     run('--write');
     put(react, 'packages/datagrid/src/features/chip/Chip.tsx', component.replace('text-dg-muted', 'text-dg-accent'));
     git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'restyle');
@@ -188,6 +187,22 @@ describe('the markup recording', () => {
     put(svelte, 'scripts/react-markup.json', JSON.stringify({ ...recorded(), react: pin.slice(0, 7) }, null, 2) + '\n');
     const out = run();
     expect(out.code).toBe(1);
-    expect(out.out).toContain('features/chip classes: React has ["text-dg-accent"], the recording ["text-dg-muted"]');
+    expect(out.out).toContain('features/chip/Chip.tsx classes: React has ["text-dg-accent"], the recording ["text-dg-muted"]');
+  });
+
+  test('a token React moves to a sibling file in the same folder is a difference', () => {
+    put(react, 'packages/datagrid/src/features/chip/Badge.tsx', 'export const Badge = () => <span className="flex">b</span>;\n');
+    pin = commitReact();
+    manifest({ 'src/a.ts': 'same' }, { markup: 'scripts/react-markup.json' });
+    run('--write');
+    put(react, 'packages/datagrid/src/features/chip/Chip.tsx', component.replace(' flex', ''));
+    put(react, 'packages/datagrid/src/features/chip/Badge.tsx', 'export const Badge = () => <span className="flex text-dg-muted">b</span>;\n');
+    pin = commitReact();
+    manifest({ 'src/a.ts': 'same' }, { markup: 'scripts/react-markup.json' });
+    put(svelte, 'scripts/react-markup.json', JSON.stringify({ ...recorded(), react: pin.slice(0, 7) }, null, 2) + '\n');
+    const out = run();
+    expect(out.code).toBe(1);
+    expect(out.out).toContain('features/chip/Chip.tsx classes: React has [], the recording ["flex"]');
+    expect(out.out).toContain('features/chip/Badge.tsx classes: React has ["text-dg-muted"], the recording []');
   });
 });

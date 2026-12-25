@@ -665,7 +665,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   on the target, `over`, besides sliding. The sidebar tree uses React's `ring-1 ring-dg-accent`, painted on `isOver`
   in React as well. The group chips use `ring-2 ring-dg-accent`, which React doesn't have, because React marks
   nothing on a chip except by sliding. That ring is the one class difference `markupParity.test.ts` allows
-  (`features/grouping`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
+  (`features/grouping/GroupPanel.tsx`, whose chip is `GroupChip.svelte`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
 
 - **D52 — Phase 7: views wait for their stored list before saving, also when `storage` comes after mount** *(Phase 7
   audit, 2026-12-25)*: React's `useViews` starts `loaded` as `useRef(!storage)`. A grid mounted without storage and

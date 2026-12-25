@@ -12,7 +12,7 @@
  * Every file under packages/datagrid/{src,tests} that React also has must be in one of them.
  * "docs" lists files copied from React's docs site the same way: its "files" are paths from the
  * repo root (the same in both repos), with its own "substitutions" (the package name).
- * "markup" names the recording of React's markup vocabulary (class tokens and `data-*` attributes by folder,
+ * "markup" names the recording of React's markup vocabulary (class tokens and `data-*` attributes by file,
  * scripts/markup-parity.mjs), which tests/unit/markupParity.test.ts compares the Svelte source with: it is re-extracted
  * from React at the pin and must match (--write rewrites it).
  *
@@ -140,7 +140,7 @@ if (manifest.markup) {
       if (shown.status !== 0) fail(`cannot read ${f} at ${sha}: ${shown.stderr.trim()}`);
       return { path: `${pkg}/${f}`.slice(srcPrefix.length), text: shown.stdout };
     });
-  const recording = { react: pin, folders: await extractMarkup(sources) };
+  const recording = { react: pin, files: await extractMarkup(sources) };
   const recordedPath = join(root, manifest.markup);
   const text = `${JSON.stringify(recording, null, 2)}\n`;
   if (args.has('--write')) {
@@ -149,8 +149,8 @@ if (manifest.markup) {
     problems.push(`${manifest.markup}: missing (run with --write)`);
   } else if (readFileSync(recordedPath, 'utf8') !== text) {
     const recorded = JSON.parse(readFileSync(recordedPath, 'utf8'));
-    const changes = compareMarkup(recording.folders, recorded.folders ?? {})
-      .map((d) => `  ${d.folder} ${d.kind}: React has ${JSON.stringify(d.reactOnly)}, the recording ${JSON.stringify(d.svelteOnly)}`)
+    const changes = compareMarkup(recording.files, recorded.files ?? {})
+      .map((d) => `  ${d.file} ${d.kind}: React has ${JSON.stringify(d.reactOnly)}, the recording ${JSON.stringify(d.svelteOnly)}`)
       .join('\n');
     problems.push(`${manifest.markup}: React's markup at ${sha.slice(0, 7)} differs from the recording (rerun with --write after checking)\n${changes}`);
   }

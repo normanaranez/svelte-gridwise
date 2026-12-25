@@ -1,5 +1,5 @@
 /**
- * The grid's markup vocabulary, folder by folder: every class token (Tailwind utilities and the `dg-*` component
+ * The grid's markup vocabulary, file by file: every class token (Tailwind utilities and the `dg-*` component
  * classes) and every `data-*` attribute name the library's source uses. React's, extracted from its source at the
  * pinned commit, is recorded in scripts/react-markup.json (CI has no React checkout); `tests/unit/markupParity.test.ts`
  * extracts the Svelte source's the same way and compares, and `pnpm check:drift` re-extracts React's to keep the
@@ -13,8 +13,14 @@
  * - a word is a class when Tailwind compiles it against the library's stylesheet, or when it looks like a `dg-*`
  *   component class;
  * - `data-*` names are matched anywhere in the code (markup, selectors, `closest(...)`).
- * Folders are paths under `src/` (`.` for files at its top); files ending in `.css` are left out (the stylesheet itself
- * is a copied file under the drift check).
+ * Files are paths under `src/`; files ending in `.css` are left out (the stylesheet itself is a copied file under the
+ * drift check), and so are files with no tokens.
+ *
+ * Comparing: each Svelte file is filed under the React file it ports, the one with the same path and name
+ * (`Foo.svelte`, `Foo.svelte.ts` or `Foo.ts` ↔ `Foo.tsx` or `Foo.ts`), or the one `PORTED_FROM` names when a React file
+ * holding several components became several Svelte files (a Svelte file is one component). Each React file's token
+ * sets are then compared with the union of its Svelte files', so a token dropped from one component while a sibling
+ * still uses it is caught (Phase 8; it was compared per folder before).
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -114,48 +120,95 @@ export function stringLiterals(text) {
   return out;
 }
 
-/** The folder a source path belongs to: its directory under `src/`, `.` at the top. */
-export function folderOf(path) {
-  const parts = path.split('/');
-  return parts.length > 1 ? parts.slice(0, -1).join('/') : '.';
+/** A source path without its extension: `Foo.svelte`, `Foo.svelte.ts`, `Foo.tsx` and `Foo.ts` share `Foo`. */
+export function stemOf(path) {
+  return path.replace(/\.svelte\.ts$|\.svelte$|\.tsx$|\.ts$/, '');
 }
 
 /**
- * `files`: `{ path, text }` with paths relative to `src/`. Returns `{ [folder]: { classes, data } }`, both sorted.
+ * Svelte files split out of a React file that holds several components (or a hook file that renders), by path under
+ * `src/`: each is compared together with the React file it came from.
+ */
+export const PORTED_FROM = {
+  'components/Body/SkeletonRow.svelte': 'components/Body/Row.tsx',
+  'components/Header/FloatingFilter.svelte': 'components/Header/FilterRow.tsx',
+  'components/Header/PlaceholderHeaderCell.svelte': 'components/Header/HeaderCell.tsx',
+  'components/Header/headerMenuItems.ts': 'components/Header/HeaderMenu.tsx',
+  'components/Menu/MenuList.svelte': 'components/Menu/Menu.tsx',
+  'components/Overlay/Center.svelte': 'components/Overlay/Overlays.tsx',
+  'components/Overlay/Empty.svelte': 'components/Overlay/Overlays.tsx',
+  'components/Overlay/ErrorState.svelte': 'components/Overlay/Overlays.tsx',
+  'components/Sidebar/SidebarTreeItem.svelte': 'components/Sidebar/SidebarTree.tsx',
+  'components/Sidebar/SidebarTreeLevel.svelte': 'components/Sidebar/SidebarTree.tsx',
+  'features/detail/DetailHeader.svelte': 'features/detail/useMasterDetail.tsx',
+  'features/detail/ExpandToggle.svelte': 'features/detail/useMasterDetail.tsx',
+  'features/grouping/GroupCells.svelte': 'features/grouping/GroupRow.tsx',
+  'features/grouping/GroupChip.svelte': 'features/grouping/GroupPanel.tsx',
+  'features/rowDrag/DragHandle.svelte': 'features/rowDrag/DragColumn.tsx',
+  'features/rowDrag/DragHeader.svelte': 'features/rowDrag/DragColumn.tsx',
+  'features/selection/Checkbox.svelte': 'features/selection/SelectionColumn.tsx',
+  'features/tree/TreeCell.svelte': 'features/tree/treeColumns.tsx',
+};
+
+/**
+ * `files`: `{ path, text }` with paths relative to `src/`. Returns `{ [path]: { classes, data } }`, both sorted, for
+ * every file that has a token.
  */
 export async function extractMarkup(files) {
   const ds = await loadDesignSystem();
-  const byFolder = new Map();
+  const byFile = new Map();
   for (const { path, text } of files) {
     if (path.endsWith('.css')) continue;
-    const folder = folderOf(path);
-    if (!byFolder.has(folder)) byFolder.set(folder, { words: new Set(), data: new Set() });
-    const entry = byFolder.get(folder);
+    const words = new Set();
+    const data = new Set();
     const code = stripComments(text);
-    for (const s of stringLiterals(code)) for (const w of s.split(/\s+/)) if (w) entry.words.add(w);
-    for (const m of code.matchAll(/\bdata-[a-z][a-z0-9-]*/g)) entry.data.add(m[0]);
+    for (const s of stringLiterals(code)) for (const w of s.split(/\s+/)) if (w) words.add(w);
+    for (const m of code.matchAll(/\bdata-[a-z][a-z0-9-]*/g)) data.add(m[0]);
+    byFile.set(path, { words, data });
   }
   const result = {};
-  for (const folder of [...byFolder.keys()].sort()) {
-    const { words, data } = byFolder.get(folder);
+  for (const path of [...byFile.keys()].sort()) {
+    const { words, data } = byFile.get(path);
     const list = [...words];
-    const css = ds.candidatesToCss(list);
+    const css = list.length ? ds.candidatesToCss(list) : [];
     const classes = list.filter((w, i) => css[i] || /^dg-[a-z][a-z-]*$/.test(w));
-    result[folder] = { classes: classes.sort(), data: [...data].sort() };
+    if (classes.length || data.size) result[path] = { classes: classes.sort(), data: [...data].sort() };
   }
   return result;
 }
 
-/** Folder-by-folder differences: `[{ folder, kind, reactOnly, svelteOnly }]`, empty when the two match. */
+/**
+ * Files the Svelte markup under the React files it ports (see the header): `{ [react path]: { classes, data } }`, the
+ * union of its Svelte files' tokens. A Svelte file with no React counterpart keeps its own path.
+ */
+export function groupByReactFile(svelte, react) {
+  const reactByStem = new Map(Object.keys(react).map((path) => [stemOf(path), path]));
+  const grouped = new Map();
+  for (const [path, markup] of Object.entries(svelte)) {
+    const target = PORTED_FROM[path] ?? reactByStem.get(stemOf(path)) ?? path;
+    if (!grouped.has(target)) grouped.set(target, { classes: new Set(), data: new Set() });
+    const entry = grouped.get(target);
+    for (const c of markup.classes) entry.classes.add(c);
+    for (const d of markup.data) entry.data.add(d);
+  }
+  const result = {};
+  for (const path of [...grouped.keys()].sort()) {
+    const { classes, data } = grouped.get(path);
+    result[path] = { classes: [...classes].sort(), data: [...data].sort() };
+  }
+  return result;
+}
+
+/** File-by-file differences: `[{ file, kind, reactOnly, svelteOnly }]`, empty when the two match. */
 export function compareMarkup(react, svelte) {
   const out = [];
-  for (const folder of [...new Set([...Object.keys(react), ...Object.keys(svelte)])].sort()) {
+  for (const file of [...new Set([...Object.keys(react), ...Object.keys(svelte)])].sort()) {
     for (const kind of ['classes', 'data']) {
-      const r = new Set(react[folder]?.[kind] ?? []);
-      const s = new Set(svelte[folder]?.[kind] ?? []);
+      const r = new Set(react[file]?.[kind] ?? []);
+      const s = new Set(svelte[file]?.[kind] ?? []);
       const reactOnly = [...r].filter((x) => !s.has(x));
       const svelteOnly = [...s].filter((x) => !r.has(x));
-      if (reactOnly.length || svelteOnly.length) out.push({ folder, kind, reactOnly, svelteOnly });
+      if (reactOnly.length || svelteOnly.length) out.push({ file, kind, reactOnly, svelteOnly });
     }
   }
   return out;
