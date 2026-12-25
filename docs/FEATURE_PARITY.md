@@ -153,8 +153,8 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ClassNames.test.ts`, `PublicProps.test.ts` and each feature's tests) |
 | `sidebar` | `SidebarOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`SidebarTabs.test.ts`, `Sidebar.test.ts`, `ExternalControls.test.ts`) |
 | `initialConfig` | `Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: 'initialConfig sets the starting layout…', 'resetConfig restores initialConfig…') |
-| `config` | `GridConfigInput` |  |  | prop + `bind:config` (Q1) | `src/DataGrid.svelte` | ◐ in progress (the controlled `config` prop: `PublicProps.test.ts`, `useGridConfig.test.ts`; `bind:config` (Q1) is coming soon, Step C) |
-| `onConfigChange` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: '…onConfigChange reports a change with its source'; `useGridConfig.test.ts`) |
+| `config` | `GridConfigInput` |  |  | prop + `bind:config` (Q1) | `src/DataGrid.svelte` | ☑ done (the controlled `config` prop as React's: `PublicProps.test.ts` 'controlled config', `useGridConfig.test.ts`, `BindConfig.test.ts` 'config without bind:'; `bind:config`: `BindConfig.test.ts` (11), `ssr/bindConfig.test.ts` (2), `types/svelteProps.test.ts` 'config is bindable…' and svelte-check on `fixtures/BindConfigHost.svelte`) |
+| `onConfigChange` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  |  | callback prop, same name and args; also fires with `bind:config`, after the binding has the same config | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: '…onConfigChange reports a change with its source'; `useGridConfig.test.ts`; with `bind:config`: `BindConfig.test.ts` 'the bound value is the config onConfigChange receives, once per change') |
 | `storage` | `StorageAdapter` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: sync and async adapters, the React-stored config) |
 | `storageKey` | `string` |  | 'datagrid' | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: 'saves the layout under <storageKey>:config…', '…<storageKey>:views') |
 | `configVersion` | `number` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: 'runs migrate on a config stored under an older configVersion') |
@@ -862,7 +862,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/setup.ts` | — | `tests/setup.ts` | copy, byte-identical | ☑ done + tested |
 
 **Svelte-only tests planned:** callback props get React's exact arguments; every snippet and its arguments; `bind:this`
-exposes every `DataGridRef` member; `bind:config` (Q1); `createDataGrid` with a getter and with a plain
+exposes every `DataGridRef` member; `bind:config` (Q1; done: `BindConfig.test.ts`, `ssr/bindConfig.test.ts`); `createDataGrid` with a getter and with a plain
 object; theme context through `DataGridThemeProvider`; listener and attachment cleanup on unmount; two grids and a nested grid
 don't answer each other's keys; hydration has no mismatch (server HTML vs the hydrated DOM in Chromium, D21); `contracts/` tests
 that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-kit/svelte` behaviour (as Vue's do).
@@ -971,8 +971,9 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 
 Notes on ready pages:
 
-- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Config Persistence (`bind:config`);
-  Theming's "For the whole app" left its callout when `DataGridThemeProvider` landed (Step C group 15). The props and
+- Parts that aren't finished sit in `<Soon>` callouts (most link React's page); none is left: Config Persistence's
+  `bind:config` callout became its "Two-way binding" section with the `BindConfig` example (Q1), and Theming's "For
+  the whole app" left its callout when `DataGridThemeProvider` landed (Step C group 15). The props and
   ref tables badge unfinished members `Soon` (none since the shortcuts dialog landed). No page is soon since Hotkeys
   landed (Step C group 16).
 - Deliberate differences, each in D44: the overview's comparison table has no MUI X column (a React-only grid); the
@@ -983,7 +984,7 @@ Notes on ready pages:
 
 ---
 
-## 12. Examples (62 examples + 3 support files)
+## 12. Examples (62 examples + 1 Svelte-only example + 3 support files)
 
 Each example is a real `.svelte` component running against the local package; the docs show that file's source.
 Ticked = the file exists, `apps/docs/tests/examples.test.ts` finds it shown on a page (an `<Example name>`, an
@@ -1061,6 +1062,7 @@ longer pass `colorMode` themselves); `Theming.svelte` passes its own picker's mo
 | — (inside `CustomEditor.tsx`) | `RatingEditor.svelte` (Svelte-only file, shown in its example's Code tab through `files`, D44) | `/advanced/cell-editing` | ☑ done + tested |
 | — (inside `MasterDetail.tsx`) | `CustomerDetail.svelte` (Svelte-only file, as above) | `/advanced/master-detail` | ☑ done + tested |
 | — (inside `MasterDetailForm.tsx`) | `EditPanel.svelte` (Svelte-only file, as above) | `/advanced/master-detail` | ☑ done + tested |
+| — (Svelte-only, Q1) | `BindConfig.svelte` (`bind:config` with your own controls writing the bound value) | `/features/persistence` | ☑ done + tested |
 | `columns.ts` | `columns.ts` | imported by other files | ☑ done + tested |
 | `mockApi.ts` | `mockApi.ts` | imported by other files | ☑ done + tested |
 | `toolbar.ts` | `toolbar.ts` | imported by other files | ☑ done + tested |

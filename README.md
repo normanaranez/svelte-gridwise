@@ -11,15 +11,15 @@ It is the Svelte edition of [`@gridwise/react`](https://github.com/normanaranez/
 features, options and look, written as idiomatic Svelte 5: runes, snippets, callback props and `bind:this` for the
 grid's methods.
 
-> **Status: early release (0.x).** Most of the grid is here and tested; the features under
-> [Coming soon](#coming-soon) are not in it yet. Until 1.0.0, a minor release may change the API; every change is in
-> the
+> **Status: early release (0.x).** Every feature of `@gridwise/react` is in this release;
+> [Known limits](#known-limits) lists what is still to be checked in a real browser and the performance budgets still
+> to come. Until 1.0.0, a minor release may change the API; every change is in the
 > [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md).
 >
 > The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) has a page for every feature, with
-> live Svelte examples and their source. Pages and sections for the features still coming are marked "Soon" and link
-> the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/), which describes the same
-> options; only the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
+> live Svelte examples and their source. The
+> [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/) describes the same options; only
+> the syntax differs (see [From React to Svelte](#from-react-to-svelte)).
 
 ## Install
 
@@ -118,6 +118,7 @@ Everything keeps its React name. What changes is only how you pass it:
 | `@gridwise/react` | `@gridwise/svelte` |
 | --- | --- |
 | `<DataGrid ref={gridRef} />` | `<DataGrid bind:this={grid} />` |
+| `config={config} onConfigChange={setConfig}` | the same, or `bind:config` (both ways in one binding) |
 | `cell: (c) => <b>{c.getValue()}</b>` | `cell: (c) => renderSnippet(bold, c.getValue())` or `renderComponent(Bold, { value: c.getValue() })` |
 | `emptyState={<p>Nothing</p>}` | `emptyState={nothing}` (a snippet) or a plain string |
 | `renderDetail={(row) => <Detail row={row} />}` | `renderDetail={detail}` (a snippet that gets the row) |
@@ -155,8 +156,9 @@ Each of these is covered by the package's tests:
 - **Pinned rows:** rows fixed at the top or bottom.
 - **Export:** CSV and Excel (`.xlsx`) of selected, loaded or all rows.
 - **Persistence and saved views:** save the layout, sort and filters to `localStorage`, `sessionStorage` or your own
-  backend; saved views; a versioned config with migrations; a controlled `config` prop. Layouts are interchangeable
-  with the React and Vue grids.
+  backend; saved views; a versioned config with migrations; a controlled `config` prop with `onConfigChange`, or
+  `bind:config` to keep the layout in your own state both ways. Layouts are interchangeable with the React and Vue
+  grids.
 - **Theming:** CSS-variable tokens, light and dark mode, three densities, and presets matching Material, Ant Design,
   Bootstrap, Chakra and shadcn/ui; `DataGridThemeProvider` sets the theme and colour mode for every grid inside it (a
   grid's own props win). See the [Theming docs](https://normanaranez.github.io/svelte-gridwise/theming).
@@ -175,7 +177,8 @@ Each of these is covered by the package's tests:
 
 ## Coming soon
 
-- **`bind:config`**. Use the `config` prop with `onConfigChange` for a controlled config.
+Nothing right now: everything that was listed here has landed. New work is tracked in the
+[issues](https://github.com/normanaranez/svelte-gridwise/issues).
 
 ## Known limits
 

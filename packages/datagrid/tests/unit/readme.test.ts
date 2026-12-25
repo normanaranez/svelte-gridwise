@@ -77,7 +77,16 @@ describe('README', () => {
     expect(now).toContain('`locale`');
     expect(now).toContain('`dir="rtl"`');
     expect(section('Coming soon')).not.toContain('DataGridThemeProvider');
-    expect(section('Coming soon')).toContain('`bind:config`');
     expect(section('Known limits')).not.toContain("Arrow keys in right-to-left layouts aren't verified yet");
+  });
+
+  it('lists bind:config as available now, and nothing as coming soon (Q1)', () => {
+    expect(section('Available now')).toContain('`bind:config`');
+    const soon = section('Coming soon');
+    expect(soon).not.toContain('bind:config');
+    expect(soon.match(/^- /gm)).toBeNull();
+    // The intro no longer promises features that are still coming.
+    const intro = readme.slice(0, readme.indexOf('\n## '));
+    expect(intro).not.toMatch(/still coming|not in it yet/);
   });
 });

@@ -1,11 +1,12 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import PropsTable from '#lib/PropsTable.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # GridConfig schema
 
-`GridConfig` is the grid's whole layout as plain JSON: column order, sizes, visibility, pinning, sorting, filters, alignment and density. It is what gets persisted, what saved views store, and what `onConfigChange` gives you.
+`GridConfig` is the grid's whole layout as plain JSON: column order, sizes, visibility, pinning, sorting, filters, alignment and density. It is what gets persisted, what saved views store, what `onConfigChange` gives you, and what `bind:config` writes to your variable (see <a href={href('features/persistence')}>Two-way binding</a>).
 
 <PropsTable of="GridConfig" />
 
