@@ -6,7 +6,7 @@ import { render } from '@testing-library/svelte';
 import type { MockInstance } from 'vitest';
 import { DataGrid, type DataGridProps, type DataGridRef } from '../../src';
 import type { ComingSoonEntry } from '../../src/core/comingSoon';
-import { COMING_SOON, comingSoonMessage } from '../../src/core/comingSoon';
+import { COMING_SOON, comingSoonMessage, warnComingSoon } from '../../src/core/comingSoon';
 import { resetWarnings } from '../../src/core/warnOnce';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 
@@ -78,8 +78,17 @@ describe('coming soon', () => {
     expect(comingSoonWarnings()).toEqual([]);
   });
 
+  it('the warning a ref stub calls is logged once, in development', () => {
+    // What an unfinished ref method's stub in DataGrid.svelte runs; checked directly while no ref entry exists.
+    warnComingSoon('x');
+    warnComingSoon('x');
+    expect(comingSoonWarnings()).toEqual([comingSoonMessage('x')]);
+  });
+
   it('every unfinished ref method can be called: it warns once and does nothing', async () => {
     const ref = renderGrid().component as unknown as DataGridRef<Person>;
+    // No ref method is unfinished today, so this loop runs zero times; it becomes live when a `kind: 'ref'` entry
+    // joins the list (the test above covers the warning itself meanwhile).
     const refEntries = (await actualList()).filter((e) => e.kind === 'ref');
     for (const entry of refEntries) {
       const method = ref[entry.name as keyof DataGridRef<Person>] as unknown as () => void;

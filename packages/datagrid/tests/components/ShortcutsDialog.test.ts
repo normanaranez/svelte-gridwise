@@ -108,6 +108,7 @@ describe('shortcuts dialog', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
     expect(dialog()).toBeInTheDocument();
     await fireEvent.keyDown(dialog()!, { key: 'Escape' });
+    expect(dialog()).not.toBeInTheDocument();
     flushSync(() => ref.openShortcuts());
     expect(dialog()).toBeInTheDocument();
   });

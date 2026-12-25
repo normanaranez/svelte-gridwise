@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { exampleGrid, openExample } from './helpers';
+import { exampleGrid, exampleSection, openExample } from './helpers';
 
 // What jsdom can't show about the keyboard (Svelte-only; React covers these keys in code): real focus moving through a
 // virtualized grid, the shortcuts dialog's focus with a real keyboard, and two grids on one page keeping their keys.
@@ -99,7 +99,7 @@ test.describe('keyboard in a real browser', () => {
     await expectFocus(grid, firstRow + 1, 'email');
 
     // From the toolbar button with the keyboard: focus goes back to the button.
-    const button = page.getByRole('button', { name: 'Keyboard shortcuts' }).first();
+    const button = exampleSection(page, '100,000 rows × 49 columns').getByRole('button', { name: 'Keyboard shortcuts', exact: true });
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(close).toBeFocused();
