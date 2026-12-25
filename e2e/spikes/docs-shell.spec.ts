@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { mockRepoStats } from '../helpers';
 
 // Phase 1 docs shell (D3): SvelteKit prerenders <slug>.html, which Pages serves at /<slug> with a 200.
+test.beforeEach(({ page }) => mockRepoStats(page));
+
 test.describe('docs shell', () => {
   test('serves a page at /<slug> with a 200 and no trailing-slash redirect', async ({ request }) => {
     const res = await request.get('/getting-started', { maxRedirects: 0 });

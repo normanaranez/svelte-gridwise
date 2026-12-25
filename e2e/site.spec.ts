@@ -3,6 +3,7 @@ import { expect, test as base, type APIRequestContext, type Page } from '@playwr
 import { startDocsServer } from '../apps/docs/scripts/server.mjs';
 import { statusOf } from '../apps/docs/src/featureStatus';
 import { pages, siteUrl } from '../apps/docs/src/nav';
+import { mockRepoStats } from './helpers';
 
 // The docs site's quality gate (Step B): every page in the nav, as GitHub Pages serves the public build under the
 // repo's base path. A page answers 200, logs no console or page errors, links only to pages that exist, and passes
@@ -26,6 +27,8 @@ const test = base.extend<object, { site: string }>({
     { scope: 'worker' },
   ],
 });
+
+test.beforeEach(({ page }) => mockRepoStats(page));
 
 /** Links already checked by this worker: most pages share the header, nav and footer. */
 const checkedLinks = new Map<string, number>();

@@ -524,8 +524,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     `overview.css` are drift-checked copies. The comparison table drops React's MUI X column (a React-only grid)
     rather than add an unverified Svelte competitor; AG Grid Community and TanStack keep React's 2026-12-11 facts. The
     bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. Not ported
-    yet: the header's framework switcher (the patches for the other sites wait until this one is public) and the live
-    npm/GitHub counts in `RepoLinks`.
+    yet: the header's framework switcher (the patches for the other sites wait until this one is public). The live
+    npm/GitHub counts in `RepoLinks` came with Phase 6's `header.spec` (read on mount, since the pages are
+    prerendered; no former package name to add, as in Vue); specs that fail on console errors answer those requests
+    offline (`mockRepoStats`).
   - **Prose.** Pages keep React's headings; snippets are rewritten in Svelte (`bind:this` for ref calls, snippets for
     render props). React's package history (the `@gridwise/react` rename, "removed in 1.0") and its "Advanced · Phase 2"
     badges are left out, and Filtering's "Before 0.6" note is worded as React's history; "Next.js and SSR" is "SvelteKit and SSR"; Versioning, Contributing and
