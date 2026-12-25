@@ -3,6 +3,9 @@
 // `dg-*` component classes and `data-*` attributes, folder by folder. React's are recorded in
 // scripts/react-markup.json, extracted from its source at the pinned commit by scripts/markup-parity.mjs, and kept
 // true by `pnpm check:drift` (CI has no React checkout). This extracts the Svelte source the same way and compares.
+// It compares each folder's *set* of tokens, not each element's class string: it catches a token new to a folder or the
+// last use of one disappearing, but not a token moved between elements of one folder, reordered, or swapped for one the
+// folder already uses (Phase 7 review).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

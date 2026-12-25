@@ -95,8 +95,9 @@
   };
   const onkeydown = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
-    // A lifted column's keys are dnd-kit's (it prevents them): Enter has already sorted it in `sortOnDrop`.
-    if (e.defaultPrevented) return;
+    // While the column is dragged (keyboard or pointer) Enter is `sortOnDrop`'s, which has already sorted it once, and a
+    // keyboard drag's other keys are dnd-kit's (it prevents them).
+    if (e.defaultPrevented || isDragging) return;
     if (e.key === 'Enter' && canSort) {
       e.preventDefault();
       column.toggleSorting(undefined, e.shiftKey);

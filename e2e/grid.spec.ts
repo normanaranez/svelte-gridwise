@@ -300,6 +300,24 @@ test.describe('column drags across the grid', () => {
     expect((await leafOrder(grid)).slice(0, 2)).toEqual(['firstName', 'lastName']);
   });
 
+  // Svelte-only (Phase 7 review): the header's own Enter handler and the drop-time sort both ran during a pointer drag,
+  // so the sort flipped twice. React's header handler is the only one, and its pointer sensor ignores Enter.
+  test('Enter during a pointer drag of a header sorts it once', async ({ page }) => {
+    const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+    const first = header(grid, 'firstName');
+    await first.scrollIntoViewIfNeeded();
+    const box = (await first.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2, { steps: 4 });
+    await expect(first).toHaveCSS('opacity', '0.5');
+    await page.keyboard.press('Enter');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(first).toHaveCSS('opacity', '1');
+    await expect(first).toHaveAttribute('aria-sort', 'ascending');
+  });
+
   test('the sidebar column tree reorders columns by pointer drag', async ({ page }) => {
     const grid = await openExample(page, '/features/sidebar', 'Sidebar');
     const aside = exampleSection(page, 'Sidebar').getByRole('complementary');
