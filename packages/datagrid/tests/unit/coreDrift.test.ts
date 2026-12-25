@@ -182,7 +182,7 @@ describe('the markup recording', () => {
   test('a recording React no longer matches fails and names the folder and the tokens', () => {
     run('--write');
     put(react, 'packages/datagrid/src/features/chip/Chip.tsx', component.replace('text-dg-muted', 'text-dg-accent'));
-    git('commit', '-qam', 'restyle');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'restyle');
     pin = git('rev-parse', 'HEAD');
     manifest({ 'src/a.ts': 'same' }, { markup: 'scripts/react-markup.json' });
     put(svelte, 'scripts/react-markup.json', JSON.stringify({ ...recorded(), react: pin.slice(0, 7) }, null, 2) + '\n');
