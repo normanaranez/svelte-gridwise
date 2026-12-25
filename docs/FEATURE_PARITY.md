@@ -882,7 +882,7 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 | React spec | Tests (static count) | Svelte target | Status |
 | --- | --- | --- | --- |
 | `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | ☑ done + tested (React's 17 pages and the editor/error scan, same slugs, every axe rule; plus Svelte-only `e2e/keyboard.spec.ts` 3) |
-| `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | ☐ todo |
+| `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | ☑ done + tested (React's 7; the no-flash test blocks SvelteKit's `/_app/**/*.js` for React's `/assets/*.js`, dark mode is asserted as `data-theme` on `<html>` (the site's marker, D44) where React's has the class `dark`, and the footer URLs are this repo's. Found the 16×16 favicon link missing from `app.html`) |
 | `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | ☑ done + tested (React's 2, unchanged) |
 | `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | ☑ done + tested (React's 2, unchanged) |
 | `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | ☑ done + tested (React's 5, unchanged) |
@@ -890,23 +890,23 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 | `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | ☑ done + tested (React's 2, unchanged) |
 | `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | ☑ done + tested (React's 1, unchanged) |
 | `e2e/fit-scrollbars.spec.ts` | 3 | `e2e/fit-scrollbars.spec.ts` | ☑ done + tested (React's 3, unchanged; scrollbars shown, 150% scale emulated) |
-| `e2e/frameworks.spec.ts` | 4 | `e2e/frameworks.spec.ts` | ☐ todo |
+| `e2e/frameworks.spec.ts` | 4 | `e2e/frameworks.spec.ts` | ☑ done + tested (React's 4 seen from the Svelte site: the button is Svelte's, React joins Vue and Angular as the other sites, the overview has four cards ('One grid, four frameworks'), and the last test is 'getting started points React, Vue and Angular users to their docs' (Vue's rename, with React added). Found the header's framework switcher missing: `src/lib/site/FrameworkSwitcher.svelte` ported) |
 | `e2e/grid-size.spec.ts` | 1 | `e2e/grid-size.spec.ts` | ☑ done + tested (React's 1, unchanged) |
 | `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | ☑ done + tested (React's 17, unchanged (its RTL test came with group 15); plus Svelte-only RTL in a real browser 4 and 'column drag announcements' 1) |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | ☑ done + tested (React's 7, unchanged; plus Svelte-only 'group chip announcements' 2 (PickedUp, Moved, Dropped by keyboard; Outside and Removed by pointer)) |
 | `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | ☑ done + tested (React's 2; the mock answers 1234 for `@gridwise/svelte`, which has no former name for React's 1034 + 200 sum, and the URLs are this repo's; assertions unchanged. Found the header without counts: `RepoLinks` now fetches them, as React's) |
-| `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | ☐ todo |
-| `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | ☐ todo |
+| `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | ☑ done + tested (React's 2, `PKG` is `@gridwise/svelte`) |
+| `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | ☑ done + tested (React's 10 (14 with the scheme and width loops); the headline says Svelte; the comparison's AG Grid Community column is checked as in React, the dropped MUI X column (D44) is never asserted by React) |
 | `e2e/master-detail.spec.ts` | 5 | `e2e/master-detail.spec.ts` | ☑ done + tested (React's 5, unchanged) |
-| `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | ☐ todo |
+| `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | ☑ done + tested (React's 5 (9 with the tab loop), unchanged) |
 | `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | ☑ done + tested (React's 4, unchanged) |
-| `e2e/seo.spec.ts` | 6 | `e2e/seo.spec.ts` | ☐ todo |
+| `e2e/seo.spec.ts` | 6 | `e2e/seo.spec.ts` | ☑ done + tested (React's 6 with this site's names and URLs; the `<link>`/`<meta>` strings end `"/>`, as Svelte's server renderer writes them, where React's template has `" />`. Found and fixed: titles now React's format (`<Title> — GridWise Svelte Data Grid`, home `GridWise — the fast, flexible Svelte data grid`), descriptions from each page's prose (`scripts/describe-page.ts`), React's Open Graph and Twitter tags, a noindex tag in the built `404.html`, and the `.html` URL cleanup before SvelteKit starts (`app.html`)) |
 | `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | ☑ done + tested (React's 2, unchanged) |
 | `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | ☑ done + tested (React's 1 (light and dark), unchanged) |
-| `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | ☐ todo |
+| `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | ☑ done + tested (React's, unchanged: 6 presets × light/dark, baselines recorded in the Docker image and checked by eye against React's; shadcn dark shows a light grid with dark checkboxes in both, since that preset reads the host app's shadcn variables) |
 | `e2e/helpers.ts` | — | `e2e/helpers.ts` | ☑ done (React's six helpers, unchanged; plus Svelte-only `mockRepoStats`, which keeps the header's npm/GitHub requests offline in the specs that fail on console errors, and `recordAnnouncements`/`announcements`, which read every text dnd-kit's live regions showed) |
 
 ---
@@ -1112,7 +1112,7 @@ build),
 | `apps/docs/src/components/site/BrandLogo.tsx` | `src/lib/site/BrandLogo.svelte` | ☑ done + tested |
 | `apps/docs/src/components/site/ExampleSettings.tsx` | `src/lib/site/ExampleSettings.svelte` (in `SiteHeader.svelte` from 2xl and in `Drawer.svelte` with its label, as React) | ☑ done + tested (`site-shell.spec`: every example takes the picked theme, RTL mirrors them, the theme is remembered and the direction isn't; the menu's copy) |
 | `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/landing/FrameworkIcon.svelte` (Svelte mark added) | ☑ done + tested |
-| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | — | ☐ todo: the header has no switcher yet; the overview's Frameworks section and Getting Started link the other sites. The switcher patches for the React, Vue and Angular sites wait until this site is public (D44) |
+| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | `src/lib/site/FrameworkSwitcher.svelte` (header from md, and the menu) | ☑ done + tested (`frameworks.spec`) |
 | `apps/docs/src/components/site/Icons.tsx` | `src/lib/site/Icon.svelte` | ☑ done + tested |
 | `apps/docs/src/components/site/SiteFooter.tsx` | `src/lib/SiteFooter.svelte` | ☑ done + tested |
 | `apps/docs/src/components/site/SiteHeader.tsx` | `src/lib/SiteHeader.svelte` | ☑ done + tested |
@@ -1136,10 +1136,10 @@ build),
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
 | `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3); `site.spec` crawls the public build under the base | ☑ done + tested |
-| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts` (ready pages only), adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ☑ done + tested |
+| `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts` (ready pages only), adapter-static `fallback: '404.html'` with React's noindex tag added after the adapter runs (`vite.config.ts`), `<svelte:head>` from `nav.ts` with React's Open Graph and Twitter tags | ☑ done + tested (`seo.spec`) |
 | Coming-soon pages: noindex, out of the sitemap, React's page linked as React | — (Svelte-only) | `src/lib/ComingSoon.svelte`, status from `src/featureStatus.ts` (D44) | ☑ done + tested (statuses from a list: `featureStatus.test.ts`, with a sample since no page is soon; noindex and the sitemap follow `statusOf`, checked on every page by `site.spec`. `ComingSoon.svelte` itself was pinned by `site-shell.spec` on `/hotkeys` until group 16 and has no live page now) |
 | Soon badges (sidebar, props/ref tables) and `<Soon>` callouts in ready pages | — (Svelte-only) | `src/lib/Soon.svelte`, `SideNav.svelte`, `apiSoon.ts`; `featureStatus.test.ts` scans every ready page (D44) | ☑ done + tested |
 | Spike pages kept out of the public site, their tests still run | — | `src/routes/spikes/` built only with `VITE_DOCS_SPIKES=1` (D44) | ☑ done + tested |
-| Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `src/lib/frameworks.ts` has `svelte`; no switcher in the header yet; patches for the React, Vue and Angular repos wait for the site to go public | ☐ todo (D44) |
+| Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `src/lib/frameworks.ts` has `svelte`; `FrameworkSwitcher.svelte` in the header and menu links React, Vue and Angular; patches adding Svelte to the React, Vue and Angular sites' switchers go to the user (rule 9) | ◐ this site done + tested (`frameworks.spec`); the other sites' patches not sent |
 | API tables generated from `types.ts` | `scripts/generate-api.ts` → `src/generated/api.json` | same script on our `types.ts` | ☑ done + tested |
-| Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte; the sidebar filter reads `keywords` | ◐ in `nav.ts`; the overview's description is pinned (`site-shell.spec`), the keyword filter has no test, and pages without a nav `description` get no meta description (React derives one from the prose) |
+| Search metadata (`keywords`, `description`) | `nav.ts` | same, React-only wording rewritten for Svelte; the sidebar filter reads `keywords` | ◐ in `nav.ts`; the overview's description is pinned (`site-shell.spec`), every other page's comes from its nav `description` or its opening prose, as React's (`scripts/describe-page.ts`, `describePage.test.ts`, `seo.spec`); the keyword filter has no test |

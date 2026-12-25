@@ -23,7 +23,7 @@ test.describe('site shell', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Sorting · GridWise for Svelte');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Sorting — GridWise Svelte Data Grid');
   });
 
   test("the overview has the site's title and description", async ({ page }) => {

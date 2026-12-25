@@ -475,7 +475,14 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
 
 - **D44 — Step B: the docs site's structure** *(Step B, 2026-12-24)*: the site has React's 46 pages at React's slugs,
   titles, sections and order (React `apps/docs/src/nav.ts` at `aed373c`; `apps/docs/tests/nav.test.ts` writes the list
-  out). Page titles are `<Title> · GridWise for Svelte` and the overview's is the site title.
+  out). Page titles are React's format, `<Title> — GridWise Svelte Data Grid`, and the overview's is the site title,
+  `GridWise — the fast, flexible Svelte data grid` (Step B had `<Title> · GridWise for Svelte` with no reason given;
+  Phase 6's `seo.spec` twin moved them to React's, as Vue's are). Each page's head is React's `seo-pages` head:
+  description (its nav `description`, else its opening prose by React's `describePage`, in `scripts/describe-page.ts`,
+  passed to the layout as `__PAGE_DESCRIPTIONS__`), canonical, Open Graph and Twitter tags. adapter-static writes the
+  fallback `404.html` with no head of its own, so `vite.config.ts` wraps the adapter to add React's noindex tag, and
+  the layout adds none on an error page (one tag, not two). A link to `<slug>.html` is cleaned to `/<slug>` in
+  `app.html`, before SvelteKit's router reads the URL (React's `main.tsx`).
   - **Statuses.** Each page is `ready` or `soon` in `apps/docs/src/featureStatus.ts`. `featureStatus.test.ts` keeps
     them in step with the README's "Available now"/"Coming soon" lists and the library's unfinished list
     (`src/core/comingSoon.ts`, D43): a soon page only for something the README lists as coming, every coming item on a
@@ -523,8 +530,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   - **Overview.** Its sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
     `overview.css` are drift-checked copies. The comparison table drops React's MUI X column (a React-only grid)
     rather than add an unverified Svelte competitor; AG Grid Community and TanStack keep React's 2026-12-11 facts. The
-    bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. Not ported
-    yet: the header's framework switcher (the patches for the other sites wait until this one is public). The live
+    bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. The header's
+    framework switcher (`src/lib/site/FrameworkSwitcher.svelte`, React's, in the header from md and in the menu) came
+    with Phase 6's `frameworks.spec`; patches adding Svelte to the other sites' switchers go to the user. The live
     npm/GitHub counts in `RepoLinks` came with Phase 6's `header.spec` (read on mount, since the pages are
     prerendered; no former package name to add, as in Vue); specs that fail on console errors answer those requests
     offline (`mockRepoStats`).

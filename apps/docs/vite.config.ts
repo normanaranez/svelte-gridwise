@@ -1,11 +1,15 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import type { Adapter } from '@sveltejs/kit';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
 import { createHighlighter } from 'shiki';
+import { describePage } from './scripts/describe-page.ts';
 import { colorReplacements, untabbablePre } from './src/lib/highlight.ts';
+import { pages, siteDescription } from './src/nav.ts';
 import { defineConfig } from 'vite';
 
 // Fenced code in .svx pages is highlighted here, at build time, with React's two shiki themes at once: light inline,
@@ -23,6 +27,29 @@ const highlight = (code: string, { lang, inline }: { lang: string; inline: boole
         // CodeBlock's scrolling box is the tab stop; shiki's <pre tabindex="0"> warned once per block at build.
         transformers: [untabbablePre],
       });
+
+// Each page's search-result description (React's seo-pages `describePage`): its nav description, else its opening
+// prose; the overview's is the site's. The layout's head reads it.
+const descriptions = Object.fromEntries(pages.map((p) => [p.slug, p.description ?? describePage(p.slug, siteDescription)]));
+
+const OUT = process.env.DOCS_OUT ?? 'build';
+
+/**
+ * adapter-static writes the fallback (GitHub Pages' 404.html for unknown URLs) as the bare app shell, with no head of
+ * its own. React's 404.html is noindex so unknown URLs stay out of search results (its seo.spec); this adds that tag.
+ */
+function noindexFallback(inner: Adapter): Adapter {
+  return {
+    ...inner,
+    async adapt(builder) {
+      await inner.adapt(builder);
+      const file = `${OUT}/404.html`;
+      const html = readFileSync(file, 'utf8');
+      if (!html.includes('<meta charset="utf-8" />')) throw new Error('noindexFallback: 404.html has no <meta charset>');
+      writeFileSync(file, html.replace('<meta charset="utf-8" />', () => '<meta charset="utf-8" />\n    <meta name="robots" content="noindex" />'));
+    },
+  };
+}
 
 const lib = (file: string) => fileURLToPath(new URL(`../../packages/datagrid/src/${file}`, import.meta.url));
 
@@ -49,13 +76,13 @@ export default defineConfig({
       compilerOptions: { runes: true },
       // A noindex 404 page for GitHub Pages; every real route is prerendered to <slug>.html (D3).
       // DOCS_OUT lets e2e keep a public build (build-public) next to the one with the spike pages.
-      adapter: adapter({ pages: process.env.DOCS_OUT ?? 'build', assets: process.env.DOCS_OUT ?? 'build', fallback: '404.html' }),
+      adapter: noindexFallback(adapter({ pages: OUT, assets: OUT, fallback: '404.html' })),
       // Project Pages are served from /<repo> (no trailing slash); CI sets DOCS_BASE.
       paths: { base: (process.env.DOCS_BASE ?? '') as '' | `/${string}`, relative: false },
       prerender: { entries: ['*'], handleHttpError: 'fail', handleMissingId: 'fail' },
     }),
   ],
-  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
+  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()), __PAGE_DESCRIPTIONS__: JSON.stringify(descriptions) },
   // The docs consume the library's source directly so edits hot-reload (as React's and Vue's do).
   resolve: {
     alias: [

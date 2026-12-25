@@ -4,12 +4,13 @@
   import { LIB_VERSION } from './site';
   import BrandLogo from './site/BrandLogo.svelte';
   import ExampleSettings from './site/ExampleSettings.svelte';
+  import FrameworkSwitcher from './site/FrameworkSwitcher.svelte';
   import Icon from './site/Icon.svelte';
   import RepoLinks from './site/RepoLinks.svelte';
   import SponsorButton from './site/SponsorButton.svelte';
   import ThemeToggle from './site/ThemeToggle.svelte';
 
-  // React's SiteHeader. Skipped for now: the framework switcher (D44).
+  // React's SiteHeader.
   let { menuOpen, onopenmenu }: { menuOpen: boolean; onopenmenu: () => void } = $props();
 
   const LINKS = [
@@ -35,6 +36,7 @@
     </button>
     <BrandLogo />
     <span class="hidden rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-fg-muted sm:inline">v{LIB_VERSION}</span>
+    <FrameworkSwitcher class="ms-2 hidden md:block" />
     <nav aria-label="Main" class="ms-4 hidden items-center gap-1 lg:flex">
       {#each LINKS as l (l.slug)}
         <a

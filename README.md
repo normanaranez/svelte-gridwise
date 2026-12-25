@@ -189,8 +189,8 @@ Nothing right now: everything that was listed here has landed. New work is track
   sorting, column drags (pointer and keyboard), resizing, pinning, cell editing, copy and paste, the cell menu, the
   fill handle, column colours, `fitColumns`, row grouping (headers dropped on the group panel, chips dragged by
   pointer and keyboard, with their announcements), master-detail, pagination, pinned rows, row drag, tree data and
-  the views panel. Pointer dragging of sidebar columns isn't tested there yet: they are tested with the keyboard
-  only.
+  the views panel, and each of the six theme presets is compared with screenshots in light and dark. Pointer
+  dragging of sidebar columns isn't tested there yet: they are tested with the keyboard only.
 - **Some parity checks are still open.** A few rows of the
   [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) aren't
   covered by tests yet: that every class string and `data-dg-*` attribute matches the React grid's, that server data

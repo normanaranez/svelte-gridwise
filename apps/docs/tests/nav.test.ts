@@ -71,9 +71,9 @@ describe('nav', () => {
     expect(pages.filter((p) => p.layout === 'full').map((p) => p.slug)).toEqual(['']);
   });
 
-  it('titles pages "<Title> · GridWise for Svelte", and the overview with the site title', () => {
-    expect(pageTitle(pageBySlug('features/sorting'))).toBe('Sorting · GridWise for Svelte');
-    expect(pageTitle(pageBySlug(''))).toBe('GridWise: the Svelte data grid');
-    expect(pageTitle(undefined)).toBe('Page not found · GridWise for Svelte');
+  it('titles pages "<Title> — GridWise Svelte Data Grid", as React does, and the overview with the site title', () => {
+    expect(pageTitle(pageBySlug('features/sorting'))).toBe('Sorting — GridWise Svelte Data Grid');
+    expect(pageTitle(pageBySlug(''))).toBe('GridWise — the fast, flexible Svelte data grid');
+    expect(pageTitle(undefined)).toBe('Page not found — GridWise Svelte Data Grid');
   });
 });

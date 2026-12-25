@@ -38,7 +38,7 @@ test.describe('docs shell', () => {
     await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Getting Started' }).click();
     await expect(page).toHaveURL(/\/getting-started$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting Started');
-    await expect(page).toHaveTitle('Getting Started · GridWise for Svelte');
+    await expect(page).toHaveTitle('Getting Started — GridWise Svelte Data Grid');
   });
 
   test('lists every page in the sitemap', async ({ request }) => {
