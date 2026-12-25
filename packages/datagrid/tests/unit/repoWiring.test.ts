@@ -68,7 +68,7 @@ describe('the release workflow is react-gridwise\'s and vue-gridwise\'s', () => 
   // the owner's account and its CI runs as any PR's does; the workflow never starts CI itself (D18).
   it('has React\'s permissions and steps, and starts no CI of its own', () => {
     const release = read('.github/workflows/release.yml');
-    expect(release.match(/^permissions:\n((?:  .*\n)+)/m)?.[1].split('\n').filter(Boolean).map((l) => l.trim().split(':')[0])).toEqual([
+    expect((release.match(/^permissions:\n((?:  .*\n)+)/m)?.[1] ?? '').split('\n').filter(Boolean).map((l) => l.trim().split(':')[0])).toEqual([
       'contents',
       'pull-requests',
       'id-token',
