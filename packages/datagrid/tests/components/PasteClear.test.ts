@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src';
+import { resetWarnings } from '../../src/core/warnOnce';
 
 interface Item {
   id: string;
@@ -121,6 +122,29 @@ describe('paste', () => {
     await paste(gridEl(), 'Ann');
     await flush();
     expect(onCellsEdit).not.toHaveBeenCalled();
+  });
+
+  // Svelte-only (Phase 7 audit, FEATURE_PARITY "Dev warnings"): React warns once (`DataGrid.tsx`) when the paste binding
+  // is anything but off or the browser's own shortcut; paste keeps working.
+  test('a paste binding other than null or Mod+V warns once and paste still follows the browser', async () => {
+    resetWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { onCellsEdit } = renderGrid({ hotkeys: { bindings: { paste: 'Mod+Shift+V' } } });
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('hotkeys.bindings.paste can only be null'))).toHaveLength(1);
+    await focusCell(cellEl('a', 'name'));
+    await paste(gridEl(), 'Ann');
+    await flush();
+    expect(onCellsEdit).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  test('null and Mod+V do not warn', () => {
+    resetWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    renderGrid({ hotkeys: { bindings: { paste: null } } });
+    renderGrid({ hotkeys: { bindings: { paste: 'Mod+V' } } });
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('hotkeys.bindings.paste'))).toHaveLength(0);
+    warn.mockRestore();
   });
 
   // Svelte-only: the README and the Hotkeys page say `enabled: false` turns every shortcut off, paste included.

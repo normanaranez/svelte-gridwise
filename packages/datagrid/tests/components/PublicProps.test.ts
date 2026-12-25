@@ -10,6 +10,7 @@ import {
   renderComponent,
   renderSnippet,
   type DataGridProps,
+  en,
   type ExternalDataSource,
   type GridColumnDef,
 } from '../../src';
@@ -157,6 +158,64 @@ describe('client data handled elsewhere', () => {
   });
 });
 
+// React's defaults (`core/useDataGrid.ts`: `manualSorting`/`manualFiltering` default to `!!fetchPage || !!dataSource`):
+// server data is sorted and filtered by the server, so the grid passes the sort and filters on and shows the rows in the
+// order they came back, all of them.
+describe('server data sorts and filters on the server by default', () => {
+  const shuffled = (): Person[] => {
+    const p = makePeople(3);
+    return [p[2]!, p[0]!, p[1]!];
+  };
+
+  it('fetchPage gets the sort and the filters, and the grid neither re-sorts nor filters its rows', async () => {
+    const fetchPage = vi.fn(async () => ({ rows: shuffled(), nextCursor: null }));
+    render(DataGrid<Person>, {
+      columns: flatColumns,
+      fetchPage,
+      getRowId,
+      initialConfig: { globalFilter: 'zzz', columnFilters: [{ id: 'city', value: { kind: 'set', values: ['Nowhere'] } }] },
+    });
+    await waitFor(() => expect(rowIds()).toEqual(['3', '1', '2']));
+    expect(fetchPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sorting: [], globalFilter: 'zzz', columnFilters: [{ id: 'city', value: { kind: 'set', values: ['Nowhere'] } }] }),
+    );
+    await fireEvent.click(header('First name'));
+    await waitFor(() => expect(fetchPage).toHaveBeenLastCalledWith(expect.objectContaining({ sorting: [{ id: 'firstName', desc: false }] })));
+    await waitFor(() => expect(header('First name')).toHaveAttribute('aria-sort', 'ascending'));
+    await waitFor(() => expect(fetchPage.mock.results.length).toBe(2));
+    await tick();
+    expect(rowIds()).toEqual(['3', '1', '2']);
+  });
+
+  it('dataSource rows keep their order under a sort and all show under a filter', async () => {
+    const ds: ExternalDataSource<Person> = {
+      rows: shuffled(),
+      hasNextPage: false,
+      isFetching: false,
+      isLoading: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      retry: vi.fn(),
+    };
+    const onConfigChange = vi.fn();
+    render(DataGrid<Person>, { columns: flatColumns, dataSource: ds, getRowId, initialConfig: { globalFilter: 'zzz' }, onConfigChange });
+    expect(rowIds()).toEqual(['3', '1', '2']);
+    await fireEvent.click(header('First name'));
+    expect(header('First name')).toHaveAttribute('aria-sort', 'ascending');
+    // The app reads the sort from the config and queries its server with it.
+    expect(onConfigChange).toHaveBeenLastCalledWith(expect.objectContaining({ sorting: [{ id: 'firstName', desc: false }] }), expect.anything());
+    expect(rowIds()).toEqual(['3', '1', '2']);
+  });
+
+  it('manualSorting: false and manualFiltering: false hand both back to the grid', async () => {
+    const fetchPage = vi.fn(async () => ({ rows: shuffled(), nextCursor: null }));
+    render(DataGrid<Person>, { columns: flatColumns, fetchPage, getRowId, manualSorting: false, manualFiltering: false });
+    await waitFor(() => expect(rowIds()).toEqual(['3', '1', '2']));
+    await fireEvent.click(header('First name'));
+    await waitFor(() => expect(rowIds()).toEqual(['1', '2', '3']));
+  });
+});
+
 describe('dataSource', () => {
   const source = (over: Partial<ExternalDataSource<Person>> = {}): ExternalDataSource<Person> => ({
     rows: makePeople(3),
@@ -211,6 +270,81 @@ describe('loading and error states', () => {
     render(DataGrid<Person>, { columns: flatColumns, getRowId, fetchPage: pending });
     // 8 rows of one skeleton bar per column (4 columns).
     await waitFor(() => expect(document.querySelectorAll('.dg-skeleton')).toHaveLength(8 * 4));
+  });
+
+  // React's `SkeletonRow` (`components/Body/Row.tsx`): while more server rows load, `LOADING_MORE_ROWS` (3) busy rows
+  // follow the loaded ones, one skeleton bar per column (at most 12), numbered on from the last row.
+  const loadingMoreRows = () => [...document.querySelectorAll<HTMLElement>('[role="row"][aria-busy="true"]')];
+  it('skeleton rows follow the loaded rows while more rows load', async () => {
+    const ds: ExternalDataSource<Person> = {
+      rows: makePeople(3),
+      hasNextPage: true,
+      isFetching: true,
+      isLoading: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      retry: vi.fn(),
+    };
+    const { rerender } = render(DataGrid<Person>, { columns: flatColumns, dataSource: ds, getRowId });
+    expect(rowIds()).toEqual(['1', '2', '3']);
+    const skeletons = loadingMoreRows();
+    expect(skeletons).toHaveLength(3);
+    // After the header row (1) and the three loaded rows.
+    expect(skeletons.map((r) => r.getAttribute('aria-rowindex'))).toEqual(['5', '6', '7']);
+    for (const r of skeletons) {
+      expect(r.querySelectorAll('.dg-cell > .dg-skeleton')).toHaveLength(4);
+      expect(r).not.toHaveAttribute('data-row-id');
+    }
+    // Done fetching (or nothing more to fetch): no skeleton rows.
+    await rerender({ dataSource: { ...ds, isFetching: false } });
+    expect(loadingMoreRows()).toHaveLength(0);
+    await rerender({ dataSource: { ...ds, hasNextPage: false } });
+    expect(loadingMoreRows()).toHaveLength(0);
+  });
+
+  it('fetchPage shows the skeleton rows and "Loading more" while its next page loads', async () => {
+    const fetchPage = vi.fn((p: { pageParam: unknown }) =>
+      p.pageParam === undefined ? Promise.resolve({ rows: makePeople(3), nextCursor: 1 }) : new Promise<never>(() => undefined),
+    );
+    render(DataGrid<Person>, { columns: flatColumns, fetchPage, getRowId, height: 400 });
+    // The first page's rows reach the end of the window, so the next page is asked for at once.
+    await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(loadingMoreRows()).toHaveLength(3));
+    expect(rowIds()).toEqual(['1', '2', '3']);
+    expect(screen.getByText(en.loadingMore)).toBeInTheDocument();
+  });
+
+  it('the first-page skeleton draws at most 12 columns', async () => {
+    interface Wide {
+      id: string;
+    }
+    const wide: GridColumnDef<Wide>[] = Array.from({ length: 14 }, (_, i) => ({ id: `c${i}`, accessorFn: () => i, header: `C${i}` }));
+    render(DataGrid<Wide>, { columns: wide, getRowId: (r: Wide) => r.id, fetchPage: pending });
+    await waitFor(() => expect(document.querySelectorAll('.dg-skeleton')).toHaveLength(8 * 12));
+  });
+
+  it('an error after rows loaded shows below them, with Retry, and keeps the rows', async () => {
+    const fetchPage = vi.fn((p: { pageParam: unknown }) =>
+      p.pageParam === undefined ? Promise.resolve({ rows: makePeople(3), nextCursor: 1 }) : Promise.reject(new Error('Page 2 failed')),
+    );
+    render(DataGrid<Person>, { columns: flatColumns, fetchPage, getRowId, height: 400 });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Page 2 failed');
+    expect(rowIds()).toEqual(['1', '2', '3']);
+    // Below the rows: after the last row in document order.
+    const lastRow = document.querySelector('[role="row"][data-row-id="3"]')!;
+    expect(lastRow.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(alert).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('the footer counts the rows and, with a selection, the selected rows', async () => {
+    render(DataGrid<Person>, { columns: flatColumns, data: makePeople(5), getRowId, selectionMode: 'multiple' });
+    // React's status footer: the polite live region at the foot of the root.
+    const footer = () => document.querySelector<HTMLElement>('.dg-root > [aria-live="polite"]')!;
+    expect(footer().textContent).toMatch(/\b5\b/);
+    expect(footer()).not.toHaveTextContent(en.rowsSelected(1));
+    await fireEvent.click(screen.getAllByRole('checkbox', { name: en.selectRow })[0]!);
+    expect(footer()).toHaveTextContent(en.rowsSelected(1));
   });
 
   it('errorState gets the error and a retry that fetches again', async () => {

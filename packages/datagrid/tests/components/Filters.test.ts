@@ -118,6 +118,21 @@ describe('column filter popover', () => {
     expect(within(group).getByRole('checkbox', { name: '(Select all)' })).not.toBeChecked();
   });
 
+  // Svelte-only (Phase 7 audit S1): React's controlled checkbox re-renders unticked when a click changes nothing; a
+  // Svelte `checked={…}` whose value didn't change leaves the browser's toggle in place.
+  it('"(Select all)" stays unticked when the search matches nothing and it is clicked', async () => {
+    renderGrid();
+    await userEvent.click(screen.getByRole('button', { name: 'Filter City' }));
+    const dialog = await screen.findByRole('dialog');
+    const group = within(dialog).getByRole('group', { name: 'City' });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: /Search values/ }), 'zzz');
+    const all = within(group).getByRole('checkbox', { name: '(Select all)' });
+    expect(all).not.toBeChecked();
+    await userEvent.click(all);
+    expect(all).not.toBeChecked();
+    expect(rowIds()).toHaveLength(8);
+  });
+
   it('"Clear all filters" removes every filter and the search', async () => {
     renderGrid({
       initialConfig: {

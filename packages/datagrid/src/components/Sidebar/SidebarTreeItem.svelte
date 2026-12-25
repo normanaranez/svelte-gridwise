@@ -9,6 +9,7 @@
   import { useGridUi } from '../GridContext';
   import { getLeafIds, type ColumnNode } from '../../core/columnTree';
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
+  import { useDndDescribedBy } from '../../features/dnd/dndAccessibility';
   import Icon from '../Icon.svelte';
   import SidebarTreeLevel from './SidebarTreeLevel.svelte';
 
@@ -55,6 +56,7 @@
     collisionDetector: closestCenter,
     plugins: SORTABLE_PLUGINS,
   });
+  const describedBy = useDndDescribedBy();
   const isDragging = $derived(!!sortable.isDragging);
   const isOver = $derived(!!sortable.isDropTarget && !isDragging);
 
@@ -66,12 +68,20 @@
 
 <li {@attach sortable.attach} style:opacity={isDragging ? 0.5 : 1} class="flex flex-col" aria-label={label}>
   <div class="flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover {isOver ? 'ring-1 ring-dg-accent' : ''}">
+    <!-- React's useSortable attributes, `role="button"` included (Phase 7 audit M2). -->
+    <!-- svelte-ignore a11y_no_redundant_roles -->
     <button
       {@attach sortable.attachHandle}
       type="button"
       class="cursor-grab rounded p-0.5 text-dg-muted disabled:cursor-default disabled:opacity-30"
       aria-label={t.dragColumn(label)}
       {disabled}
+      role="button"
+      tabindex="0"
+      aria-disabled={disabled}
+      aria-pressed={isDragging ? 'true' : undefined}
+      aria-roledescription="sortable"
+      aria-describedby={describedBy()}
     >
       <Icon name="grip" />
     </button>

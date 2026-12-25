@@ -116,6 +116,23 @@ test.describe('site shell', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
+  // FEATURE_PARITY §8 "Search metadata": React's side nav filters pages by title and by their nav `keywords`.
+  test('the nav filter matches page titles and keywords', async ({ page }) => {
+    await page.goto('/features/sorting');
+    const navEl = page.getByRole('navigation', { name: 'Documentation' });
+    const filter = navEl.getByRole('searchbox', { name: 'Search documentation' });
+    // "freeze" is only in Pinning's keywords.
+    await filter.fill('freeze');
+    await expect(navEl.getByRole('link')).toHaveText(['Pinning']);
+    // A title match.
+    await filter.fill('tree data');
+    await expect(navEl.getByRole('link', { name: 'Tree Data', exact: true })).toBeVisible();
+    await expect(navEl.getByRole('link', { name: 'Pinning', exact: true })).toHaveCount(0);
+    await filter.fill('');
+    await expect(navEl.getByRole('link', { name: 'Pinning', exact: true })).toBeVisible();
+    await expect(navEl.getByRole('link', { name: 'Sorting', exact: true })).toBeVisible();
+  });
+
   test('has a skip link to the content', async ({ page }) => {
     await page.goto('/features/sorting');
     await page.keyboard.press('Tab');

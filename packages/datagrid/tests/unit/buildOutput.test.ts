@@ -1,6 +1,9 @@
 // @vitest-environment node
 // Checks dist/: run `pnpm build` first (CI builds before testing).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { classSelectors, extractMarkup } from '../../../../scripts/markup-parity.mjs';
 
 const root = new URL('../../', import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
@@ -53,5 +56,21 @@ describe('build output', () => {
   it('declares config as the one bindable prop, so apps type-check bind:config (Q1)', () => {
     const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
     expect(dts).toContain('bindings: "config"');
+  });
+
+  // FEATURE_PARITY §1 `./styles.css`: the stylesheet's `@source` scans the `.svelte` files (React's scans `.tsx`), so
+  // every class the markup uses is compiled into the shipped CSS, not only those in `.ts` files.
+  it('ships a rule for every Tailwind class the markup uses', async () => {
+    const src = fileURLToPath(new URL('src/', root));
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+    const svelteOnly = walk(src).filter((f) => f.endsWith('.svelte'));
+    const markup = await extractMarkup(svelteOnly.map((f) => ({ path: relative(src, f).split('\\').join('/'), text: readFileSync(f, 'utf8') })));
+    const classes = [...new Set(Object.values(markup).flatMap((m) => m.classes))].filter((c) => !c.startsWith('dg-'));
+    expect(classes.length).toBeGreaterThan(150);
+    const selectors = await classSelectors(classes);
+    const css = readFileSync(new URL('dist/styles.css', root), 'utf8');
+    const missing = classes.filter((_, i) => !selectors[i] || !css.includes(selectors[i]!));
+    expect(missing).toEqual([]);
   });
 });

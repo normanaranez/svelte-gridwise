@@ -15,7 +15,32 @@
      initialProps: options,
    });
    return { ...hook, onConfigChange };
-@@ -336,12 +336,14 @@ describe('useGridConfig (controlled)', () => {
+@@ -300,6 +300,24 @@ describe('useGridConfig persistence', () => {
+     expect(result.current.config.density).toBe('comfortable');
+   });
+ 
++  // Svelte-only (Phase 7 audit): React's `useState(!storage)` fixes `hydrated` at mount, so storage added later loads
++  // without reporting "not hydrated" in between.
++  it('storage added after mount loads, and hydrated stays true as React fixes it at mount', async () => {
++    let resolve: (v: string | null) => void = () => undefined;
++    const storage: StorageAdapter = {
++      get: () => new Promise<string | null>((r) => (resolve = r)),
++      set: vi.fn(),
++      remove: vi.fn(),
++    };
++    const { result, rerender } = setup({});
++    expect(result.current.hydrated).toBe(true);
++    rerender({ storage });
++    expect(result.current.hydrated).toBe(true);
++    await act(async () => resolve(JSON.stringify({ density: 'comfortable' })));
++    await waitFor(() => expect(result.current.config.density).toBe('comfortable'));
++    expect(result.current.hydrated).toBe(true);
++  });
++
+   it('hydrates with defaults when the adapter rejects or holds invalid JSON', async () => {
+     const rejecting: StorageAdapter = { get: () => Promise.reject(new Error('x')), set: vi.fn(), remove: vi.fn() };
+     const a = setup({ storage: rejecting });
+@@ -336,12 +354,14 @@ describe('useGridConfig (controlled)', () => {
      const onConfigChange = vi.fn((c: GridConfig) => {
        config = c;
      });

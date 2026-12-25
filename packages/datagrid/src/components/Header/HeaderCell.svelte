@@ -6,6 +6,7 @@
   import type { GridHeader } from '../../types';
   import { useGridUi } from '../GridContext';
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
+  import { useDndDescribedBy } from '../../features/dnd/dndAccessibility';
   import { isSystemColumn } from '../../core/columns';
   import SortIndicator from '../../features/sort/SortIndicator.svelte';
   import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
@@ -72,6 +73,7 @@
     collisionDetector: closestCenter,
     plugins: SORTABLE_PLUGINS,
   });
+  const describedBy = useDndDescribedBy();
   const isDragging = $derived(!!sortable.isDragging);
   const over = $derived(!!sortable.isDropTarget && !isDragging);
 
@@ -93,7 +95,8 @@
   };
   const onkeydown = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
-    // dnd-kit's keyboard sensor owns the keys while a column is picked up (Enter drops it, not sorts).
+    // While the column is dragged (keyboard or pointer) Enter is `sortOnDrop`'s, which has already sorted it once, and a
+    // keyboard drag's other keys are dnd-kit's (it prevents them).
     if (e.defaultPrevented || isDragging) return;
     if (e.key === 'Enter' && canSort) {
       e.preventDefault();
@@ -106,6 +109,19 @@
       menuOpen = true;
     }
   };
+  // React's header handler runs before dnd-kit's document listener, so Enter on a lifted column both sorts it and drops
+  // it (the activator ignores keys mid-drag; Enter is an end key). dnd-kit/dom listens on the document in the capture
+  // phase and prevents the key, so the sort happens in a window capture listener, which runs first (Phase 7 audit M1).
+  const sortOnDrop = (el: HTMLElement) => {
+    const win = el.ownerDocument.defaultView;
+    if (!win) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== el || e.key !== 'Enter' || !isDragging || !canSort) return;
+      column.toggleSorting(undefined, e.shiftKey);
+    };
+    win.addEventListener('keydown', onKey, true);
+    return () => win.removeEventListener('keydown', onKey, true);
+  };
   const oncontextmenu = (e: MouseEvent) => {
     if (isSystem) return;
     e.preventDefault();
@@ -115,9 +131,12 @@
 
 <div
   {@attach !isSystem && sortable.attach}
+  {@attach !isSystem && sortOnDrop}
   role="columnheader"
   tabindex="0"
   aria-roledescription={isSystem ? undefined : 'sortable column header'}
+  aria-describedby={isSystem ? undefined : describedBy()}
+  aria-disabled={isSystem ? undefined : dragDisabled}
   aria-colindex={colIndex}
   aria-colspan={isGroup ? header.colSpan : undefined}
   aria-sort={ariaSort}

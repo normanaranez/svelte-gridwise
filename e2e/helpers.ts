@@ -59,7 +59,7 @@ export async function mockRepoStats(page: Page) {
 }
 
 /**
- * Records every text dnd-kit's live regions (`role="status"`, id `dnd-kit-announcement-…`) show from page load on: a
+ * Records every text the drag contexts' live regions (`role="status"`, id `DndLiveRegion-…`, React's) show from page load on: a
  * region keeps only its latest announcement. Call before `page.goto`; read with `announcements`.
  */
 export async function recordAnnouncements(page: Page) {
@@ -69,7 +69,7 @@ export async function recordAnnouncements(page: Page) {
     new MutationObserver((records) => {
       for (const r of records) {
         const host = r.target.nodeType === Node.TEXT_NODE ? r.target.parentElement : (r.target as Element);
-        const text = host?.id.startsWith('dnd-kit-announcement') ? host.textContent : null;
+        const text = host?.id.startsWith('DndLiveRegion-') ? host.textContent : null;
         if (text && seen.at(-1) !== text) seen.push(text);
       }
     }).observe(document, { subtree: true, childList: true, characterData: true });

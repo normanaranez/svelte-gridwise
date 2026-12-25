@@ -143,6 +143,28 @@ describe('renamed props', () => {
     expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
   });
 
+  // Svelte-only (Phase 7 audit, FEATURE_PARITY "Data modes"): React's default is 10 rows. With R rows rendered, a first
+  // page of R + 10 rows asks for the next one at once and a page of R + 11 doesn't.
+  test('loadMoreThreshold defaults to 10 rows', async () => {
+    const page = (n: number, start: number) => Array.from({ length: n }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
+    const mount = (size: number) => {
+      const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(size, p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + size }));
+      const view = render(DataGrid<Item>, { columns, fetchPage, getRowId: (r: Item) => r.id, height: 300 });
+      return { fetchPage, view };
+    };
+    const probe = mount(500);
+    await waitForDom(() => expect(document.querySelectorAll('[role="row"][data-row-id]').length).toBeGreaterThan(0));
+    const rendered = document.querySelectorAll('[role="row"][data-row-id]').length;
+    probe.view.unmount();
+    const near = mount(rendered + 10);
+    await waitForDom(() => expect(near.fetchPage).toHaveBeenCalledTimes(2));
+    near.view.unmount();
+    const far = mount(rendered + 11);
+    await waitForDom(() => expect(document.querySelectorAll('[role="row"][data-row-id]')).toHaveLength(rendered));
+    await new Promise((r) => setTimeout(r, 100));
+    expect(far.fetchPage).toHaveBeenCalledTimes(1);
+  });
+
   test('loadMoreThreshold asks for the next page earlier', async () => {
     const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
     const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + 60 }));

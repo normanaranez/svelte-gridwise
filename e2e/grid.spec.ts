@@ -266,7 +266,7 @@ test.describe('column drag announcements', () => {
     await page.keyboard.press('Space');
     await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.']);
     await page.keyboard.press('ArrowRight');
-    // Over announcements follow dnd-kit's 500 ms debounce.
+    // Over announcements come at once, as in React (D49).
     await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.', 'Column First name is over Last name.']);
     await page.keyboard.press('Space');
     await expect.poll(() => announcements(page, /column/)).toEqual([
@@ -274,5 +274,56 @@ test.describe('column drag announcements', () => {
       'Column First name is over Last name.',
       'Dropped column First name at Last name.',
     ]);
+  });
+});
+
+// Svelte-only (Phase 7 audit): behaviours React has that its e2e doesn't drive.
+test.describe('column drags across the grid', () => {
+  test('a top-level column dropped on a pinned one moves into that pin zone', async ({ page }) => {
+    const grid = await openExample(page, '/features/pinning', 'Pinning');
+    await expect(grid.locator('.dg-pinned-start [role="columnheader"][data-col-id="email"]')).toHaveCount(0);
+    await drag(page, header(grid, 'email'), header(grid, 'name'), 0.25);
+    await expect(grid.locator('.dg-pinned-start [role="columnheader"][data-col-id="email"]')).toHaveCount(1);
+    await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
+  });
+
+  test('Enter on a picked-up header drops it and sorts it, as in React', async ({ page }) => {
+    const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+    await header(grid, 'firstName').focus();
+    await page.keyboard.press('Space');
+    await expect(header(grid, 'firstName')).toHaveCSS('opacity', '0.5');
+    // No arrow key first: an arrow on a header also runs the grid's cell navigation (React's hotkeys see it before
+    // dnd-kit does, as ours do), which moves focus to a cell, so a later Enter reaches the cell, in React too.
+    await page.keyboard.press('Enter');
+    await expect(header(grid, 'firstName')).toHaveCSS('opacity', '1');
+    await expect(header(grid, 'firstName')).toHaveAttribute('aria-sort', 'ascending');
+    expect((await leafOrder(grid)).slice(0, 2)).toEqual(['firstName', 'lastName']);
+  });
+
+  // Svelte-only (Phase 7 review): the header's own Enter handler and the drop-time sort both ran during a pointer drag,
+  // so the sort flipped twice. React's header handler is the only one, and its pointer sensor ignores Enter.
+  test('Enter during a pointer drag of a header sorts it once', async ({ page }) => {
+    const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+    const first = header(grid, 'firstName');
+    await first.scrollIntoViewIfNeeded();
+    const box = (await first.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2, { steps: 4 });
+    await expect(first).toHaveCSS('opacity', '0.5');
+    await page.keyboard.press('Enter');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(first).toHaveCSS('opacity', '1');
+    await expect(first).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  test('the sidebar column tree reorders columns by pointer drag', async ({ page }) => {
+    const grid = await openExample(page, '/features/sidebar', 'Sidebar');
+    const aside = exampleSection(page, 'Sidebar').getByRole('complementary');
+    // page.mouse works in viewport coordinates, and the sidebar starts below the fold.
+    await aside.scrollIntoViewIfNeeded();
+    await drag(page, aside.getByRole('button', { name: 'Move Email', exact: true }), aside.getByRole('button', { name: 'Move Name', exact: true }), 0.5);
+    await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
   });
 });

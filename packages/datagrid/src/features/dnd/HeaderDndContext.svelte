@@ -6,6 +6,8 @@
   import { onDestroy, type Snippet } from 'svelte';
   import { DragDropProvider, DragOverlay, KeyboardSensor, PointerSensor } from '@dnd-kit/svelte';
   import { Accessibility, DragDropManager, PointerActivationConstraints, defaultPreset, type DragEndEvent, type DragStartEvent } from '@dnd-kit/dom';
+  import { DndAnnouncer, setDndDescribedBy } from './dndAccessibility';
+  import DndLiveRegion from './DndLiveRegion.svelte';
   import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
   import { getDragData, type DropRect } from './columnDrag';
 
@@ -47,13 +49,20 @@
     return !!da && !!db && da.parentId === db.parentId;
   };
 
-  // dnd-kit/dom fires the header's dragover onto itself in the same tick as dragstart, and its live region writes only
-  // the latest announcement a frame later: "is over <itself>" would replace "Picked up" unheard (React's @dnd-kit/core
-  // announces both). So that first self-over isn't announced; coming back to it later is (D49, as GroupPanel).
+  // React's accessibility with `container: portal` (dndAccessibility.ts): instructions and live region in the grid.
+  const uid = $props.id();
+  const describedById = `DndDescribedBy-${uid}`;
+  setDndDescribedBy(() => describedById);
+  let announcement = $state('');
+
+  // dnd-kit/dom fires the header's dragover onto itself in the same tick as dragstart, so "is over <itself>" would
+  // replace "Picked up" before the live region updated (React's @dnd-kit/core announces both, in separate renders).
+  // So that first self-over isn't announced; coming back to it later is (D49, as GroupPanel).
   let leftHome = false;
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
-    Accessibility.configure({
+    DndAnnouncer.configure({
+      announce: (text: string) => (announcement = text),
       announcements: {
         dragstart: ({ operation }: OperationEvent) => {
           leftHome = false;
@@ -75,10 +84,6 @@
           if (canceled) return `Moving column ${name} was cancelled.`;
           return operation.target ? `Dropped column ${name} at ${label(operation.target.id)}.` : `Drop cancelled.`;
         },
-      },
-      screenReaderInstructions: {
-        draggable:
-          'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.',
       },
     }),
   ];
@@ -106,6 +111,12 @@
 
 <DragDropProvider {manager} {sensors} {plugins} {modifiers} {onDragStart} {onDragEnd}>
   {@render children()}
+  <DndLiveRegion
+    {describedById}
+    liveRegionId="DndLiveRegion-{uid}"
+    instructions="To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel."
+    {announcement}
+  />
   <DragOverlay dropAnimation={null}>
     {#if activeId}
       <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{getLabel(activeId)}</div>

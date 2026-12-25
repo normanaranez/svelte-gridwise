@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,4 +148,46 @@ test('the user git config cannot change the comparison (external diff tool)', ()
     encoding: 'utf8',
   });
   expect(r.status).toBe(1);
+});
+
+// The markup recording (scripts/markup-parity.mjs): React's class tokens and data attributes by folder, re-extracted
+// from React at the pin.
+describe('the markup recording', () => {
+  const component = 'export const Chip = () => <span data-dg-chip="" className="dg-chip flex text-dg-muted">x</span>;\n';
+  beforeEach(() => {
+    put(react, 'packages/datagrid/src/features/chip/Chip.tsx', component);
+    pin = commitReact();
+    manifest({ 'src/a.ts': 'same' }, { markup: 'scripts/react-markup.json' });
+  });
+  const recorded = () => JSON.parse(readFileSync(join(svelte, 'scripts/react-markup.json'), 'utf8'));
+
+  test('--write records React\'s class tokens and data attributes by folder, at the pin', () => {
+    expect(run('--write').code).toBe(0);
+    expect(recorded()).toEqual({
+      react: pin.slice(0, 7),
+      folders: {
+        '.': { classes: [], data: [] },
+        'features/chip': { classes: ['dg-chip', 'flex', 'text-dg-muted'], data: ['data-dg-chip'] },
+      },
+    });
+    expect(run().code).toBe(0);
+  });
+
+  test('a missing recording fails', () => {
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('scripts/react-markup.json: missing');
+  });
+
+  test('a recording React no longer matches fails and names the folder and the tokens', () => {
+    run('--write');
+    put(react, 'packages/datagrid/src/features/chip/Chip.tsx', component.replace('text-dg-muted', 'text-dg-accent'));
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'restyle');
+    pin = git('rev-parse', 'HEAD');
+    manifest({ 'src/a.ts': 'same' }, { markup: 'scripts/react-markup.json' });
+    put(svelte, 'scripts/react-markup.json', JSON.stringify({ ...recorded(), react: pin.slice(0, 7) }, null, 2) + '\n');
+    const out = run();
+    expect(out.code).toBe(1);
+    expect(out.out).toContain('features/chip classes: React has ["text-dg-accent"], the recording ["text-dg-muted"]');
+  });
 });

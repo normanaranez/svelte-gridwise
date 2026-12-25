@@ -153,7 +153,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   server (there is no scroll element), as in React.
 - **D14 — dnd-kit** *(decided 2026-12-22, gated by the Phase 1 spike)*: start from Vue's `HeaderDndContext.vue`, `GroupPanel.vue`,
   `GroupChip.vue` and `SidebarTree.vue`. `PointerSensor` with a 6 px distance constraint, the keyboard plugin (Space
-  lifts; Enter keeps sorting), axis locks from `@dnd-kit/abstract/modifiers`, sibling-only drops through `accept` and
+  lifts; Enter keeps sorting, and on a lifted header both sorts and drops, as React's handler runs before dnd-kit's
+  document listener; dnd-kit/dom listens in the capture phase, so the header sorts from a window capture listener,
+  Phase 7 audit M1, `ColumnDrag.test.ts` and `e2e/grid.spec.ts` 'Enter on a picked-up header…'), axis locks from `@dnd-kit/abstract/modifiers`, sibling-only drops through `accept` and
   `closestCenter`, announcements. `OptimisticSortingPlugin` stays off: `@dnd-kit/svelte` 0.5.4 already leaves it out
   of the sortable defaults, and the spike showed that with it on, the DOM order diverges from Svelte's state mid-drag.
   **Verified in Phase 1**, with one fix: `DragDropProvider` starts with dnd-kit's default sensors and applies its
@@ -162,12 +164,20 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   resets a given manager to dnd-kit's defaults when the props are missing, which hits headers registered later (a
   column shown after mount). The provider never destroys a manager it was given, so the grid destroys it on unmount.
   All three are pinned in `tests/contracts/dnd.test.ts`.
-  dnd-kit sets `aria-roledescription`, `aria-describedby`, `aria-grabbed` and `aria-disabled` on the client only,
-  while React's `useSortable` puts them in the server HTML. Phase 4 renders them in markup so SSR matches React.
-  **Live region (Phase 4):** React hands dnd-kit `container={portal}`; `@dnd-kit/dom` 0.5.4's `Accessibility` plugin
-  has no container option, so its live region and instructions go to `document.body`, and it debounces drag-over
-  announcements by 500 ms where React's are immediate. The announcement and instruction texts are React's. Vue has the
-  same limits.
+  **Accessibility (Phase 7 audit, replacing Phase 4's note):** `@dnd-kit/dom` 0.5.4's `Accessibility` plugin can't
+  give React's result. It has a `debounce` option, but no container (it appends its instructions and live region to
+  `document.body`), and it writes `aria-roledescription="draggable"`, `aria-grabbed` and an always-present
+  `aria-pressed` on every handle. React hands dnd-kit `container: portal` and gets `useSortable`'s attributes. So the
+  three drag contexts (headers, sidebar tree, group chips) leave that plugin out and use `features/dnd/
+  dndAccessibility.ts` instead. `DndAnnouncer` is a `Plugin` that turns drag events into announcements.
+  `DndLiveRegion.svelte` renders React's `HiddenText` (`DndDescribedBy-…`, `display: none`) and `LiveRegion`
+  (`DndLiveRegion-…`, `role="status"`, `aria-live="assertive"`, `aria-atomic`) into the grid's portal. Each
+  announcement shows as it is made, with no debounce. The sortables render React's attributes in their markup:
+  `aria-describedby`; `aria-disabled`; `aria-roledescription` ("sortable column header", the chip's locale text, and
+  `useSortable`'s default "sortable" on the sidebar grip, which also gets `role="button"` and `tabindex="0"`); and on
+  `role="button"` handles, `aria-pressed="true"` only while dragged. They never get `aria-grabbed`.
+  `DndAccessibility.test.ts` pins this, and the e2e records announcements from `DndLiveRegion-…`. The announcement and
+  instruction texts are React's. Vue still has dnd-kit/dom's limits.
 - **D15 — Row data** *(decided 2026-12-22, user)*: rows are held in `$state.raw` and reach TanStack and callbacks as the app's own
   objects; nothing deep-proxies or mutates them. The grid updates when `data` is a new array, as in React. In-place
   changes to a `$state` array are not picked up (Q3).
@@ -598,16 +608,17 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `e2e/grid.spec.ts`. Locale keys React never renders stay unrendered: `toggleSidebar` (the deprecated toolbar
   toggle), `apply`, `reset`, `alignment` and `edit`.
 - **D49 — Phase 6: a group chip or column isn't announced as over its own place right after the lift** *(Phase 6,
-  2026-12-25)*: `@dnd-kit/dom` fires a chip's `dragover` onto itself in the same tick as `dragstart`, and its
-  `Accessibility` live region writes only the latest announcement, a frame later, so "Row group X moved to position n
-  of m" (where it already was) replaced "Picked up row group X." before a screen reader could read it; found by the
-  grouping e2e. React's `@dnd-kit/core` sets the two in separate renders, so its live region shows both. `GroupPanel`
-  returns no announcement for that first self-over (once the chip has been over another chip or outside the panel,
-  coming back is announced; `e2e/grouping.spec.ts` 'a chip dragged out of the panel and back…'), so the lift is heard; the cost is React's redundant "moved to" its own position. dnd-kit/dom also
-  debounces move and over announcements by 500 ms (React's are immediate), so "Release to remove row group X." is
-  heard once the pointer rests outside the panel. The column headers (`HeaderDndContext`) had the same loss ("Column X
-  is over X." replaced "Picked up column X.") and take the same fix. Tested in `I18n.test.ts`, `ColumnDrag.test.ts`,
-  `e2e/grouping.spec.ts` and `e2e/grid.spec.ts`.
+  2026-12-25; updated by the Phase 7 audit)*: `@dnd-kit/dom` fires a chip's `dragover` onto itself in the same tick as
+  `dragstart`. A live region shows only the last text written before the next update, so "Row group X moved to
+  position n of m" (where it already was) replaced "Picked up row group X." before a screen reader could read it. The
+  grouping e2e found it. React's `@dnd-kit/core` sets the two in separate renders, so its live region shows both.
+  `GroupPanel` returns no announcement for that first self-over, so the lift is heard. Once the chip has been over
+  another chip or outside the panel, coming back is announced (`e2e/grouping.spec.ts` 'a chip dragged out of the panel
+  and back…'). The cost is React's redundant "moved to" its own position. The column headers (`HeaderDndContext`) had
+  the same loss ("Column X is over X." replaced "Picked up column X.") and take the same fix. The 500 ms debounce of
+  move and over announcements that dnd-kit/dom's own plugin added is gone with that plugin (D14): announcements are
+  immediate, as React's are (`DndAccessibility.test.ts` 'a move over another column is announced at once'). Tested in
+  `I18n.test.ts`, `ColumnDrag.test.ts`, `e2e/grouping.spec.ts` and `e2e/grid.spec.ts`.
 
 - **D50 — Phase 6: size budgets, the bench, the reproduction template** *(Phase 6, 2026-12-25)*:
   - **Budgets** follow React's rule ("raise only by the measured amount, rounded up to the next whole kB, plus 1 kB";
@@ -634,6 +645,33 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     that wiring.
   - **CHANGELOG:** `.changeset/config.json` is React's (`@changesets/changelog-github` with this repo), so
     `packages/datagrid/CHANGELOG.md` gets the same PR, commit and author links React's has.
+
+- **D51 — Phase 7: sortables don't slide aside while dragging; the group chip a chip is over shows a ring** *(Phase 7
+  audit M3, 2026-12-25)*: React's `useSortable` with a sorting strategy (`rectSortingStrategy` for the group chips,
+  `horizontalListSortingStrategy` for each run of sibling headers, `verticalListSortingStrategy` in the sidebar tree)
+  translates the other items so the dragged one's future place opens up, and drops on the item under it. The port
+  can't do that with `@dnd-kit/dom` 0.5.4 without the plugin D14 keeps off. Its `OptimisticSortingPlugin` moves the
+  DOM nodes Svelte owns (Vue's lesson). Doing the strategy by hand (a `transform` per item from the rects at drag
+  start) fails on the library: a droppable's shape is measured with `new DOMRectangle(element)`, which follows CSS
+  transforms (only `ignoreTransforms` or a projected transform undo them; `Droppable` passes neither), and
+  `SortableKeyboardPlugin` re-measures the current rects on every key. So an item that slid aside takes its drop
+  target with it: the target under the pointer changes, the items slide back, and the target flips again. React
+  avoids that because `@dnd-kit/core` measures droppables without transforms (`getTransformAgnosticClientRect`), and
+  `@dnd-kit/dom` has no such option for droppables. So the order changes on drop, as D14 says, and the drop target
+  is marked instead. Headers use React's own marker: React's `HeaderCell` paints the accent bar and the hover colour
+  on the target, `over`, besides sliding. The sidebar tree uses React's `ring-1 ring-dg-accent`, painted on `isOver`
+  in React as well. The group chips use `ring-2 ring-dg-accent`, which React doesn't have, because React marks
+  nothing on a chip except by sliding. That ring is the one class difference `markupParity.test.ts` allows
+  (`features/grouping`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
+
+- **D52 — Phase 7: views wait for their stored list before saving, also when `storage` comes after mount** *(Phase 7
+  audit, 2026-12-25)*: React's `useViews` starts `loaded` as `useRef(!storage)`. A grid mounted without storage and
+  given one later is therefore "loaded" before its load runs, and a view saved meanwhile writes the in-memory list over
+  the stored one (an async adapter leaves that window open). The port's `loaded` starts false and only the load sets
+  it, so writes wait for the stored list. Matching React here would mean losing the user's stored views, so the
+  difference stays. The config's `hydrated` flag, which has no such cost, now matches React: it is fixed at its first
+  read (React's `useState(!storage)`), so storage added later loads without reporting "not hydrated"
+  (`useGridConfig.test.ts` 'storage added after mount loads, and hydrated stays true…').
 
 ## Phase 1 spike results (2026-12-22)
 

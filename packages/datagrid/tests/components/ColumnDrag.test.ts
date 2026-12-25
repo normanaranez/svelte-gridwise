@@ -73,10 +73,10 @@ describe('column drag on the grid headers', () => {
       { accessorKey: 'lastName', header: 'Last name' },
     ];
     render(DataGrid<Person>, { columns, data: makePeople(3), getRowId });
-    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('[id^="DndLiveRegion-"]')).not.toBeNull());
     const seen: string[] = [];
     const observer = new MutationObserver(() => {
-      for (const el of document.querySelectorAll('[id^="dnd-kit-announcement"]')) if (el.textContent) seen.push(el.textContent);
+      for (const el of document.querySelectorAll('[id^="DndLiveRegion-"]')) if (el.textContent) seen.push(el.textContent);
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
     const first = header(/^First name/);
@@ -102,6 +102,24 @@ describe('column drag on the grid headers', () => {
     await fireEvent.keyDown(first, { key: 'Enter', code: 'Enter' });
     await settle();
     expect(first.style.opacity).toBe('1');
+    expect(first).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  // React (`HeaderCell.tsx`): the header's own keydown runs before dnd-kit's document listener, so Enter on a lifted
+  // column sorts it (the activator does nothing mid-drag) and dnd-kit then drops it (Enter is an end key). Phase 7
+  // audit M1.
+  it('Enter on a picked-up header drops it and sorts it, as in React', async () => {
+    const columns: GridColumnDef<Person>[] = [
+      { accessorKey: 'firstName', header: 'First name' },
+      { accessorKey: 'lastName', header: 'Last name' },
+    ];
+    render(DataGrid<Person>, { columns, data: makePeople(3), getRowId });
+    const first = header(/^First name/);
+    first.focus();
+    await fireEvent.keyDown(first, { key: ' ', code: 'Space' });
+    await waitFor(() => expect(first.style.opacity).toBe('0.5'));
+    await fireEvent.keyDown(first, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(first.style.opacity).toBe('1'));
     expect(first).toHaveAttribute('aria-sort', 'ascending');
   });
 

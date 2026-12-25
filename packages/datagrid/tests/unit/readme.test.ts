@@ -107,7 +107,23 @@ describe('README', () => {
   it('heads the browser-test limit by what is still untested, not "few browser tests" (Phase 6 ported every React e2e spec)', () => {
     const limits = section('Known limits');
     expect(limits).not.toMatch(/Few browser/);
-    expect(limits).toMatch(/\*\*Sidebar column pointer drags aren't browser-tested yet\.\*\*/);
+    // Phase 7: the sidebar tree's pointer drag has its e2e (`e2e/grid.spec.ts`), so it is no longer a limit.
+    expect(limits).not.toMatch(/Sidebar column pointer drags aren't browser-tested/);
+  });
+
+  it('drops the early-release framing and the open parity checks once every library parity row is done (Phase 7)', () => {
+    const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
+    const library = parity.slice(parity.indexOf('\n## 1. '), parity.indexOf('\n## 8. '));
+    expect(library.split('\n').filter((l) => l.startsWith('|') && /☐|◐/.test(l))).toEqual([]);
+    const intro = readme.slice(0, readme.indexOf('\n## '));
+    expect(intro).not.toMatch(/early release/i);
+    expect(intro).not.toContain('not every detail of the parity is tested');
+    expect(intro).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
+    expect(section('Known limits')).not.toMatch(/parity checks are still open/);
+  });
+
+  it('names what still differs from React in Known limits: dragged items do not slide aside (D51)', () => {
+    expect(section('Known limits')).toMatch(/\*\*Dragged items don't slide aside\.\*\*/);
   });
 
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {

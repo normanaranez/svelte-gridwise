@@ -255,6 +255,19 @@ describe('row drag preview', () => {
     expect(document.body.style.cursor).toBe('');
   });
 
+  // Svelte-only (Phase 7 audit, FEATURE_PARITY "Portals"): React portals the preview into the grid's portal element.
+  test('the preview renders in the grid portal element, inside the root', async () => {
+    renderGrid();
+    await fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    await fireEvent.mouseMove(document, { clientX: 50, clientY: 60 });
+    const root = document.querySelector<HTMLElement>('.dg-root')!;
+    const preview = document.querySelector<HTMLElement>('[data-dg-drag-preview]')!;
+    expect(root.contains(preview)).toBe(true);
+    const holder = [...root.children].find((c) => c.contains(preview))!;
+    expect(holder.querySelector('[role="row"]')).toBeNull();
+    await fireEvent.mouseUp(document, { clientX: 50, clientY: 60 });
+  });
+
   test('the preview is hidden from screen readers (announcements cover the keyboard)', async () => {
     renderGrid();
     await fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });

@@ -144,7 +144,7 @@ test.describe('group chip announcements', () => {
     await page.keyboard.press('Space');
     await expect.poll(() => announced(page)).toEqual(['Picked up row group Country.']);
     await page.keyboard.press('ArrowLeft');
-    // Moves are announced after dnd-kit's 500 ms debounce.
+    // Moves are announced as they happen, as in React (D49).
     await expect.poll(() => announced(page)).toEqual(['Picked up row group Country.', 'Row group Country moved to position 1 of 2.']);
     await page.keyboard.press('Space');
     await expect.poll(() => announced(page)).toEqual([
@@ -163,7 +163,7 @@ test.describe('group chip announcements', () => {
     await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2, { steps: 3 });
     await expect.poll(() => announced(page)).toEqual(['Picked up row group Department.']);
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
-    // Held outside: the announcement follows dnd-kit's 500 ms debounce of drag moves.
+    // Held outside: announced as soon as the chip leaves the panel, as in React (D49).
     await expect.poll(() => announced(page)).toEqual(['Picked up row group Department.', 'Release to remove row group Department.']);
     await page.mouse.up();
     await expect.poll(() => announced(page)).toEqual([

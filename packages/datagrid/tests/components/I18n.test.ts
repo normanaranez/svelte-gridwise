@@ -283,13 +283,17 @@ describe('every locale group renders from the locale', () => {
     await lift();
     await key('Escape');
     await waitFor(() => expect(announced.seen.has('groupChipCancelled')).toBe(true));
-    await waitFor(() => expect(handle()).toHaveAttribute('aria-pressed', 'false'));
+    // React's useSortable: aria-pressed only while dragged. It goes as the drag ends, a little before dnd-kit is ready
+    // for the next lift (its own aria-pressed="false" came a frame later), so let it settle.
+    await waitFor(() => expect(handle()).not.toHaveAttribute('aria-pressed'));
+    await frame();
+    await frame();
     await lift();
     for (let i = 0; i < 12; i++) {
       await key('ArrowRight');
       await frame();
     }
-    // Moves are announced after dnd-kit's 500 ms debounce.
+    // Moves are announced as they happen (React's live region; dnd-kit/dom's own debounced them 500 ms, D49).
     await waitFor(() => expect(announced.seen.has('groupChipMoved')).toBe(true), { timeout: 2000 });
     await key('Escape');
     announced.stop();
@@ -317,8 +321,8 @@ describe('every locale group renders from the locale', () => {
     });
     renderGrid({ initialConfig: { grouping: ['city', 'lastName'] }, showGroupPanel: true });
     const handle = () => document.querySelector<HTMLElement>('[data-dg-group-chip="city"] [aria-roledescription]')!;
-    // Let dnd-kit create its live region (a frame after the chips register) before the lift.
-    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).not.toBeNull());
+    // The chips' live region (DndLiveRegion, in the grid portal once it exists).
+    await waitFor(() => expect(document.querySelector('[id^="DndLiveRegion-"]')).not.toBeNull());
     const announced = recordAnnouncements();
     handle().focus();
     await fireEvent.keyDown(handle(), { key: ' ', code: 'Space' });

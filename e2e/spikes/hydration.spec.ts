@@ -18,12 +18,16 @@ const INPUT_VALUE = /(<input\b[^>]*?) value="[^"]*"/g;
 // ExampleFrame marks itself ready once the site's settings have started, after mount (it hides examples on a dark page
 // until then, app.css); the provider's theme on the grid is compared as it is.
 const FRAME_READY = / data-theme-ready="[^"]*"/g;
+// The drag contexts' instructions and live region go into the grid's portal element after mount, as React's
+// `@dnd-kit/core` renders its `Accessibility` only once mounted (D14), so the server never sends them.
+const DND_ACCESSIBILITY = /<div[^>]* id="Dnd(DescribedBy|LiveRegion)-[^"]*"[^>]*>[^<]*<\/div>/g;
 const normalize = (html: string) =>
   html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(DND_CLIENT_ATTRS, '')
     .replace(INPUT_VALUE, '$1')
     .replace(FRAME_READY, '')
+    .replace(DND_ACCESSIBILITY, '')
     .replace(/>\s+</g, '><')
     .trim();
 

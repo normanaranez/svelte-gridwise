@@ -132,7 +132,8 @@ describe('select all across pages', () => {
     });
     await waitFor(() => expect(row('1')).toBeTruthy());
     await fireEvent.click(allBox());
-    const offer = screen.getByRole('status');
+    // Not by bare role: the drag contexts' live regions are `role="status"` too (inherited lesson, as React's).
+    const offer = screen.getByRole('button', { name: 'Select all 100 rows' }).closest<HTMLElement>('[role="status"]')!;
     // Every loaded row is ticked (jsdom may load a second page; the count is whatever is loaded).
     const loaded = component.getSelectedRows().length;
     expect(loaded).toBeGreaterThan(0);

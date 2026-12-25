@@ -11,9 +11,10 @@ It is the Svelte edition of [`@gridwise/react`](https://github.com/normanaranez/
 features, options and look, written as idiomatic Svelte 5: runes, snippets, callback props and `bind:this` for the
 grid's methods.
 
-> **Status: early release (0.x).** Every feature of `@gridwise/react` is implemented in this release, though not every
-> detail of the parity is tested yet; [Known limits](#known-limits) lists the parity checks still open, what is still
-> to be checked in a real browser and the performance budgets still to come. Until 1.0.0, a minor release may change the API; every change is in the
+> **Status:** every feature of `@gridwise/react` is implemented and tested; the
+> [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) names the
+> test behind each row, and [Known limits](#known-limits) lists what still differs. Until 1.0.0, a minor release may
+> change the API; every change is in the
 > [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md).
 >
 > The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) has a page for every feature, with
@@ -182,20 +183,19 @@ Nothing right now: everything that was listed here has landed. New work is track
 
 ## Known limits
 
-- **Sidebar column pointer drags aren't browser-tested yet.** They are tested with the keyboard only. Everything
-  else is tested in a simulated DOM (jsdom). In a real browser, a basic grid's hydration is checked, every page
-  of the docs site is loaded with its live examples (no console errors, axe passing in light and dark), and keyboard
-  navigation through a large virtualized grid, the shortcuts dialog, right-to-left layouts (arrow keys, pinned
-  columns, resizing) and the grid's ARIA are tested, and so are sorting, column drags (pointer and keyboard),
-  resizing, pinning, cell editing, copy and paste, the cell menu, the fill handle, column colours, `fitColumns`, row
-  grouping (headers dropped on the group panel, chips dragged by pointer and keyboard, with their announcements),
+- **Dragged items don't slide aside.** While a column header, a sidebar column or a group chip is dragged, the others
+  stay put and a marker shows where it will land; React's grid slides them aside to make room. `@dnd-kit/dom`
+  measures drop targets where they are drawn, so moving them mid-drag would move the targets too (D51 in
+  [DECISIONS](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/DECISIONS.md)).
+- **Tested in jsdom and in a real browser.** Everything is tested in a simulated DOM (jsdom). In a real browser, a
+  basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
+  errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
+  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, and so are
+  sorting, column drags (pointer and keyboard, across pinned zones and in the sidebar column tree), resizing,
+  pinning, cell editing, copy and paste, the cell menu, the fill handle, column colours, `fitColumns`, row grouping
+  (headers dropped on the group panel, chips dragged by pointer and keyboard, with their announcements),
   master-detail, pagination, pinned rows, row drag, tree data and the views panel, and each of the six theme presets
   is compared with screenshots in light and dark.
-- **Some parity checks are still open.** A few rows of the
-  [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) aren't
-  covered by tests yet: that every class string and `data-dg-*` attribute matches the React grid's, that server data
-  sorts and filters on the server by default, and the skeleton rows shown while more rows load. The features work;
-  these are the checks that they match React exactly.
 
 ## Other GridWise packages
 

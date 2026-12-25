@@ -120,7 +120,10 @@ describe('deprecated toolbarControls.sidebarToggle', () => {
     renderGrid({ toolbarControls: { sidebarToggle: false } });
     const calls = warn.mock.calls.filter((c) => String(c[0]).includes('sidebarToggle'));
     expect(calls).toHaveLength(1);
-    expect(String(calls[0]![0])).toMatch(/^\[svelte-gridwise\]/);
+    // React's text (`DataGrid.tsx`), with this library's prefix (D17). Phase 7 audit M4.
+    expect(String(calls[0]![0])).toBe(
+      '[svelte-gridwise] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use ref.openSidebar() for your own control.',
+    );
     warn.mockRestore();
   });
 });

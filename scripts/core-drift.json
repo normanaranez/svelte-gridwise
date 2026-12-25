@@ -1,5 +1,6 @@
 {
   "react": "aed373c",
+  "markup": "scripts/react-markup.json",
   "substitutions": [
     [
       "@tanstack/react-table",
