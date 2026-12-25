@@ -66,6 +66,20 @@
     }),
   ];
 
+  const instructions = {
+    get draggable() {
+      return t.groupChipInstructions;
+    },
+  };
+  // dnd-kit writes the instructions once, into the element the chips' aria-describedby names; React re-renders them
+  // when the locale changes, so update that element in place.
+  $effect(() => {
+    const text = t.groupChipInstructions;
+    const id = el?.querySelector('[aria-describedby]')?.getAttribute('aria-describedby');
+    const hidden = id ? document.getElementById(id) : null;
+    if (hidden && hidden.textContent !== text) hidden.textContent = text;
+  });
+
   type OperationEvent = { operation: Operation };
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
@@ -82,8 +96,8 @@
           return operation.target ? t.groupChipDropped(name, position(operation.target.id), grouping.length) : t.groupChipCancelled(name);
         },
       },
-      // svelte-ignore state_referenced_locally
-      screenReaderInstructions: { draggable: grid.locale.groupChipInstructions },
+      // A getter: dnd-kit reads it when it (re)creates its hidden description, which may be after a locale change.
+      screenReaderInstructions: instructions,
     }),
   ];
 
