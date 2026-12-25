@@ -97,6 +97,13 @@ describe('README', () => {
     expect(limits).not.toMatch(/the fill handle with\s+simulated pointer events/);
   });
 
+  it('no longer lists what the Phase 6 feature e2e checks as open: chip and row pointer drags, sticky scroll padding', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toMatch(/Pointer dragging of group-panel chips/);
+    expect(limits).not.toMatch(/row drag with simulated pointer/);
+    expect(limits).not.toContain('the scroll padding under sticky rows');
+  });
+
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
     const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
     // Sections 1–7 are the library itself (exports, API, locale, styling, hotkeys, behaviours).

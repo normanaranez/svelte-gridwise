@@ -1,9 +1,9 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { drag, exampleSection, header, leafOrder, openExample } from './helpers';
+import { announcements, drag, exampleSection, header, leafOrder, openExample, recordAnnouncements } from './helpers';
 
 // Twin of React's e2e/grid.spec.ts (all 17 tests, same names and assertions), plus Svelte-only RTL checks jsdom can't
 // make (tests/components/Rtl.test.ts covers the logic): arrow keys moving real focus across the screen, a resize drag
-// in RTL, and the column virtualizer scrolling to the start side.
+// in RTL, and the column virtualizer scrolling to the start side; and the column drag announcements a screen reader hears.
 
 const box = async (l: Locator) => (await l.boundingBox())!;
 const cell = (grid: Locator, row: number, col: string) => grid.locator(`[role="row"][aria-rowindex="${row}"] [role="gridcell"][data-col-id="${col}"]`);
@@ -255,5 +255,24 @@ test.describe('RTL in a real browser', () => {
     await page.mouse.move(h.x + h.width / 2 - 60, h.y + h.height / 2, { steps: 5 });
     await page.mouse.up();
     await expect.poll(async () => Math.round((await box(target)).width - before)).toBe(60);
+  });
+});
+
+test.describe('column drag announcements', () => {
+  test('a keyboard move announces the pick-up, the column it is over and the drop', async ({ page }) => {
+    await recordAnnouncements(page);
+    const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+    await header(grid, 'firstName').focus();
+    await page.keyboard.press('Space');
+    await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.']);
+    await page.keyboard.press('ArrowRight');
+    // Over announcements follow dnd-kit's 500 ms debounce.
+    await expect.poll(() => announcements(page, /column/)).toEqual(['Picked up column First name.', 'Column First name is over Last name.']);
+    await page.keyboard.press('Space');
+    await expect.poll(() => announcements(page, /column/)).toEqual([
+      'Picked up column First name.',
+      'Column First name is over Last name.',
+      'Dropped column First name at Last name.',
+    ]);
   });
 });

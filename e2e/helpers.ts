@@ -57,3 +57,26 @@ export async function mockRepoStats(page: Page) {
   await page.route('https://api.npmjs.org/**', (route) => route.fulfill({ json: { downloads: 10 } }));
   await page.route('https://api.github.com/**', (route) => route.fulfill({ json: { stargazers_count: 3 } }));
 }
+
+/**
+ * Records every text dnd-kit's live regions (`role="status"`, id `dnd-kit-announcement-…`) show from page load on: a
+ * region keeps only its latest announcement. Call before `page.goto`; read with `announcements`.
+ */
+export async function recordAnnouncements(page: Page) {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __dgAnnounced: string[] }).__dgAnnounced = seen;
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const host = r.target.nodeType === Node.TEXT_NODE ? r.target.parentElement : (r.target as Element);
+        const text = host?.id.startsWith('dnd-kit-announcement') ? host.textContent : null;
+        if (text && seen.at(-1) !== text) seen.push(text);
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+}
+
+/** The announcements `recordAnnouncements` saw so far that match `about`, in order. */
+export function announcements(page: Page, about: RegExp): Promise<string[]> {
+  return page.evaluate((source) => (window as unknown as { __dgAnnounced: string[] }).__dgAnnounced.filter((a) => new RegExp(source, 'i').test(a)), about.source);
+}

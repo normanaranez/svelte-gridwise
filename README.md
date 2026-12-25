@@ -187,14 +187,15 @@ Nothing right now: everything that was listed here has landed. New work is track
   errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
   dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, and so are
   sorting, column drags (pointer and keyboard), resizing, pinning, cell editing, copy and paste, the cell menu, the
-  fill handle, column colours and `fitColumns`. Pointer dragging of group-panel chips, sidebar columns and rows isn't
-  tested there yet: chips and sidebar columns are tested with the keyboard only, row drag with simulated pointer
-  events and the keyboard.
+  fill handle, column colours, `fitColumns`, row grouping (headers dropped on the group panel, chips dragged by
+  pointer and keyboard, with their announcements), master-detail, pagination, pinned rows, row drag, tree data and
+  the views panel. Pointer dragging of sidebar columns isn't tested there yet: they are tested with the keyboard
+  only.
 - **Some parity checks are still open.** A few rows of the
   [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) aren't
   covered by tests yet: that every class string and `data-dg-*` attribute matches the React grid's, that server data
-  sorts and filters on the server by default, and, in a real browser, the scroll padding under sticky rows. The
-  features work; these are the checks that they match React exactly.
+  sorts and filters on the server by default, and the skeleton rows shown while more rows load. The features work;
+  these are the checks that they match React exactly.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to
   come.
 
