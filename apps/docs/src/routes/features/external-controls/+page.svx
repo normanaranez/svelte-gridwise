@@ -1,7 +1,6 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import Kbd from '#lib/Kbd.svelte';
-  import Soon from '#lib/Soon.svelte';
   import { href } from '#lib/href.ts';
 </script>
 
@@ -18,11 +17,8 @@ Everything the built-in toolbar and sidebar do can be called from your own contr
 | Saved views | `grid.views`: `state.views`, `activeView`, `modified`, `apply(id)`, `saveAsNew(name)`, `saveActive()`, `rename(id, name)`, `duplicate(id)`, `remove(id)`, `setDefault(id)`, `clearActive()` |
 | Undo, redo | `grid.undo()`, `grid.redo()`, `grid.canUndo()`, `grid.canRedo()` |
 | Export | `grid.exportData({ format: 'csv' \| 'xlsx' })` |
+| Keyboard shortcuts | `grid.openShortcuts()` |
 | Density | `grid.setConfig({ density: 'compact' })` |
-
-<Soon react="features/external-controls">
-  <p>Keyboard shortcuts: <code>grid.openShortcuts()</code> opens the shortcuts dialog in the React grid. In the Svelte grid the dialog is coming soon; until then the method does nothing and warns once in development, so the example has no Shortcuts button.</p>
-</Soon>
 
 ```svelte
 <script lang="ts">

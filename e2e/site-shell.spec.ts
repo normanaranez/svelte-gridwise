@@ -2,17 +2,16 @@ import { expect, test } from '@playwright/test';
 import { startDocsServer } from '../apps/docs/scripts/server.mjs';
 import { siteDescription, siteTitle } from '../apps/docs/src/nav';
 
-// Step B site shell: coming-soon pages, the sitemap, the nav's Soon badge, the theme toggle and the skip link.
-const REACT_HOTKEYS = 'https://normanaranez.github.io/react-gridwise/hotkeys';
+// Step B site shell: page statuses, the sitemap, the nav's Soon badge, the theme toggle and the skip link. No page is
+// coming soon since Hotkeys landed (Step C group 16); featureStatus.test covers the mechanism with a sample.
 
 test.describe('site shell', () => {
-  test('a coming-soon page is noindex, links React and fakes no grid', async ({ page }) => {
+  test('the Hotkeys page is ready: indexable, with a live example and no coming-soon notice', async ({ page }) => {
     await page.goto('/hotkeys');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hotkeys');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-    const react = page.getByRole('link', { name: 'See it in the React docs', exact: true });
-    await expect(react).toHaveAttribute('href', REACT_HOTKEYS);
-    await expect(page.locator('[role="grid"], [role="treegrid"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'See it in the React docs', exact: true })).toHaveCount(0);
+    await expect(page.locator('[role="grid"], [role="treegrid"]')).toHaveCount(1);
   });
 
   test('a ready page is indexable', async ({ page }) => {
@@ -31,18 +30,19 @@ test.describe('site shell', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The fast, flexible Svelte data grid');
   });
 
-  test('the sitemap lists the 45 ready pages and nothing else', async ({ request }) => {
+  test('the sitemap lists all 46 pages, Hotkeys included, and no spike', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
-    expect(locs).toHaveLength(45);
-    expect(locs.filter((l) => l.includes('/hotkeys') || l.includes('/spikes'))).toEqual([]);
+    expect(locs).toHaveLength(46);
+    expect(locs.filter((l) => l.endsWith('/hotkeys'))).toHaveLength(1);
+    expect(locs.filter((l) => l.includes('/spikes'))).toEqual([]);
   });
 
-  test('the docs nav badges Hotkeys, and only Hotkeys, as Soon', async ({ page }) => {
+  test('the docs nav badges no page as Soon', async ({ page }) => {
     await page.goto('/features/sorting');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
-    await expect(nav.getByText('Soon', { exact: true })).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: /^Hotkeys/ }).getByText('Soon', { exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /^Hotkeys/ })).toBeVisible();
+    await expect(nav.getByText('Soon', { exact: true })).toHaveCount(0);
   });
 
   test('the theme toggle switches the page theme and remembers it', async ({ page }) => {

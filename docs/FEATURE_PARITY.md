@@ -602,7 +602,7 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (plain moves: `PublicProps.test.ts`; expands tree rows: `TreeData.test.ts`; group rows: `RowGrouping.test.ts`, `ServerGrouping.test.ts`; RTL mirroring with group 15) |
 | `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`PublicProps.test.ts` (range)) |
 | `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: the range grows with Shift+ArrowDown) |
-| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (the range: `PublicProps.test.ts`; RTL mirroring with hotkeys and accessibility, Step C) |
+| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (the range: `PublicProps.test.ts`; RTL mirroring with group 15) |
 | `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight) |
 | `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
 | `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
@@ -757,7 +757,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/grouping/toggleGroup.ts` | `src/features/grouping/toggleGroup.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done (copied, drift-checked; `RowGrouping.test.ts`, `ServerGrouping.test.ts`) |
 | `src/features/grouping/useRowGrouping.ts` | `src/features/grouping/useRowGrouping.ts` | copy, adapter import only (drift `same` with substitution) | ☑ done (copied, drift-checked; `RowGrouping.test.ts`, `ServerGrouping.test.ts`) |
 | `src/features/grouping/useServerGroups.ts` | `src/features/grouping/useServerGroups.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done (`ServerGrouping.test.ts` 36/36) |
-| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | plain `.ts` (D22): `defaultHotkeys`, `resolveHotkeys`, types since Phase 2 (drift `patch`); the attachment in Phase 4 | ◐ in progress (registration ported in group 8 as two attachments, D36; drift patch rewritten; per-action twins with 16) |
+| `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | plain `.ts` (D22): `defaultHotkeys`, `resolveHotkeys`, types since Phase 2 (drift `patch`); the attachment in Phase 4 | ☑ done + tested (registration ported in group 8 as two attachments, D36; drift patch rewritten; every action's default key, `bindings` override, `null` and `enabled: false`: `Hotkeys.test.ts`, group 16) |
 | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` | plain `.ts` (D22): `mergeLocale` since Phase 2; context helpers (`setContext`/`getContext`, D6) in Phase 4 | ☑ done + tested (`misc.test.ts` (mergeLocale); the `locale` prop: `ServerGrouping.test.ts`, `CellEditing.test.ts`) |
 | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/infinite/useInfiniteRows.ts` | `src/features/infinite/useInfiniteRows.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (useInfiniteRows twin) |
@@ -925,7 +925,7 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 | `/contributing` | Contributing & Support | `apps/docs/src/pages/contributing.mdx` | `apps/docs/src/routes/contributing/+page.svx` | — | — | ☑ done + tested |
 | `/getting-started` | Getting Started | `apps/docs/src/pages/getting-started.mdx` | `apps/docs/src/routes/getting-started/+page.svx` | BasicGrid, GridSize | — | ☑ done + tested |
 | `/headless` | Headless | `apps/docs/src/pages/headless.mdx` | `apps/docs/src/routes/headless/+page.svx` | Headless | 2 | ☑ done + tested |
-| `/hotkeys` | Hotkeys | `apps/docs/src/pages/hotkeys.mdx` | `apps/docs/src/routes/hotkeys/+page.svx` | — (Hotkeys waits for Step C) | — | ◐ coming soon: a `ComingSoon` page (noindex, out of the sitemap, links React's page; `site-shell.spec` pins it), full page with the shortcuts dialog (D43, D44) |
+| `/hotkeys` | Hotkeys | `apps/docs/src/pages/hotkeys.mdx` | `apps/docs/src/routes/hotkeys/+page.svx` | Hotkeys | 1 | ☑ done + tested (ready since Step C group 16; `site-shell.spec` pins it indexable with a live grid and in the sitemap; the table adds React's missing Alt+Enter row, D44) |
 | `/` | Overview | `apps/docs/src/pages/index.mdx` | `apps/docs/src/routes/+page.svelte` (+ `src/components/{landing,overview}/`) | — | — | ☑ done + tested |
 | `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☑ done + tested |
 | `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☑ done + tested |
@@ -970,10 +970,9 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 
 Notes on ready pages:
 
-- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): the shortcuts dialog on Toolbar
-  (`toolbarControls.shortcuts`), External Controls and Ref methods (`openShortcuts`), Props (`toolbarControls.shortcuts`,
-  `hotkeys.bindings.help`), Theming (`DataGridThemeProvider`, "For the whole app") and Config Persistence
-  (`bind:config`). The props and ref tables badge the unfinished members `Soon`.
+- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Theming (`DataGridThemeProvider`, "For
+  the whole app") and Config Persistence (`bind:config`). The props and ref tables badge unfinished members `Soon`
+  (none since the shortcuts dialog landed). No page is soon since Hotkeys landed (Step C group 16).
 - Deliberate differences, each in D44: the overview's comparison table has no MUI X column (a React-only grid); the
   Svelte Query example is `InfiniteSvelteQuery`; the Getting Started "Next.js and SSR" section is "SvelteKit and SSR";
   React's package-history paragraphs (renames, "removed in 1.0") and its "Advanced · Phase 2" heading badges are
@@ -1017,7 +1016,7 @@ support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical cop
 | `GroupedColumns.tsx` | `GroupedColumns.svelte` | `/features/grouped-columns` | ☑ done + tested |
 | `HeaderMenu.tsx` | `HeaderMenu.svelte` | `/features/header-menu` | ☑ done + tested |
 | `Headless.tsx` | `Headless.svelte` | `/headless` | ☑ done + tested |
-| `Hotkeys.tsx` | `Hotkeys.svelte` | `/hotkeys` | ☐ todo: waits for the hotkeys page and the shortcuts dialog (Step C); the page is a `ComingSoon` page until then (D44) |
+| `Hotkeys.tsx` | `Hotkeys.svelte` | `/hotkeys` | ☑ done + tested |
 | `I18nRtl.tsx` | `I18nRtl.svelte` | `/features/i18n-rtl` | ☑ done + tested |
 | `InfiniteReactQuery.tsx` | `InfiniteSvelteQuery.svelte` | `/features/infinite-scroll` | ☑ done + tested (renamed for Svelte Query, as Vue's `InfiniteVueQuery` and D1; D44) |
 | `InfiniteScroll.tsx` | `InfiniteScroll.svelte` | `/features/infinite-scroll` | ☑ done + tested |
@@ -1131,7 +1130,7 @@ pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 40
 | --- | --- | --- | --- |
 | `/<slug>` served with 200 and no trailing slash, base `/svelte-gridwise/` | `seo-pages.ts` writes `<slug>.html` | SvelteKit `trailingSlash: 'never'` writes `<slug>.html` (D3); `site.spec` crawls the public build under the base | ☑ done + tested |
 | `sitemap.xml`, noindex `404.html`, canonical + Open Graph per page | `seo-pages.ts` | prerendered `sitemap.xml/+server.ts` (ready pages only), adapter-static `fallback: '404.html'`, `<svelte:head>` from `nav.ts` | ☑ done + tested |
-| Coming-soon pages: noindex, out of the sitemap, React's page linked as React | — (Svelte-only) | `src/lib/ComingSoon.svelte`, status from `src/featureStatus.ts` (D44) | ☑ done + tested |
+| Coming-soon pages: noindex, out of the sitemap, React's page linked as React | — (Svelte-only) | `src/lib/ComingSoon.svelte`, status from `src/featureStatus.ts` (D44) | ☑ done + tested (statuses from a list: `featureStatus.test.ts`, with a sample since no page is soon; noindex and the sitemap follow `statusOf`, checked on every page by `site.spec`. `ComingSoon.svelte` itself was pinned by `site-shell.spec` on `/hotkeys` until group 16 and has no live page now) |
 | Soon badges (sidebar, props/ref tables) and `<Soon>` callouts in ready pages | — (Svelte-only) | `src/lib/Soon.svelte`, `SideNav.svelte`, `apiSoon.ts`; `featureStatus.test.ts` scans every ready page (D44) | ☑ done + tested |
 | Spike pages kept out of the public site, their tests still run | — | `src/routes/spikes/` built only with `VITE_DOCS_SPIKES=1` (D44) | ☑ done + tested |
 | Framework switcher with Svelte added | `brand/frameworks.ts` (React, Vue) | `src/lib/frameworks.ts` has `svelte`; no switcher in the header yet; patches for the React, Vue and Angular repos wait for the site to go public | ☐ todo (D44) |

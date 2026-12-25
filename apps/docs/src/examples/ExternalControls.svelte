@@ -13,8 +13,7 @@
     { tab: 'views', label: 'Views' },
   ];
 
-  // The grid shows no toolbar and no sidebar buttons: every control here is the app's own, calling the grid
-  // (bind:this). The keyboard shortcuts dialog (`openShortcuts`) is coming soon to the Svelte grid.
+  // The grid shows no toolbar and no sidebar buttons: every control here is the app's own, calling the grid (bind:this).
   let grid: DataGridRef<Person> | undefined = $state();
   // What the controls show, copied from the grid whenever the layout or the views change.
   let controls = $state({ canUndo: false, canRedo: false, views: [] as GridView[], activeViewId: '' });
@@ -68,6 +67,7 @@
       }}>Save view</button
     >
     <button type="button" class={btn} onclick={() => void grid?.exportData({ format: 'csv' })}>Export CSV</button>
+    <button type="button" class={btn} onclick={() => grid?.openShortcuts()}>Shortcuts</button>
   </div>
   <DataGrid
     bind:this={grid}

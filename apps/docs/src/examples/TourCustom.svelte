@@ -32,8 +32,7 @@
   const divider = 'hidden h-6 w-px bg-line sm:block';
 
   // The grid's own toolbar and sidebar buttons are hidden: everything above the grid is the app's own design,
-  // and each control calls the grid through bind:this (setSearch, openSidebar, undo, setConfig, exportData).
-  // The keyboard shortcuts dialog (`openShortcuts`) is coming soon to the Svelte grid, so there is no Shortcuts button.
+  // and each control calls the grid through bind:this (setSearch, openSidebar, undo, setConfig, exportData, openShortcuts).
   let grid: DataGridRef<Person> | undefined = $state();
   let controls = $state({ canUndo: false, canRedo: false, sidebarOpen: false, density: 'standard' as Density });
   // The panel last opened from here, so its button shows as pressed while the sidebar is open.
@@ -100,6 +99,7 @@
     <div class="ml-auto flex items-center gap-2">
       <span aria-live="polite" class="text-xs text-fg-muted">{selected ? `${selected} selected` : ''}</span>
       <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'csv', fileName: 'employees' })}>Export CSV</button>
+      <button type="button" class={button} onclick={() => grid?.openShortcuts()}>Shortcuts</button>
     </div>
   </div>
   <DataGrid

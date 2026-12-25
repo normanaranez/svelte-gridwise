@@ -54,9 +54,16 @@ describe('README', () => {
     expect(section('Install')).toContain(`Svelte ${min} or newer`);
   });
 
-  it('says plainly that keyboard navigation is not finished while the keyboard and accessibility pass is coming', () => {
-    expect(section('Coming soon')).toContain('**Keyboard and accessibility pass:**');
-    expect(section('Known limits')).toContain("Keyboard navigation and accessibility aren't finished");
+  it('lists the keyboard and accessibility pass as done: not coming, not a known limit', () => {
+    expect(section('Coming soon')).not.toContain('Keyboard and accessibility pass');
+    expect(section('Known limits')).not.toContain("Keyboard navigation and accessibility aren't finished");
+    expect(section('Available now')).toContain('Hotkeys');
+  });
+
+  it('gives no finished name as an example of the coming-soon warning', () => {
+    // The status note once quoted `openShortcuts`' warning; the shortcuts dialog has landed.
+    const intro = readme.slice(0, readme.indexOf('\n## '));
+    for (const name of ['openShortcuts', 'toolbarControls.shortcuts', 'hotkeys.bindings.help']) expect(intro, name).not.toContain(name);
   });
 
   it('lists the shortcuts dialog as available now', () => {

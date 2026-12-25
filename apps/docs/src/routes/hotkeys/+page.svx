@@ -1,11 +1,44 @@
 <script lang="ts">
-  import ComingSoon from '#lib/ComingSoon.svelte';
+  import Example from '#lib/Example.svelte';
   import Kbd from '#lib/Kbd.svelte';
+  import PropsTable from '#lib/PropsTable.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Hotkeys
 
-Shortcuts work while the grid has focus. `Mod` is <Kbd>⌘</Kbd> on macOS and <Kbd>Ctrl</Kbd> elsewhere. The shortcuts
-dialog (<Kbd>?</Kbd> inside the grid) and this page's full list of shortcuts and how to rebind them are still to come.
+Shortcuts work while the grid has focus. Press <Kbd>?</Kbd> inside the grid to see them all. `Mod` is <Kbd>⌘</Kbd> on macOS and <Kbd>Ctrl</Kbd> elsewhere.
 
-<ComingSoon slug="hotkeys" />
+| Action | Default |
+| --- | --- |
+| Move focus | arrow keys, Home, End, Page Up, Page Down |
+| Extend range | Shift + arrows |
+| Copy | Mod+C |
+| Paste (editable columns) | Mod+V |
+| Clear cells (editable columns) | Delete (Backspace with a range) |
+| Fill down (`fillHandle`) | Mod+D |
+| Select all | Mod+A |
+| Toggle row selection | Space |
+| Search | Mod+F |
+| Open column filter | Alt+↓ |
+| Sort | Enter (Shift+Enter adds) |
+| Header menu | Shift+F10 |
+| Align left / center / right | Mod+Shift+L / C / R |
+| Cycle pinning | Mod+Shift+P |
+| Toggle sidebar | Mod+B |
+| Undo / redo | Mod+Z / Mod+Shift+Z |
+| Export | Mod+E |
+| Open or close a detail panel, group or tree row | Alt+Enter |
+| Shortcuts help | ? (Shift+/) |
+
+With `rowDrag`, a row's grip (reach it with <Kbd>Shift+Tab</Kbd> from a cell) takes <Kbd>Space</Kbd> to pick the row up, <Kbd>↑</Kbd> <Kbd>↓</Kbd> to move it, <Kbd>Space</Kbd> to drop and <Kbd>Escape</Kbd> to cancel. See <a href={href('features/row-drag')}>Row Drag</a>.
+
+On editable cells, a few keys are fixed: <Kbd>Enter</Kbd> or <Kbd>F2</Kbd> starts editing (or just start typing), <Kbd>Enter</Kbd> saves and moves down, <Kbd>Tab</Kbd> saves and edits the next cell, and <Kbd>Escape</Kbd> cancels. See <a href={href('advanced/cell-editing')}>Cell Editing</a>.
+
+`paste` can only be turned off (`paste: null`): pasting uses the browser's own paste event, so it follows the browser's shortcut.
+
+Rebind any action, or pass `null` to turn it off:
+
+<Example name="Hotkeys" />
+
+<PropsTable of="HotkeysOptions" />

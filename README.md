@@ -12,9 +12,8 @@ features, options and look, written as idiomatic Svelte 5: runes, snippets, call
 grid's methods.
 
 > **Status: early release (0.x).** Most of the grid is here and tested; the features under
-> [Coming soon](#coming-soon) are not finished yet. Using one of them does nothing except log a warning in
-> development, such as `[svelte-gridwise] "openShortcuts" is coming soon and has no effect yet.` Until 1.0.0, a minor
-> release may change the API; every change is in the
+> [Coming soon](#coming-soon) are not in it yet. Until 1.0.0, a minor release may change the API; every change is in
+> the
 > [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md).
 >
 > The [Svelte documentation site](https://normanaranez.github.io/svelte-gridwise/) has a page for every feature, with
@@ -161,18 +160,18 @@ Each of these is covered by the package's tests:
 - **Theming:** CSS-variable tokens, light and dark mode, three densities, and presets matching Material, Ant Design,
   Bootstrap, Chakra and shadcn/ui.
 - **International:** every text translatable through `locale`, and right-to-left layouts with `dir="rtl"`.
-- **Keyboard:** arrow keys and Shift+arrows for ranges (left-to-right layouts), Enter/F2 and typing to edit, Escape,
-  Space to select a row, Alt+Enter to open a detail panel, Mod+Z to undo, Delete to clear, configurable `hotkeys`
-  (see the limits below), and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
+- **Keyboard and accessibility:** full keyboard use: arrow keys, Home, End, PageUp, PageDown, Mod+Home and Mod+End
+  (Shift+arrows extend a range), Enter/F2 and typing to edit, every default shortcut (copy, paste, select all, search,
+  filter, alignment, pinning, the sidebar, undo/redo, export, fill down, detail panels), each one rebindable or off
+  through `hotkeys`, and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
+  ARIA `grid`/`treegrid` roles with row and column counts, sort and selection states, and screen-reader
+  announcements. See the [Hotkeys docs](https://normanaranez.github.io/svelte-gridwise/hotkeys).
 - **Headless:** `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection, clipboard, export and
   storage helpers without any markup.
 - **SSR:** renders on the server and hydrates in SvelteKit.
 
 ## Coming soon
 
-- **Keyboard and accessibility pass:** every default shortcut and the navigation keys verified, screen-reader checks
-  in a real browser, and the Hotkeys docs page.
-  ([React docs](https://normanaranez.github.io/react-gridwise/hotkeys))
 - **`DataGridThemeProvider`**, to set the theme, colour mode and density for every grid inside it. For now, pass
   `theme`, `colorMode` and `initialConfig.density` to each grid.
   ([React docs](https://normanaranez.github.io/react-gridwise/theming))
@@ -180,13 +179,12 @@ Each of these is covered by the package's tests:
 
 ## Known limits
 
-- **Keyboard navigation and accessibility aren't finished.** The keys listed above work and are tested. Home, End,
-  PageUp, PageDown, Mod+Home, Mod+End and the shortcuts for copy, select all, search, alignment, pinning, the sidebar,
-  redo and export are implemented but not yet verified, nor are arrow keys in right-to-left layouts or Alt+Enter on
-  group and tree rows. A full keyboard and screen-reader pass is coming next.
+- **Arrow keys in right-to-left layouts aren't verified yet.** They are implemented as in `@gridwise/react` (left and
+  right swap); their tests come with the theming and internationalization work.
 - **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
-  basic grid's hydration is checked and every page of the docs site is loaded with its live examples (no console
-  errors, axe passing in light and dark), but dragging, scrolling and keyboard use aren't tested there yet. Dragging
+  basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
+  errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
+  dialog and the grid's ARIA are tested, but dragging isn't tested there yet. Dragging
   columns, group-panel chips and sidebar columns is tested with the keyboard only; row drag and the fill handle with
   simulated pointer events and the keyboard.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to

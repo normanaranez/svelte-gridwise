@@ -2,7 +2,7 @@
 // with the library's unfinished list and with the README's "Coming soon" list (CLAUDE.md rule 14).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { COMING_SOON, type ComingSoonEntry } from '../../../packages/datagrid/src/core/comingSoon';
-import { featureStatus, reactUrl, soonParts, statusOf } from '../src/featureStatus';
+import { featureStatus, reactUrl, soonParts, statusesFor, statusOf } from '../src/featureStatus';
 import { pages } from '../src/nav';
 import { examplesIn, siblingsIn } from './exampleRefs';
 
@@ -98,10 +98,22 @@ describe('featureStatus', () => {
     expect(Object.keys(featureStatus).sort()).toEqual(pages.map((p) => p.slug).sort());
   });
 
-  it('marks Hotkeys coming soon while the README lists the keyboard and accessibility pass as coming', () => {
-    expect(readmeItems).toContain('Keyboard and accessibility pass');
-    expect(soonParts['Keyboard and accessibility pass']).toBe('hotkeys');
-    expect(statusOf('hotkeys')).toBe('soon');
+  it('marks Hotkeys ready now that the keyboard and accessibility pass has landed', () => {
+    expect(readmeItems).not.toContain('Keyboard and accessibility pass');
+    expect(soonParts).not.toHaveProperty('Keyboard and accessibility pass');
+    expect(statusOf('hotkeys')).toBe('ready');
+  });
+
+  it('has no soon page: what is still coming sits in <Soon> callouts on ready pages', () => {
+    expect(Object.values(featureStatus)).not.toContain('soon');
+  });
+
+  it('marks a listed page soon and every other page ready', () => {
+    // The page list the mechanism reads, with the last soon page as a sample.
+    const sample = statusesFor(['hotkeys']);
+    expect(sample.hotkeys).toBe('soon');
+    expect(Object.keys(sample).sort()).toEqual(pages.map((p) => p.slug).sort());
+    expect(Object.entries(sample).filter(([, s]) => s === 'soon')).toEqual([['hotkeys', 'soon']]);
   });
 
   it('keeps the shortcuts dialog off the unfinished list: it has landed', () => {
@@ -110,7 +122,7 @@ describe('featureStatus', () => {
   });
 
   it('places every README "Coming soon" item on a page: a soon page, or a ready page that says it is coming', () => {
-    expect(readmeItems).toEqual(['Keyboard and accessibility pass', 'DataGridThemeProvider', 'bind:config']);
+    expect(readmeItems).toEqual(['DataGridThemeProvider', 'bind:config']);
     for (const item of readmeItems) {
       const slug = soonParts[item];
       expect(slug, item).toBeDefined();
