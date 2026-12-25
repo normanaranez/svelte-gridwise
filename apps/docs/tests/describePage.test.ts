@@ -9,6 +9,10 @@ describe('describePage', () => {
     expect(describePage('features/sorting', 'fallback')).toMatch(/^Click a header \(or press Enter on it\) to sort ascending/);
   });
 
+  it("describes Getting Started by its own requirements, not the other frameworks' packages", () => {
+    expect(describePage('getting-started', 'fallback')).toMatch(/^Svelte 5\.56 or newer is required/);
+  });
+
   it('skips the script block, headings, examples and imports', () => {
     const source = '<script lang="ts">\n  import A from "a";\n\n  const x = 1;\n</script>\n\n# Title\n\n<Example name="X" />\n\nThe `fetchPage` prop, with **bold** and a [link](/x).';
     expect(describeSource(source, 'fallback')).toBe('The fetchPage prop, with bold and a link.');

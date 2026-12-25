@@ -84,7 +84,7 @@
   // dnd-kit/dom fires the chip's dragover onto itself in the same tick as dragstart, and its live region writes only the
   // latest announcement, a frame later: "Moved to position n" (where it already is) would replace "Picked up" unheard.
   // React's @dnd-kit/core announces the two in separate renders. So the chip being over its own place right after the
-  // lift isn't announced; once it has been over another chip, coming back is.
+  // lift isn't announced; once it has been over another chip or outside the panel, coming back is.
   let leftHome = false;
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
@@ -97,7 +97,11 @@
         dragmove: ({ operation }: OperationEvent) => (isOutside(operation) ? t.groupChipOutside(label(operation.source?.id)) : undefined),
         dragover: ({ operation }: OperationEvent) => {
           const { source, target } = operation;
-          if (!target) return undefined;
+          // Leaving the panel counts as leaving its place, so coming back to it is announced.
+          if (!target) {
+            leftHome = true;
+            return undefined;
+          }
           if (!leftHome && target.id === source?.id) return undefined;
           leftHome = true;
           return t.groupChipMoved(label(source?.id), position(target.id), grouping.length);

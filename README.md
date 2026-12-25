@@ -182,15 +182,15 @@ Nothing right now: everything that was listed here has landed. New work is track
 
 ## Known limits
 
-- **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
-  basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
-  errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
-  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, and so are
-  sorting, column drags (pointer and keyboard), resizing, pinning, cell editing, copy and paste, the cell menu, the
-  fill handle, column colours, `fitColumns`, row grouping (headers dropped on the group panel, chips dragged by
-  pointer and keyboard, with their announcements), master-detail, pagination, pinned rows, row drag, tree data and
-  the views panel, and each of the six theme presets is compared with screenshots in light and dark. Pointer
-  dragging of sidebar columns isn't tested there yet: they are tested with the keyboard only.
+- **Sidebar column pointer drags aren't browser-tested yet.** They are tested with the keyboard only. Everything
+  else is tested in a simulated DOM (jsdom). In a real browser, a basic grid's hydration is checked, every page
+  of the docs site is loaded with its live examples (no console errors, axe passing in light and dark), and keyboard
+  navigation through a large virtualized grid, the shortcuts dialog, right-to-left layouts (arrow keys, pinned
+  columns, resizing) and the grid's ARIA are tested, and so are sorting, column drags (pointer and keyboard),
+  resizing, pinning, cell editing, copy and paste, the cell menu, the fill handle, column colours, `fitColumns`, row
+  grouping (headers dropped on the group panel, chips dragged by pointer and keyboard, with their announcements),
+  master-detail, pagination, pinned rows, row drag, tree data and the views panel, and each of the six theme presets
+  is compared with screenshots in light and dark.
 - **Some parity checks are still open.** A few rows of the
   [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) aren't
   covered by tests yet: that every class string and `data-dg-*` attribute matches the React grid's, that server data

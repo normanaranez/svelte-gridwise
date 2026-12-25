@@ -80,13 +80,17 @@ describe('column drag on the grid headers', () => {
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
     const first = header(/^First name/);
-    first.focus();
-    await fireEvent.keyDown(first, { key: ' ', code: 'Space' });
-    await waitFor(() => expect(first.style.opacity).toBe('0.5'));
-    await settle();
-    observer.disconnect();
-    await fireEvent.keyDown(first, { key: 'Escape', code: 'Escape' });
-    vi.restoreAllMocks();
+    try {
+      first.focus();
+      await fireEvent.keyDown(first, { key: ' ', code: 'Space' });
+      await waitFor(() => expect(first.style.opacity).toBe('0.5'));
+      await settle();
+    } finally {
+      // Restore even when the lift times out, so one failure doesn't spill into the next tests.
+      observer.disconnect();
+      await fireEvent.keyDown(first, { key: 'Escape', code: 'Escape' });
+      vi.restoreAllMocks();
+    }
     expect(seen).toContain('Picked up column First name.');
   });
 

@@ -104,6 +104,12 @@ describe('README', () => {
     expect(limits).not.toContain('the scroll padding under sticky rows');
   });
 
+  it('heads the browser-test limit by what is still untested, not "few browser tests" (Phase 6 ported every React e2e spec)', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toMatch(/Few browser/);
+    expect(limits).toMatch(/\*\*Sidebar column pointer drags aren't browser-tested yet\.\*\*/);
+  });
+
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
     const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
     // Sections 1–7 are the library itself (exports, API, locale, styling, hotkeys, behaviours).

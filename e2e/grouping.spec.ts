@@ -173,4 +173,26 @@ test.describe('group chip announcements', () => {
     ]);
     await expect(bar.locator('[data-dg-group-chip]')).toHaveCount(1);
   });
+
+  test('a chip dragged out of the panel and back to its own place announces its position again', async ({ page }) => {
+    const { bar, grid } = await panel(page);
+    const from = (await bar.getByRole('button', { name: 'Department', exact: true }).boundingBox())!;
+    const to = (await grid.locator('[role="row"]').nth(4).boundingBox())!;
+    const home = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    await page.mouse.move(home.x, home.y);
+    await page.mouse.down();
+    await page.mouse.move(home.x + 10, home.y, { steps: 3 });
+    await expect.poll(() => announced(page)).toEqual(['Picked up row group Department.']);
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+    await expect.poll(() => announced(page)).toEqual(['Picked up row group Department.', 'Release to remove row group Department.']);
+    await page.mouse.move(home.x, home.y, { steps: 12 });
+    // Back in place: the last thing heard must not still be "Release to remove".
+    await expect.poll(() => announced(page)).toEqual([
+      'Picked up row group Department.',
+      'Release to remove row group Department.',
+      'Row group Department moved to position 1 of 2.',
+    ]);
+    await page.mouse.up();
+    await expect(bar.locator('[data-dg-group-chip]')).toHaveCount(2);
+  });
 });

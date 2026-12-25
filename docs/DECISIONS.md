@@ -602,8 +602,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `Accessibility` live region writes only the latest announcement, a frame later, so "Row group X moved to position n
   of m" (where it already was) replaced "Picked up row group X." before a screen reader could read it; found by the
   grouping e2e. React's `@dnd-kit/core` sets the two in separate renders, so its live region shows both. `GroupPanel`
-  returns no announcement for that first self-over (once the chip has been over another chip, coming back is
-  announced), so the lift is heard; the cost is React's redundant "moved to" its own position. dnd-kit/dom also
+  returns no announcement for that first self-over (once the chip has been over another chip or outside the panel,
+  coming back is announced; `e2e/grouping.spec.ts` 'a chip dragged out of the panel and back…'), so the lift is heard; the cost is React's redundant "moved to" its own position. dnd-kit/dom also
   debounces move and over announcements by 500 ms (React's are immediate), so "Release to remove row group X." is
   heard once the pointer rests outside the panel. The column headers (`HeaderDndContext`) had the same loss ("Column X
   is over X." replaced "Picked up column X.") and take the same fix. Tested in `I18n.test.ts`, `ColumnDrag.test.ts`,
