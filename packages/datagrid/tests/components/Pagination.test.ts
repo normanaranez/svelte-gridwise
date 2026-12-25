@@ -7,6 +7,7 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, createDataGrid, type DataGridInstance, type DataGridProps, type FetchPageParams, type FetchPageResult, type GridColumnDef, type UseDataGridOptions } from '../../src';
 import { act, renderHook } from '../renderHook.svelte';
+import { resetWarnings } from '../../src/core/warnOnce';
 
 interface Item {
   id: string;
@@ -106,6 +107,23 @@ describe('pagination: client data', () => {
     });
     expect(grid().pagination).toBeNull();
     expect(warn.mock.calls.filter((c) => String(c[0]).includes('pagination'))).toHaveLength(1);
+  });
+});
+
+// Svelte-only (Phase 7 audit, FEATURE_PARITY "Dev warnings"): the same warning for the other mode that keeps infinite
+// scroll.
+describe('pagination with dataSource', () => {
+  it('is ignored and warns once', () => {
+    resetWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { grid } = renderHeadless({
+      pagination: true,
+      data: undefined,
+      dataSource: { rows: items, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined },
+    });
+    expect(grid().pagination).toBeNull();
+    expect(grid().rows).toHaveLength(60);
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('`pagination` is ignored with `fetchGroups` or `dataSource`'))).toHaveLength(1);
   });
 });
 

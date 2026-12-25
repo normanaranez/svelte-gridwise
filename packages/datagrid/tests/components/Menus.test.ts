@@ -160,3 +160,75 @@ describe('cell menu keys and focus', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });
+
+// Phase 7 audit (S2, FEATURE_PARITY §7 "Header menu" and "Portals"): React's `HeaderMenu.tsx` items that only show with
+// grouping or tree data, and the menus' place in the grid's portal element.
+describe('header menu items that depend on the grid', () => {
+  it('with the group panel, "Group by this column" groups by the column and then reads "Ungroup"', async () => {
+    const onConfigChange = vi.fn();
+    renderGrid({ showGroupPanel: true, onConfigChange });
+    await fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Group by this column' }));
+    expect(onConfigChange).toHaveBeenLastCalledWith(expect.objectContaining({ grouping: ['name'] }), expect.anything());
+    await fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Ungroup' }));
+    expect(onConfigChange).toHaveBeenLastCalledWith(expect.objectContaining({ grouping: [] }), expect.anything());
+  });
+
+  it('without the group panel there is no "Group by" item', async () => {
+    renderGrid();
+    await fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    expect(names()).not.toContain('Group by this column');
+  });
+
+  it("the tree column's menu has Expand all and Collapse all, which open and close the tree", async () => {
+    interface Node {
+      id: string;
+      path: string[];
+    }
+    const nodes: Node[] = [
+      { id: 'cv', path: ['Documents', 'cv.pdf'] },
+      { id: 'cat', path: ['Pictures', 'cat.png'] },
+    ];
+    render(DataGrid<Node>, {
+      columns: [{ id: 'id', accessorFn: (r: Node) => r.id, header: 'Id' }],
+      data: nodes,
+      getRowId: (r: Node) => r.id,
+      height: 400,
+      treeData: { getDataPath: (r: Node) => r.path },
+    });
+    const leafRows = () => document.querySelectorAll('[role="row"][data-row-id="cv"], [role="row"][data-row-id="cat"]').length;
+    expect(leafRows()).toBe(0);
+    await fireEvent.click(within(document.querySelector<HTMLElement>('[role="columnheader"][data-col-id="dg-tree"]')!).getByRole('button', { name: /column menu/ }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Expand all' }));
+    expect(leafRows()).toBe(2);
+    await fireEvent.click(within(document.querySelector<HTMLElement>('[role="columnheader"][data-col-id="dg-tree"]')!).getByRole('button', { name: /column menu/ }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Collapse all' }));
+    expect(leafRows()).toBe(0);
+    // Only the tree column has them.
+    await fireEvent.click(within(document.querySelector<HTMLElement>('[role="columnheader"][data-col-id="id"]')!).getByRole('button', { name: /column menu/ }));
+    expect(names()).not.toContain('Expand all');
+  });
+});
+
+describe('menus render in the grid portal', () => {
+  it("the header menu and the cell menu open inside the grid root's portal element, after the grid's own content", async () => {
+    renderGrid({ cellContextMenu: true });
+    const root = document.querySelector<HTMLElement>('.dg-root')!;
+    await fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    const headerMenu = screen.getByRole('menu');
+    expect(root.contains(headerMenu)).toBe(true);
+    // Not inside the header it belongs to (it would be clipped there), but in the portal element.
+    expect(header('Name').contains(headerMenu)).toBe(false);
+    // The root's child holding it is the portal element: it holds no grid content.
+    const holder = [...root.children].find((c) => c.contains(headerMenu))!;
+    expect(holder.querySelector('[role="columnheader"], [role="row"]')).toBeNull();
+    await fireEvent.keyDown(headerMenu, { key: 'Escape' });
+    const cell = document.querySelector<HTMLElement>('[role="gridcell"][data-col-id="name"]')!;
+    await fireEvent.contextMenu(cell);
+    const cellMenu = screen.getByRole('menu');
+    expect(root.contains(cellMenu)).toBe(true);
+    expect(cell.closest('[role="row"]')!.contains(cellMenu)).toBe(false);
+    expect([...root.children].find((c) => c.contains(cellMenu))).toBe(holder);
+  });
+});

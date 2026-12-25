@@ -635,6 +635,24 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   - **CHANGELOG:** `.changeset/config.json` is React's (`@changesets/changelog-github` with this repo), so
     `packages/datagrid/CHANGELOG.md` gets the same PR, commit and author links React's has.
 
+- **D51 — Phase 7: sortables don't slide aside while dragging; the group chip a chip is over shows a ring** *(Phase 7
+  audit M3, 2026-12-25)*: React's `useSortable` with a sorting strategy (`rectSortingStrategy` for the group chips,
+  `horizontalListSortingStrategy` for each run of sibling headers, `verticalListSortingStrategy` in the sidebar tree)
+  translates the other items so the dragged one's future place opens up, and drops on the item under it. The port
+  can't do that with `@dnd-kit/dom` 0.5.4 without the plugin D14 keeps off. Its `OptimisticSortingPlugin` moves the
+  DOM nodes Svelte owns (Vue's lesson). Doing the strategy by hand (a `transform` per item from the rects at drag
+  start) fails on the library: a droppable's shape is measured with `new DOMRectangle(element)`, which follows CSS
+  transforms (only `ignoreTransforms` or a projected transform undo them; `Droppable` passes neither), and
+  `SortableKeyboardPlugin` re-measures the current rects on every key. So an item that slid aside takes its drop
+  target with it: the target under the pointer changes, the items slide back, and the target flips again. React
+  avoids that because `@dnd-kit/core` measures droppables without transforms (`getTransformAgnosticClientRect`), and
+  `@dnd-kit/dom` has no such option for droppables. So the order changes on drop, as D14 says, and the drop target
+  is marked instead. Headers use React's own marker: React's `HeaderCell` paints the accent bar and the hover colour
+  on the target, `over`, besides sliding. The sidebar tree uses React's `ring-1 ring-dg-accent`, painted on `isOver`
+  in React as well. The group chips use `ring-2 ring-dg-accent`, which React doesn't have, because React marks
+  nothing on a chip except by sliding. That ring is the one class difference `markupParity.test.ts` allows
+  (`features/grouping`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

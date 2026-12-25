@@ -48,3 +48,11 @@ test('config is bindable, and its bound type is the config prop type (Q1)', () =
   expectTypeOf<Bindings>().toEqualTypeOf<'config'>();
   expectTypeOf<P['config']>().toEqualTypeOf<GridConfigInput | undefined>();
 });
+
+// FEATURE_PARITY §5.3 (Q6): React's <DataGrid> takes no className/style; the root is styled through `classNames.root`.
+test('DataGrid props have no class or style passthrough (Q6)', () => {
+  expectTypeOf<P>().not.toHaveProperty('class');
+  expectTypeOf<P>().not.toHaveProperty('style');
+  expectTypeOf<P>().not.toHaveProperty('className');
+  expectTypeOf<NonNullable<P['classNames']>>().toHaveProperty('root');
+});
