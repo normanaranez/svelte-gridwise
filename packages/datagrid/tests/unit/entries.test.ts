@@ -11,13 +11,15 @@ describe('package entries', () => {
     expect(root.renderComponent).toBe(tanstack.renderComponent);
   });
 
-  it('exports the DataGrid component from the root entry', () => {
+  it('exports the DataGrid and DataGridThemeProvider components from the root entry', () => {
     expect(typeof root.DataGrid).toBe('function');
+    expect(typeof root.DataGridThemeProvider).toBe('function');
   });
 
-  it("exports React's pure runtime API from the main entry (the theme provider follows in Phase 4)", () => {
-    // React's publicSurface list (tests/unit/publicSurface.test.ts) minus what Phase 4 adds.
+  it("exports React's runtime API from the main entry, the theme provider included", () => {
+    // React's publicSurface list (tests/unit/publicSurface.test.ts), `createDataGrid` for `useDataGrid` (D1).
     const names = [
+      'DataGridThemeProvider',
       'CONFIG_VERSION', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'chakraTheme', 'configsEqual',
       'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter', 'materialTheme', 'matchFilter',
       'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter', 'shadcnTheme', 'themes',

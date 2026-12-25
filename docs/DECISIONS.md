@@ -552,6 +552,19 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   their tests run on injected entries. The README's Coming soon list names the keyboard and accessibility pass (with
   the Hotkeys page, still `soon` until its docs land) in place of the dialog, which moves to Available now; the
   Hotkeys page landed later in the group, and the item left the list.
+- **D47 — Step C group 15: `DataGridThemeProvider`** *(Step C, 2026-12-25)*: `theme/ThemeProvider.svelte`, exported as
+  `DataGridThemeProvider` (D6), takes React's `theme`, `colorMode`, `density` and a required `children` snippet (React's
+  `children: ReactNode` is required too); no props type or `setDataGridTheme()` is exported. It sets the context
+  (`setThemeContext` in `theme/ThemeProvider.ts`) once, as an object of getters over its props, so grids follow a
+  provider whose props change without re-creating anything. React's semantics are kept where a Svelte port could
+  drift: the getters return `undefined` for empty values (React leaves those keys out); the nearest provider replaces
+  an outer one with no merging (a React context value); the grid's own `theme`/`colorMode` props win; the provider's
+  `density` stays shadowed by the grid's config density (the "Vue fixes React lacks" rule above, FEATURE_PARITY §2.6). The context is
+  set while the component initialises, so the server renders the provider's theme on the root (`ssr/theming.test.ts`,
+  and `test:pack`'s SvelteKit page prerenders a provider-themed grid); the browser comparison of server HTML with the
+  hydrated DOM (D21) covers the provider once the docs examples use it (Task 3). The stylesheet's `dark:` variant can't
+  be seen in `dist/styles.css` (no grid class uses `dark:`, as in React), so `stylesheet.test.ts` compiles the source
+  stylesheet with Tailwind and asks for a `dark:` utility.
 
 ## Phase 1 spike results (2026-12-22)
 

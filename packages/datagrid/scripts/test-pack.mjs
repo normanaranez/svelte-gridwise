@@ -63,6 +63,9 @@ try {
   assert.match(html, /role="grid"/);
   assert.match(html, /data-row-id="2"/);
   assert.match(html, /Grace Hopper/);
+  // …inside DataGridThemeProvider, whose theme and mode are on the server-rendered root.
+  assert.match(html, /data-dg-mode="dark"/);
+  assert.match(html, /data-dg-theme="material"/);
   // The README's examples prerender with their rows.
   const quick = readFileSync(join(root, 'kit-app/build/readme-quick-start.html'), 'utf8');
   assert.match(quick, /role="grid"/);

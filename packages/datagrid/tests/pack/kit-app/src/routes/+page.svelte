@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DataGrid } from '@gridwise/svelte';
+  import { DataGrid, DataGridThemeProvider, materialTheme } from '@gridwise/svelte';
   import '@gridwise/svelte/styles.css';
 
   type Person = { id: string; name: string; age: number };
@@ -17,15 +17,18 @@
   TData is inferred from `data`: `p` is a Person, so a missing field is an error. If inference failed, `p` would be
   `any` and the @ts-expect-error would itself be reported as unused.
 -->
-<DataGrid
-  columns={[
-    { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'age', header: 'Age' },
-  ]}
-  data={people}
-  getRowId={(p) => {
-    // @ts-expect-error `missing` is not a Person field
-    void p.missing;
-    return rowId(p);
-  }}
-/>
+<!-- The packed provider type-checks and prerenders its theme onto the grid (scripts/test-pack.mjs). -->
+<DataGridThemeProvider theme={materialTheme} colorMode="dark">
+  <DataGrid
+    columns={[
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'age', header: 'Age' },
+    ]}
+    data={people}
+    getRowId={(p) => {
+      // @ts-expect-error `missing` is not a Person field
+      void p.missing;
+      return rowId(p);
+    }}
+  />
+</DataGridThemeProvider>

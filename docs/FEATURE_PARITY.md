@@ -50,7 +50,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `useDataGrid` | hook | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | **`createDataGrid`** (D1) | ☑ done + tested (createDataGrid; publicSurface, EditingCore, selectionPerf, HeadlessHistory, ssr/headless) |
 | `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | `src/core/useDataGrid.ts` | same file | same names (Q4: React's names kept) | ☑ done + tested (publicTypes) |
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` | types | `src/publicTypes.ts` | `src/publicTypes.ts` (byte-identical) | same | ☑ done + tested (publicSurface type imports) |
-| `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☐ todo |
+| `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`, `publicSurface`, `entries`, `types/svelteProps`, `test:pack` kit app) |
 | `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | `src/theme/presets/*` | same (byte-identical) | same | ☑ done + tested |
 | `ThemeName` | type | `src/theme/presets/index.ts` | same | same | ☑ done + tested (`entryExports.test.ts`) |
 | `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☑ done + tested |
@@ -292,10 +292,10 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 
 | Prop | Type | React file | Svelte target | Svelte form | Status |
 | --- | --- | --- | --- | --- | --- |
-| `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☐ todo |
-| `colorMode` | `ColorMode` | same | same | prop | ☐ todo |
-| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☐ todo |
-| `children` | `ReactNode` | same | same | `children` snippet | ☐ todo |
+| `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☑ done + tested (`ThemeProvider.test.ts`: applied, overrides with `base`, grid's prop wins, nearest provider wins, follows changes; `ssr/theming.test.ts`) |
+| `colorMode` | `ColorMode` | same | same | prop | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
+| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☑ done + tested (`ThemeProvider.test.ts`: shadowed, as in React) |
+| `children` | `ReactNode` | same | same | `children` snippet (required, as React's) | ☑ done + tested (`types/svelteProps.test.ts`) |
 
 ---
 
@@ -455,7 +455,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | React context | Provides | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it; internal `getThemeContext()` reads it; getters keep it reactive (D6) | ☐ todo |
+| `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it through `setThemeContext`; internal `useThemeContext()` (`theme/ThemeProvider.ts`) reads it; getters keep it reactive (D6, D47) | ☑ done + tested (`ThemeProvider.test.ts` "follows the provider's props when they change" fails with a plain object) |
 | `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.ts` (D22) (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
 | `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.ts` (`setGridUi(ctx)` / `useGridUi()`, throws outside a grid; members are getters) | ◐ in progress (group 1 fields; later groups add theirs, as React lists them) |
 
@@ -497,35 +497,35 @@ from the locale in a test (or pinned by `locale.test`).
 
 | Variable | Kind | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| `--dg-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-header-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-header-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-hover` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-selected` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-stripe` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-range-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-range-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-text-muted` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-accent` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `PublicProps.test.ts`) |
-| `--dg-accent-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-danger` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-focus-ring` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-menu-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-menu-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-input-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-input-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-overlay-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-skeleton` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-pinned-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-radius` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-font` | font family | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-font-size` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-header-font-weight` | number | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-header-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-cell-px` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
+| `--dg-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-header-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-header-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-hover` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-selected` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-stripe` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-range-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-range-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-text-muted` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-accent` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `PublicProps.test.ts`, `Theming.test.ts`) |
+| `--dg-accent-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-danger` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-focus-ring` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-menu-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-menu-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-input-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-input-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-overlay-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-skeleton` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-pinned-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-radius` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-font` | font family | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-font-size` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-header-font-weight` | number | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-header-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-cell-px` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
 
 ### 5.2 `classNames` slots (`ClassNameSlot`, 16)
 
@@ -552,10 +552,10 @@ from the locale in a test (or pinned by `locale.test`).
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| Stylesheet | `src/styles.css`: Tailwind v4, no preflight, `@layer theme, base, components, utilities`, `@custom-variant dark` on `[data-dg-mode="dark"]` | `src/styles.css` (drift `patch`: `@source` globs) | ☐ todo |
+| Stylesheet | `src/styles.css`: Tailwind v4, no preflight, `@layer theme, base, components, utilities`, `@custom-variant dark` on `[data-dg-mode="dark"]` | `src/styles.css` (drift `patch`: `@source` globs) | ☑ done + tested (`stylesheet.test.ts`: layers, no preflight, `dark:` compiles to `[data-dg-mode="dark"]`, colour mapping; `buildOutput.test.ts`) |
 | Utility class strings | inline in markup (`bg-dg-header`, `text-dg-muted`, …) | identical strings in `.svelte` markup | ☐ todo |
 | Component classes | `.dg-root .dg-cell .dg-cell-content .dg-row .dg-pinned-start .dg-pinned-end .dg-sr .dg-skeleton .dg-editor .dg-editor-wrap .dg-edit-msg .dg-group-chip` and the rest used in markup | same | ☐ todo |
-| Root data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density` | same | ☐ todo |
+| Root data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density` | same | ☑ done + tested (`Theming.test.ts`, `ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
 | Feature data attributes | `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-dg-group-panel`, `data-dg-group-chip`, `data-dg-group-chip-preview`, `data-dg-size`, `data-dg-sidebar`, `data-dg-sidebar-strip`, `data-dg-sidebar-title` | same | ☐ todo |
 | Cell/row state attributes | `data-row-id`, `data-col-id`, `data-index`, `data-focused`, `data-range`, `data-edge-top/bottom/start/end`, `data-fill`, `data-editing`, `data-edit-status`, `data-edit-error`, `data-dragging`, `data-drop`, `data-pinned`, `data-resizing`, `data-header-group`, `data-bg` | same | ☐ todo |
 | Numeric inline styles get `px` | React adds `px` | write `` `${n}px` `` everywhere (Svelte doesn't) | ☑ done + tested (`DataGrid.test.ts`, `RowGrouping.test.ts`) |
@@ -669,7 +669,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block; resets only a failed cell, D29) |
 | **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ◐ in progress (popovers and menus: `Filters.test.ts` portal and sole-node tests, D31, `Menus.test.ts`; shortcuts dialog: `ShortcutsDialog.test.ts`; drag preview with 12) |
 | **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☐ todo |
-| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☐ todo |
+| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☑ done + tested (`Theming.test.ts`, `ThemeProvider.test.ts`, `ssr/theming.test.ts`, `misc.test.ts`, `PublicProps.test.ts`) |
 | **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ◐ in progress (`ssr.test.ts` 5/5 with the real grid; the hydration check moves to the real grid with the docs, Phase 5) |
 | **Performance** | Throttled scroll and pointer handlers, debounced saves and callbacks, O(1) per-row checks, no option objects rebuilt per row (trap 7), bench budgets | `bench/run.ts` | `bench/run.ts` | ☐ todo |
 | **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ◐ in progress (deprecated `sidebarToggle`: `Sidebar.test.ts`; grouping server data without `fetchGroups`: `ServerGrouping.test.ts`; paste binding: `PasteClear.test.ts`; pagination with group 14) |
@@ -783,7 +783,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done (`TreeData.test.ts`, `TreeDataUi.test.ts`, `EditingCore.test.ts`) |
 | `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (`Virtualization.test.ts`, `PaginationUi.test.ts`, `PublicProps.test.ts`) |
-| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ◐ in progress (context helpers in `theme/ThemeProvider.ts`; the component with group 15) |
+| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6); context helpers in `theme/ThemeProvider.ts` | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
 | `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
@@ -818,7 +818,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/misc.test.ts` | 35 | `tests/unit/misc.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/pastePlan.test.ts` | 4 | `tests/unit/pastePlan.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/planFill.test.ts` | 9 | `tests/unit/planFill.test.ts` | copy, byte-identical | ☑ done + tested |
-| `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ◐ in progress (drift patch; the main-entry list gains `DataGridThemeProvider` in Phase 4) |
+| `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch: `createDataGrid` and the TanStack renderers; the main-entry list has `DataGridThemeProvider`) |
 | `tests/unit/publicTypes.test.ts` | 9 | `tests/unit/publicTypes.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/selection.test.ts` | 20 | `tests/unit/selection.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/selectionPerf.test.ts` | 1 | `tests/unit/selectionPerf.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
@@ -870,6 +870,7 @@ that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-
 **Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Export.test.ts`, `ExportTracking.svelte.test.ts`, `MenuCallbacks.svelte.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
 `Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4); `ShortcutsDialog.test.ts`, `Hotkeys.test.ts`, `Accessibility.test.ts` (group 16);
+`ThemeProvider.test.ts`, `Theming.test.ts`, `ssr/theming.test.ts`, `unit/stylesheet.test.ts` (group 15);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).
 
 ---

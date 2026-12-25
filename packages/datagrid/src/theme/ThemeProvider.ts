@@ -1,6 +1,6 @@
 /**
- * The theme context (React's `ThemeProvider.tsx`). A grid's own `theme` prop wins. The `DataGridThemeProvider`
- * component that sets it arrives with theming (Phase 4, group 15); the value is a getter object (D6).
+ * The theme context (React's `ThemeProvider.tsx`). `ThemeProvider.svelte` (exported as `DataGridThemeProvider`) sets
+ * it with a getter object (D6); `DataGrid.svelte` reads it, and its own `theme`/`colorMode` props win.
  */
 import { getContext, setContext } from 'svelte';
 import type { ColorMode, Density } from '../types';

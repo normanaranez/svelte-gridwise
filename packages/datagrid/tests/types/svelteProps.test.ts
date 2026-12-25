@@ -1,7 +1,8 @@
 // Compile-time pins of the Svelte-native public types (DECISIONS D4, D5, Q2). `pnpm typecheck` fails if they drift;
 // everything else in types.ts is React's, kept in step by the drift check.
-import type { Component, Snippet } from 'svelte';
-import type { CellEditorProps, CellEventParams, DataGridProps, GridColumnMeta, GridRow, TreeDataCommonOptions } from '../../src';
+import type { Component, ComponentProps, Snippet } from 'svelte';
+import type { CellEditorProps, CellEventParams, ColorMode, DataGridProps, Density, GridColumnMeta, GridRow, ThemeInput, TreeDataCommonOptions } from '../../src';
+import type { DataGridThemeProvider } from '../../src';
 
 interface Item {
   id: string;
@@ -31,4 +32,12 @@ test('mouse callbacks receive the DOM MouseEvent (D4)', () => {
   expectTypeOf<CellEventParams<Item>['event']>().toEqualTypeOf<MouseEvent>();
   expectTypeOf<P['onRowClick']>().toEqualTypeOf<((row: GridRow<Item>, event: MouseEvent) => void) | undefined>();
   expectTypeOf<P['onRowDoubleClick']>().toEqualTypeOf<((row: GridRow<Item>, event: MouseEvent) => void) | undefined>();
+});
+
+test("DataGridThemeProvider takes React's props, with a children snippet (D6)", () => {
+  type Props = ComponentProps<typeof DataGridThemeProvider>;
+  expectTypeOf<Props['theme']>().toEqualTypeOf<ThemeInput | undefined>();
+  expectTypeOf<Props['colorMode']>().toEqualTypeOf<ColorMode | undefined>();
+  expectTypeOf<Props['density']>().toEqualTypeOf<Density | undefined>();
+  expectTypeOf<Props['children']>().toEqualTypeOf<Snippet>();
 });
