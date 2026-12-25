@@ -93,6 +93,17 @@ const SAMPLE: ComingSoonEntry[] = [
   { kind: 'ref', name: 'openShortcuts' },
 ];
 
+/** The README items with no page of their own in `parts` (an item's page must exist). */
+const unplaced = (items: readonly string[], parts: Record<string, string>) =>
+  items.filter((item) => !(item in parts) || !pages.some((p) => p.slug === parts[item]));
+/** The soon pages no README item points to. */
+const unlisted = (statuses: Record<string, string>, parts: Record<string, string>) =>
+  Object.entries(statuses)
+    .filter(([slug, status]) => status === 'soon' && !Object.values(parts).includes(slug))
+    .map(([slug]) => slug);
+/** `soonParts` as it was until bind:config landed, the sample for the checks above. */
+const SAMPLE_PARTS: Record<string, string> = { 'bind:config': 'features/persistence' };
+
 describe('featureStatus', () => {
   it('has a status for every page and for nothing else', () => {
     expect(Object.keys(featureStatus).sort()).toEqual(pages.map((p) => p.slug).sort());
@@ -110,6 +121,21 @@ describe('featureStatus', () => {
     const theming = pageSources('theming')!;
     expect(soonBlocks(theming)).toEqual([]);
     expect(theming).toContain('<DataGridThemeProvider theme={themes.material} colorMode="dark">');
+  });
+
+  it('documents bind:config on the Config Persistence page now that it has landed (Q1)', () => {
+    expect(readmeItems).not.toContain('bind:config');
+    expect(soonParts).not.toHaveProperty('bind:config');
+    const persistence = pageSources('features/persistence')!;
+    expect(soonBlocks(persistence)).toEqual([]);
+    expect(persistence).toContain('## Two-way binding');
+    expect(persistence).toContain('<Example name="BindConfig"');
+    expect(readExample('BindConfig')).toContain('bind:config');
+  });
+
+  it('has nothing coming soon: no README item, no <Soon> part, no soon page', () => {
+    expect(readmeItems).toEqual([]);
+    expect(soonParts).toEqual({});
   });
 
   it('has no soon page: what is still coming sits in <Soon> callouts on ready pages', () => {
@@ -130,18 +156,18 @@ describe('featureStatus', () => {
   });
 
   it('places every README "Coming soon" item on a page: a soon page, or a ready page that says it is coming', () => {
-    expect(readmeItems).toEqual(['bind:config']);
-    for (const item of readmeItems) {
-      const slug = soonParts[item];
-      expect(slug, item).toBeDefined();
-      expect(pages.some((p) => p.slug === slug), item).toBe(true);
-    }
+    expect(unplaced(readmeItems, soonParts)).toEqual([]);
+    // The list is empty since bind:config landed; its entry stands in for the next item.
+    expect(unplaced(['bind:config'], SAMPLE_PARTS)).toEqual([]);
+    expect(unplaced(['bind:config'], {})).toEqual(['bind:config']);
+    expect(unplaced(['bind:config'], { 'bind:config': 'no/such-page' })).toEqual(['bind:config']);
   });
 
   it('has a soon page only for something the README lists as coming', () => {
-    for (const [slug, status] of Object.entries(featureStatus)) {
-      if (status === 'soon') expect(Object.values(soonParts), slug).toContain(slug);
-    }
+    expect(unlisted(featureStatus, soonParts)).toEqual([]);
+    // With the sample: a soon page that is some item's page passes; any other soon page doesn't.
+    expect(unlisted(statusesFor(['features/persistence']), SAMPLE_PARTS)).toEqual([]);
+    expect(unlisted(statusesFor(['hotkeys']), SAMPLE_PARTS)).toEqual(['hotkeys']);
   });
 
   it("links a page's React counterpart", () => {
@@ -151,7 +177,7 @@ describe('featureStatus', () => {
 
   it('puts every unfinished name a ready page mentions inside a <Soon> block', () => {
     const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
-    expect(names).toContain('bind:config');
+    // Empty since bind:config landed; the self-tests below run the scan with a sample.
     const offenders: string[] = [];
     for (const page of pages) {
       if (statusOf(page.slug) !== 'ready') continue;

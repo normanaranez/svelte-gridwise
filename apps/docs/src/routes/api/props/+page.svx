@@ -1,9 +1,10 @@
 <script lang="ts">
   import PropsTable from '#lib/PropsTable.svelte';
+  import { href } from '#lib/href.ts';
 </script>
 
 # Props
 
-All props of `<DataGrid>`. Only `columns` and `getRowId` are required, plus one data source: `data`, `fetchPage` or `dataSource`. Props typed `Snippet` (`emptyState`, `loadingState`, `errorState`, `toolbar`, `renderDetail`) take a snippet where React takes an element or a render function; callbacks (`onRowClick`, `onConfigChange`, …) are plain props, as in React.
+All props of `<DataGrid>`. Only `columns` and `getRowId` are required, plus one data source: `data`, `fetchPage` or `dataSource`. Props typed `Snippet` (`emptyState`, `loadingState`, `errorState`, `toolbar`, `renderDetail`) take a snippet where React takes an element or a render function; callbacks (`onRowClick`, `onConfigChange`, …) are plain props, as in React. `config` can also be bound: `bind:config` is `config` plus `onConfigChange` in one (see <a href={href('features/persistence')}>Two-way binding</a>).
 
 <PropsTable of="DataGridProps" />

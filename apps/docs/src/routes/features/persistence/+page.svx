@@ -1,7 +1,6 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import Kbd from '#lib/Kbd.svelte';
-  import Soon from '#lib/Soon.svelte';
   import { href } from '#lib/href.ts';
 </script>
 
@@ -27,9 +26,23 @@ Pass `config` and `onConfigChange` to keep the config in your own state, a URL, 
 <DataGrid {columns} data={rows} {config} onConfigChange={(next) => (config = next)} />
 ```
 
-<Soon>
-  <p>Two-way binding, <code>bind:config</code>, is coming to the Svelte grid. Until then, pass <code>config</code> with <code>onConfigChange</code> as above; it works the same way as in the React grid.</p>
-</Soon>
+## Two-way binding
+
+In Svelte you can bind the config instead: `bind:config` is `config` and `onConfigChange` in one. The grid writes every layout change to your variable (exactly when `onConfigChange` fires, with the same config), and whatever you write to it is what the grid shows, so your own controls change the layout by assigning it. Keep it in `$state.raw`: the grid replaces the config on every change and never mutates it, so a deep proxy only costs time.
+
+```svelte
+<script lang="ts">
+  let config = $state.raw<GridConfigInput>();
+</script>
+
+<DataGrid {columns} data={rows} bind:config />
+```
+
+A bound value that starts unset leaves the grid on `initialConfig` or its stored config until the first change fills it. A stored config that loads from `storage` updates the binding too. `onConfigChange` still fires alongside it, when you want to know what changed, and writing back the config it gives you changes nothing. What you write to the bound value yourself is shown but, as with React's controlled `config`, not saved to `storage` and not an undo step; call `setConfig(...)` on the grid (through `bind:this`) for that. Without `bind:` in markup, `config` behaves as in the React grid: the grid shows only what you pass.
+
+If you mount the grid yourself with `mount()`, a plain props object keeps that behaviour, but a `$state` props object binds every bindable prop, as Svelte does for any component: `mount(DataGrid, { target, props: $state({ columns, data, config, onConfigChange }) })` acts like `bind:config`, so the grid writes each change into `props.config` and shows it whether or not your `onConfigChange` accepts it.
+
+<Example name="BindConfig" title="Two-way binding" />
 
 ## Import and export
 

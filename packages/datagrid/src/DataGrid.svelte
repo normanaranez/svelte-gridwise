@@ -37,7 +37,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { flushSync, untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
-  import type { DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, GridRow, PaginationState, SelectionState, SidebarTab } from './types';
+  import type { ConfigChangeMeta, DataGridProps, ExportOptions, GridColumn, GridColumnDef, GridConfig, GridHotkeyAction, GridLocale, GridRow, PaginationState, SelectionState, SidebarTab } from './types';
   import type { TreeState } from './features/tree/useTreeData.svelte';
   import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
@@ -112,7 +112,17 @@
   /** CSS for a size prop: numbers are pixels (React adds `px`; Svelte doesn't). */
   const cssSize = (v: number | string) => (typeof v === 'number' ? `${v}px` : v);
 
-  const props: DataGridProps<TData> = $props();
+  // `config` is bindable (Q1): the grid writes every config it reports to `config`, so `bind:config` keeps the app's
+  // value in step. What the grid *shows* is `controlledConfig`, the same prop read without the binding: it is always
+  // the parent's value, never the grid's own write. Without `bind:`, Svelte keeps a write to a bindable prop locally,
+  // and the grid would show a change the app never applied (React's controlled `config` + `onConfigChange` shows only
+  // what the app passes back; `PublicProps.test.ts` 'controlled config').
+  let { config = $bindable(), config: controlledConfig, ...props }: DataGridProps<TData> = $props();
+  // Same value, same moment as `onConfigChange`; the binding first, so the app's callback already sees it bound.
+  const reportConfig = (next: GridConfig, change: ConfigChangeMeta) => {
+    config = next;
+    props.onConfigChange?.(next, change);
+  };
 
   const selectionMode = $derived(props.selectionMode ?? 'none');
   const checkboxSelection = $derived(props.checkboxSelection ?? selectionMode === 'multiple');
@@ -165,7 +175,13 @@
     return cols;
   });
 
-  const grid = createDataGrid<TData>(() => ({ ...props, selectionMode, systemColumns }));
+  const grid = createDataGrid<TData>(() => ({
+    ...props,
+    ...(controlledConfig ? { config: controlledConfig } : {}),
+    onConfigChange: reportConfig,
+    selectionMode,
+    systemColumns,
+  }));
   const table = grid.table;
 
   /* -------------------------------- theme -------------------------------- */

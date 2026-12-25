@@ -49,4 +49,9 @@ describe('build output', () => {
     const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
     expect(dts).not.toMatch(/\bTData_\d/);
   });
+
+  it('declares config as the one bindable prop, so apps type-check bind:config (Q1)', () => {
+    const dts = readFileSync(new URL('dist/types/DataGrid.d.svelte.ts', root), 'utf8');
+    expect(dts).toContain('bindings: "config"');
+  });
 });
