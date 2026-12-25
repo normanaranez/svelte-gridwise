@@ -529,6 +529,19 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `AxeStructure.test.ts` (Svelte-only) runs axe-core's structural rules over each in jsdom. The docs' code blocks swap
   github-light's `#e36209` for `#b54708` (as Vue's do) and github-dark's comment `#6a737d` for `#959da5` (3.0:1 →
   5.3:1 on `#24292e`).
+- **D46 — Step C group 16: the shortcuts dialog** *(Step C, 2026-12-25)*: `ShortcutsDialog.svelte` keeps React's markup,
+  ARIA (`role="dialog"`, `aria-modal`, `aria-labelledby`, no `tabindex`: focus goes to the close button) and rows.
+  Two mechanics differ. Its keys go through a native listener on the dialog (Escape, the Tab trap and
+  `stopPropagation`): Svelte's `onkeydown` is delegated to the app root, after the grid's hotkeys (attached to the grid
+  root, an ancestor of the portal) have seen the key, so React's stop would come too late. Focus moves in from an
+  `$effect` (now and again next frame, CLAUDE.md) and back to the opener in its cleanup: an attachment on the dialog
+  ran before the portal attachment moved the overlay, and the move blurred what it had focused. The rows are an
+  unkeyed `{#each}` (React keys by label; Svelte throws on a duplicate key, which a locale with empty labels would
+  give). `openShortcuts` commits at once, as `views` does. With the dialog, `toolbarControls.shortcuts`,
+  `hotkeys.bindings.help` and `openShortcuts` leave the unfinished list (D43), which is now empty: the module, its
+  types and its warning stay, `warnComingSoonProps` and the docs' `soonMembers` take the list as a parameter, and
+  their tests run on injected entries. The README's Coming soon list names the keyboard and accessibility pass (with
+  the Hotkeys page, still `soon` until its docs land) in place of the dialog, which moves to Available now.
 
 ## Phase 1 spike results (2026-12-22)
 

@@ -1,5 +1,4 @@
-// Twin of React's SidebarTabs.test.tsx. Not here yet: 'the sidebar shortcut reopens the last panel used' lands with
-// hotkeys (group 16).
+// Twin of React's SidebarTabs.test.tsx.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { DataGrid, type DataGridProps } from '../../src';
@@ -129,6 +128,19 @@ describe('sidebar panels (AG Grid style)', () => {
     await fireEvent.click(close);
     await waitFor(() => expect(panel()).not.toBeInTheDocument());
     expect(tab('Columns')).toHaveFocus();
+  });
+
+  it('the sidebar shortcut reopens the last panel used', async () => {
+    renderGrid({ sidebar: { filters: true } });
+    await fireEvent.click(tab('Filters'));
+    await fireEvent.click(tab('Filters'));
+    await waitFor(() => expect(panel()).not.toBeInTheDocument());
+    const grid = screen.getByRole('grid');
+    const cell = within(grid).getAllByRole('gridcell')[0]!;
+    await fireEvent.mouseDown(cell);
+    await fireEvent.mouseUp(cell);
+    await fireEvent.keyDown(grid, { key: 'b', ctrlKey: true });
+    await waitFor(() => expect(panel()).toHaveAccessibleName('Filters'));
   });
 
   it('arrow keys move between side buttons without opening a closed panel', async () => {

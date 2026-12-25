@@ -1,5 +1,4 @@
 // Twin of React's CellEditing.test.tsx.
-// Not here yet: the two shortcuts-dialog tests ('lists the editing keys…', 'leaves editing keys out…') land with hotkeys (group 16).
 // React's ref is the component `render` returns (exports used through bind:this) and a sync `act` is `flushSync`.
 // Input `fireEvent.change` → `fireEvent.input` (Svelte's oninput); a <select> keeps `fireEvent.change` (onchange).
 // `fireEvent.blur` → `fireEvent.focusOut` (the editor listens with onfocusout, React's bubbling onBlur).
@@ -316,6 +315,29 @@ describe('cell editing', () => {
     await fireEvent.input(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Kept' } });
     flushSync(() => ref.stopEditing());
     expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 'Kept' }));
+  });
+});
+
+describe('shortcuts dialog', () => {
+  const openDialog = async () => {
+    await fireEvent.keyDown(screen.getByRole('grid'), { key: '?', shiftKey: true });
+    return screen.findByRole('dialog');
+  };
+
+  test('lists the editing keys when a column is editable', async () => {
+    renderGrid();
+    const dialog = await openDialog();
+    for (const label of ['Edit cell', 'Cancel editing', 'Save and edit next cell', 'Clear cells', 'Paste']) {
+      expect(dialog).toHaveTextContent(label);
+    }
+  });
+
+  test('leaves editing keys out when nothing is editable', async () => {
+    renderGrid({ columns: columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) });
+    const dialog = await openDialog();
+    for (const label of ['Edit cell', 'Cancel editing', 'Clear cells', 'Paste']) {
+      expect(dialog).not.toHaveTextContent(label);
+    }
   });
 });
 

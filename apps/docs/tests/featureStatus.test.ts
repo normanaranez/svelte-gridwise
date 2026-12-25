@@ -1,7 +1,7 @@
 // Page statuses (Step B): a page is `ready` when what it documents works, `soon` when it doesn't yet. They must agree
 // with the library's unfinished list and with the README's "Coming soon" list (CLAUDE.md rule 14).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { COMING_SOON } from '../../../packages/datagrid/src/core/comingSoon';
+import { COMING_SOON, type ComingSoonEntry } from '../../../packages/datagrid/src/core/comingSoon';
 import { featureStatus, reactUrl, soonParts, statusOf } from '../src/featureStatus';
 import { pages } from '../src/nav';
 import { examplesIn, siblingsIn } from './exampleRefs';
@@ -18,11 +18,12 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Where an unfinished name shows up in source as code: `x`, <code>x</code>, `x: …`, `x={…}`, a ref method called on
- * a grid (`grid.x()`, `grid?.x()`), or a prop field written as shorthand (`{ x }`, `{ a, x, }`).
+ * a grid (`grid.x()`, `grid?.x()`), or a prop field written as shorthand (`{ x }`, `{ a, x, }`). `entries` is the
+ * library's list, or the self-tests' sample.
  */
-function mentions(source: string, name: string): number[] {
+function mentions(source: string, name: string, entries: readonly ComingSoonEntry[] = COMING_SOON): number[] {
   const leaf = name.slice(name.lastIndexOf('.') + 1).replace(/[^\w:]/g, '');
-  const kind = COMING_SOON.find((e) => e.name === name)?.kind;
+  const kind = entries.find((e) => e.name === name)?.kind;
   // `shortcuts:` must not match inside a longer word (`openShortcuts:` is its own entry), nor a word end
   // (`openShortcutsLater`). A ref method may follow `.` or `?.`; anything else may not follow a dot.
   const before = kind === 'ref' ? '(?<!\\w)' : '(?<![\\w.])';
@@ -82,18 +83,34 @@ function soonBlocks(source: string): [number, number][] {
   return [...source.matchAll(/<Soon\b[\s\S]*?<\/Soon>/g)].map((m) => [m.index, m.index + m[0].length]);
 }
 
+/**
+ * The scanner's self-tests read these: the shortcuts dialog's names, which were the list's entries until it landed and
+ * stand in for the next unfinished names.
+ */
+const SAMPLE: ComingSoonEntry[] = [
+  { kind: 'prop', name: 'toolbarControls.shortcuts', used: () => true },
+  { kind: 'prop', name: 'hotkeys.bindings.help', used: () => true },
+  { kind: 'ref', name: 'openShortcuts' },
+];
+
 describe('featureStatus', () => {
   it('has a status for every page and for nothing else', () => {
     expect(Object.keys(featureStatus).sort()).toEqual(pages.map((p) => p.slug).sort());
   });
 
-  it('marks Hotkeys coming soon while the shortcuts dialog is unfinished', () => {
-    expect(COMING_SOON.some((e) => e.name === 'openShortcuts')).toBe(true);
+  it('marks Hotkeys coming soon while the README lists the keyboard and accessibility pass as coming', () => {
+    expect(readmeItems).toContain('Keyboard and accessibility pass');
+    expect(soonParts['Keyboard and accessibility pass']).toBe('hotkeys');
     expect(statusOf('hotkeys')).toBe('soon');
   });
 
+  it('keeps the shortcuts dialog off the unfinished list: it has landed', () => {
+    const names = COMING_SOON.map((e) => e.name);
+    for (const { name } of SAMPLE) expect(names).not.toContain(name);
+  });
+
   it('places every README "Coming soon" item on a page: a soon page, or a ready page that says it is coming', () => {
-    expect(readmeItems).toEqual(['Keyboard shortcuts dialog', 'DataGridThemeProvider', 'bind:config']);
+    expect(readmeItems).toEqual(['Keyboard and accessibility pass', 'DataGridThemeProvider', 'bind:config']);
     for (const item of readmeItems) {
       const slug = soonParts[item];
       expect(slug, item).toBeDefined();
@@ -114,7 +131,7 @@ describe('featureStatus', () => {
 
   it('puts every unfinished name a ready page mentions inside a <Soon> block', () => {
     const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
-    expect(names).toContain('openShortcuts');
+    expect(names).toContain('DataGridThemeProvider');
     const offenders: string[] = [];
     for (const page of pages) {
       if (statusOf(page.slug) !== 'ready') continue;
@@ -165,8 +182,8 @@ describe('featureStatus', () => {
       '<DataGrid toolbarControls={{ search, shortcuts }} />',
     ].join('\n');
     const code = codeOf(example);
-    expect(mentions(code, 'openShortcuts')).toHaveLength(1);
-    expect(mentions(code, 'toolbarControls.shortcuts')).toHaveLength(1);
+    expect(mentions(code, 'openShortcuts', SAMPLE)).toHaveLength(1);
+    expect(mentions(code, 'toolbarControls.shortcuts', SAMPLE)).toHaveLength(1);
     // Comments are blanked, not removed: positions still point into the file.
     expect(code).toHaveLength(example.length);
   });
@@ -185,7 +202,7 @@ describe('featureStatus', () => {
   it('finds an unfinished name outside a <Soon> block', () => {
     const source = 'Use `openShortcuts`.\n<Soon>`bind:config`</Soon>\ntoolbarControls={{ shortcuts: true }}';
     const blocks = soonBlocks(source);
-    const outside = (name: string) => mentions(source, name).filter((at) => !blocks.some(([s, e]) => at >= s && at < e));
+    const outside = (name: string) => mentions(source, name, SAMPLE).filter((at) => !blocks.some(([s, e]) => at >= s && at < e));
     expect(outside('openShortcuts')).toHaveLength(1);
     expect(outside('bind:config')).toHaveLength(0);
     expect(outside('toolbarControls.shortcuts')).toHaveLength(1);
@@ -193,17 +210,17 @@ describe('featureStatus', () => {
   });
 
   it('finds a ref method called on a grid, optional chaining included', () => {
-    expect(mentions('onclick={() => grid.openShortcuts()}', 'openShortcuts')).toHaveLength(1);
-    expect(mentions('grid?.openShortcuts();', 'openShortcuts')).toHaveLength(1);
+    expect(mentions('onclick={() => grid.openShortcuts()}', 'openShortcuts', SAMPLE)).toHaveLength(1);
+    expect(mentions('grid?.openShortcuts();', 'openShortcuts', SAMPLE)).toHaveLength(1);
     // Not inside a longer identifier.
-    expect(mentions('grid.openShortcutsLater(); reopenShortcuts()', 'openShortcuts')).toHaveLength(0);
+    expect(mentions('grid.openShortcutsLater(); reopenShortcuts()', 'openShortcuts', SAMPLE)).toHaveLength(0);
   });
 
   it('finds a prop field written as shorthand', () => {
-    expect(mentions('toolbarControls={{ shortcuts }}', 'toolbarControls.shortcuts')).toHaveLength(1);
-    expect(mentions('toolbarControls={{\n  search,\n  shortcuts,\n}}', 'toolbarControls.shortcuts')).toHaveLength(1);
-    expect(mentions('const controls = { search, shortcuts };', 'toolbarControls.shortcuts')).toHaveLength(1);
+    expect(mentions('toolbarControls={{ shortcuts }}', 'toolbarControls.shortcuts', SAMPLE)).toHaveLength(1);
+    expect(mentions('toolbarControls={{\n  search,\n  shortcuts,\n}}', 'toolbarControls.shortcuts', SAMPLE)).toHaveLength(1);
+    expect(mentions('const controls = { search, shortcuts };', 'toolbarControls.shortcuts', SAMPLE)).toHaveLength(1);
     // Prose is not code.
-    expect(mentions('Keyboard shortcuts, menus and filters.', 'toolbarControls.shortcuts')).toHaveLength(0);
+    expect(mentions('Keyboard shortcuts, menus and filters.', 'toolbarControls.shortcuts', SAMPLE)).toHaveLength(0);
   });
 });

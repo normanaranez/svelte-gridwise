@@ -3,7 +3,7 @@
  * 14), so a table can't present an unfinished prop as working. Read from the list itself, so a Step C group that
  * removes its names un-badges its rows with no docs change.
  */
-import { COMING_SOON } from '../../../../packages/datagrid/src/core/comingSoon';
+import { COMING_SOON, type ComingSoonEntry } from '../../../../packages/datagrid/src/core/comingSoon';
 import { api } from './api';
 
 /** The interface a member's type names, if the API tables have one (`toolbarControls` → `ToolbarControls`). */
@@ -16,11 +16,11 @@ function interfaceOf(owner: string, member: string): string | undefined {
 /**
  * Members of `of` that are unfinished. A nested prop (`toolbarControls.shortcuts`) badges its last part on the table
  * of the interface that holds it; a path through a type with no table (`hotkeys.bindings.help`, a key of a Record)
- * badges nothing.
+ * badges nothing. `entries` is the list, or a test's.
  */
-export function soonMembers(of: string): string[] {
+export function soonMembers(of: string, entries: readonly ComingSoonEntry[] = COMING_SOON): string[] {
   const names: string[] = [];
-  for (const entry of COMING_SOON) {
+  for (const entry of entries) {
     if (entry.kind === 'ref') {
       if (of === 'DataGridRef') names.push(entry.name);
       continue;

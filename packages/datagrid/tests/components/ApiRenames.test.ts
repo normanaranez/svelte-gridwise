@@ -2,7 +2,7 @@
 // (Phase 4): column events with group 2; getFilterOptions context with group 3 ('…stays current' with the sidebar's
 // Filters tab, group 5); 'cellSelection={false}…' and 'selectAll takes an options object' with group 4; the detail
 // props test and expandAll are ported (master-detail lands with group 11); loadMoreThreshold with 14 (ported), default hotkeys
-// with 16 (FEATURE_PARITY §9). The JSX `renderDetail` is a `createRawSnippet`.
+// with 16. The JSX `renderDetail` is a `createRawSnippet`.
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor as waitForDom, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -48,6 +48,18 @@ describe('column events use the onXChange names', () => {
     const grid = renderHeadless({ onColumnSizingChange });
     act(() => grid().table.setColumnSizing({ a: 222 }));
     await waitFor(() => expect(onColumnSizingChange).toHaveBeenCalledWith(expect.objectContaining({ a: 222 })));
+  });
+});
+
+describe('default hotkeys', () => {
+  test('a grid shortcut cancels the browser action (Ctrl+Shift+R aligns, it does not reload)', async () => {
+    render(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id });
+    const cell = screen.getByRole('gridcell', { name: 'A1' });
+    await fireEvent.mouseDown(cell);
+    await fireEvent.mouseUp(cell);
+    const allowed = await fireEvent.keyDown(screen.getByRole('grid'), { key: 'R', code: 'KeyR', ctrlKey: true, shiftKey: true });
+    expect(allowed).toBe(false);
+    await waitForDom(() => expect(screen.getByRole('gridcell', { name: 'A1' }).className).toMatch(/text-right|justify-end/));
   });
 });
 

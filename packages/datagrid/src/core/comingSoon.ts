@@ -15,12 +15,9 @@ export type ComingSoonEntry =
   /** A ref method: exported by `DataGrid.svelte` as a stub that only warns. */
   | { kind: 'ref'; name: keyof DataGridRef<RowData> & string };
 
-export const COMING_SOON: readonly ComingSoonEntry[] = [
-  // The keyboard shortcuts dialog (hotkeys and accessibility, Step C).
-  { kind: 'prop', name: 'toolbarControls.shortcuts', used: (p) => !!p.toolbarControls?.shortcuts },
-  { kind: 'prop', name: 'hotkeys.bindings.help', used: (p) => p.hotkeys?.bindings?.help != null },
-  { kind: 'ref', name: 'openShortcuts' },
-];
+// Empty since the keyboard shortcuts dialog landed (Step C, group 16). The mechanism stays for the next unfinished
+// name; its tests run on injected entries.
+export const COMING_SOON: readonly ComingSoonEntry[] = [];
 
 export function comingSoonMessage(name: string): string {
   return `[svelte-gridwise] "${name}" is coming soon and has no effect yet.`;
@@ -29,8 +26,6 @@ export function comingSoonMessage(name: string): string {
 export function warnComingSoon(name: string): void {
   warnOnce(comingSoonMessage(name));
 }
-
-const META_ENTRIES = COMING_SOON.filter((e) => e.kind === 'meta');
 
 /** Every column's meta, group columns' children and `defaultColumn` included. */
 function columnMetas(props: Props): GridColumnMeta[] {
@@ -46,13 +41,14 @@ function columnMetas(props: Props): GridColumnMeta[] {
   return metas;
 }
 
-/** Warns for each unfinished prop and column meta field the grid's props use. */
-export function warnComingSoonProps(props: Props): void {
-  for (const entry of COMING_SOON) if (entry.kind === 'prop' && entry.used(props)) warnComingSoon(entry.name);
+/** Warns for each unfinished prop and column meta field the grid's props use (`entries`: the list, or a test's). */
+export function warnComingSoonProps(props: Props, entries: readonly ComingSoonEntry[] = COMING_SOON): void {
+  for (const entry of entries) if (entry.kind === 'prop' && entry.used(props)) warnComingSoon(entry.name);
   // Columns are walked only while a meta field is unfinished.
-  if (META_ENTRIES.length === 0) return;
+  const metaEntries = entries.filter((e) => e.kind === 'meta');
+  if (metaEntries.length === 0) return;
   const metas = columnMetas(props);
-  for (const entry of META_ENTRIES) {
+  for (const entry of metaEntries) {
     const field = entry.name.slice('meta.'.length) as keyof GridColumnMeta;
     if (metas.some((m) => m[field] !== undefined)) warnComingSoon(entry.name);
   }

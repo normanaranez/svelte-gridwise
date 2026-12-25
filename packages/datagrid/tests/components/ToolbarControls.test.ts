@@ -1,7 +1,5 @@
-// Twin of React's ToolbarControls.test.tsx. 'shows each control that is turned on' lands when the toolbar has its
-// export and shortcuts buttons (Phase 4 groups 6 and 16); 'the export shortcut still opens the export menu…' with
-// export (group 6).
-import { render, screen, within } from '@testing-library/svelte';
+// Twin of React's ToolbarControls.test.tsx.
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { DataGrid, type DataGridProps } from '../../src';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 
@@ -23,6 +21,17 @@ describe('toolbarControls', () => {
     expect(bar.queryByRole('button', { name: 'Toggle sidebar' })).not.toBeInTheDocument();
   });
 
+  it('shows each control that is turned on', () => {
+    renderGrid({ toolbarControls: { undoRedo: true, density: true, export: true, shortcuts: true } });
+    const bar = within(toolbar());
+    expect(bar.getByRole('searchbox')).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: 'Redo' })).toBeInTheDocument();
+    expect(bar.getByRole('combobox', { name: 'Density' })).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: /Export/ })).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+  });
+
   it('hides the search box when search is off', () => {
     renderGrid({ toolbarControls: { search: false, density: true } });
     const bar = within(toolbar());
@@ -33,5 +42,15 @@ describe('toolbarControls', () => {
   it('the deprecated sidebarToggle adds no button: the sidebar has its own buttons', () => {
     renderGrid({ toolbarControls: { sidebarToggle: true } });
     expect(within(toolbar()).queryByRole('button', { name: 'Toggle sidebar' })).not.toBeInTheDocument();
+  });
+
+  it('the export shortcut still opens the export menu when its button is hidden', async () => {
+    renderGrid();
+    const grid = screen.getByRole('grid');
+    const cell = within(grid).getAllByRole('gridcell')[0]!;
+    await fireEvent.mouseDown(cell);
+    await fireEvent.mouseUp(cell);
+    await fireEvent.keyDown(grid, { key: 'e', ctrlKey: true });
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Export' })).toBeInTheDocument());
   });
 });

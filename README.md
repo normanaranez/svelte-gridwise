@@ -162,23 +162,17 @@ Each of these is covered by the package's tests:
   Bootstrap, Chakra and shadcn/ui.
 - **International:** every text translatable through `locale`, and right-to-left layouts with `dir="rtl"`.
 - **Keyboard:** arrow keys and Shift+arrows for ranges (left-to-right layouts), Enter/F2 and typing to edit, Escape,
-  Space to select a row, Alt+Enter to open a detail panel, Mod+Z to undo, Delete to clear, and configurable `hotkeys`
-  (see the limits below).
+  Space to select a row, Alt+Enter to open a detail panel, Mod+Z to undo, Delete to clear, configurable `hotkeys`
+  (see the limits below), and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
 - **Headless:** `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection, clipboard, export and
   storage helpers without any markup.
 - **SSR:** renders on the server and hydrates in SvelteKit.
 
 ## Coming soon
 
-These names are already in the types, so code written against them keeps compiling, but they do nothing yet and warn
-once in development:
-
-- **Keyboard shortcuts dialog:** `toolbarControls.shortcuts`, the grid method `openShortcuts()` and the `help`
-  shortcut (`Shift+/`, `hotkeys.bindings.help`).
+- **Keyboard and accessibility pass:** every default shortcut and the navigation keys verified, screen-reader checks
+  in a real browser, and the Hotkeys docs page.
   ([React docs](https://normanaranez.github.io/react-gridwise/hotkeys))
-
-Also not there yet:
-
 - **`DataGridThemeProvider`**, to set the theme, colour mode and density for every grid inside it. For now, pass
   `theme`, `colorMode` and `initialConfig.density` to each grid.
   ([React docs](https://normanaranez.github.io/react-gridwise/theming))
@@ -189,7 +183,7 @@ Also not there yet:
 - **Keyboard navigation and accessibility aren't finished.** The keys listed above work and are tested. Home, End,
   PageUp, PageDown, Mod+Home, Mod+End and the shortcuts for copy, select all, search, alignment, pinning, the sidebar,
   redo and export are implemented but not yet verified, nor are arrow keys in right-to-left layouts or Alt+Enter on
-  group and tree rows. A full keyboard and screen-reader pass comes with the shortcuts dialog.
+  group and tree rows. A full keyboard and screen-reader pass is coming next.
 - **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
   basic grid's hydration is checked and every page of the docs site is loaded with its live examples (no console
   errors, axe passing in light and dark), but dragging, scrolling and keyboard use aren't tested there yet. Dragging

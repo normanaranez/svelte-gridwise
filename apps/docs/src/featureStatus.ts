@@ -9,7 +9,7 @@ import { pages } from './nav';
 export type Status = 'ready' | 'soon';
 
 const SOON: readonly string[] = [
-  // The keyboard shortcuts dialog and the keyboard and accessibility pass: Step C's first group.
+  // The keyboard and accessibility pass and its page (Step C's first group; the shortcuts dialog itself has landed).
   'hotkeys',
 ];
 
@@ -21,7 +21,7 @@ export const statusOf = (slug: string): Status => featureStatus[slug] ?? 'ready'
 
 /** Where each item of the README's "Coming soon" list is documented. */
 export const soonParts: Record<string, string> = {
-  'Keyboard shortcuts dialog': 'hotkeys',
+  'Keyboard and accessibility pass': 'hotkeys',
   DataGridThemeProvider: 'theming',
   'bind:config': 'features/persistence',
 };
