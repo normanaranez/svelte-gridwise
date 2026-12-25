@@ -612,8 +612,8 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
   `$bindable()`, so `<DataGrid bind:config />` works, while `config` + `onConfigChange` behave exactly as in React.
   **Implemented 2026-12-25.** `DataGrid.svelte` declares `let { config = $bindable(), config: controlledConfig, ...props } = $props()`
   and hands the grid a wrapped `onConfigChange` that writes `config = next`, then calls the app's. The grid shows
-  `controlledConfig`: the same prop destructured a second time and never written, which Svelte compiles to a plain
-  read of the parent's value. A component can't tell whether it is bound, and without `bind:` Svelte keeps a write to
+  `controlledConfig`: the same prop destructured a second time and never written, which Svelte 5.63 compiles to a
+  plain read of the props object (`$$props.config`, no `prop()` signal of its own). A component can't tell whether it is bound, and without `bind:` Svelte keeps a write to
   a bindable prop as a local override (deep-proxied), so writing `config` and showing it would have shown changes an
   app passing `config` without `bind:` never applied: React's 'controlled config' twin in `PublicProps.test.ts` failed
   that way. Unbound, the write goes nowhere the grid reads; bound, it reaches the app's variable and comes back as
@@ -621,13 +621,24 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
   views, undo/redo, `setConfig`, a stored config loading), with the same object, before the app's callback runs; an
   app's write is applied like a controlled `config` and reports nothing; writing back what the grid gave never loops
   (both in `$state.raw` and in a deep `$state`); an unset binding leaves the grid on `initialConfig`/storage until the
-  first change fills it. The component only: `createDataGrid` takes `config`/`onConfigChange` as React's hook does.
+  first change fills it. An app's own write of the bound value is shown but, as with React's controlled `config`, not
+  saved to `storage` and not an undo step (`setConfig` through `bind:this` is). **`mount()` with a `$state` props
+  object binds:** Svelte's `prop()` gives a `$bindable` prop a setter when the props object is a `$state` proxy
+  (`svelte/src/internal/client/reactivity/props.js`), so `mount(DataGrid, { target, props: $state({ config, onConfigChange }) })`
+  writes the grid's `config = next` into the app's props object, and `$$props.config` then reads that write: the grid
+  shows changes the app never accepted, unlike React's controlled `config`. A component can't detect this; it is how
+  Svelte treats every bindable prop of every component mounted that way, so it is documented (Config Persistence page,
+  changeset), not worked around. A plain props object passed to `mount()` has no setter and keeps React's controlled
+  behaviour. The component only: `createDataGrid` takes `config`/`onConfigChange` as React's hook does.
   Tests: `tests/components/BindConfig.test.ts` ('sorting from a header updates the bound config', 'the bound value is
   the config onConfigChange receives, once per change', 'ref changes, undo and redo update the bound config too',
   'writing the bound config applies it like a controlled config', 'a bound config starts the grid on its layout',
   'an app writing back the config it received (…) fires onConfigChange once per change and never loops' ×2, 'a stored
   config loads into the bound config', 'changes to a bound config are saved to storage', 'with an unset bound config
-  the grid starts from initialConfig, and the first change fills the binding', 'config without bind: …'),
+  the grid starts from initialConfig, and the first change fills the binding', 'the app's own writes are shown but
+  neither saved to storage nor undoable, as React's controlled config', 'config without bind:' › 'shows only what the
+  app applies, as in React: a refused change is not shown, an applied one is'), `tests/components/BindConfigMount.test.ts`
+  ('a $state props object binds config: …', 'a plain props object keeps config controlled: …'),
   `tests/ssr/bindConfig.test.ts` (2) and `tests/types/svelteProps.test.ts` ('config is bindable, and its bound type is
   the config prop type (Q1)'; svelte-check compiles `bind:config` in `fixtures/BindConfigHost.svelte`). `types.ts` is
   unchanged. Docs: Config Persistence's "Two-way binding" section and `BindConfig` example.
