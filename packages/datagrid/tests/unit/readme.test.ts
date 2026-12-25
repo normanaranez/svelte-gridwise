@@ -89,4 +89,16 @@ describe('README', () => {
     const intro = readme.slice(0, readme.indexOf('\n## '));
     expect(intro).not.toMatch(/still coming|not in it yet/);
   });
+
+  it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
+    const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
+    // Sections 1–7 are the library itself (exports, API, locale, styling, hotkeys, behaviours).
+    const library = parity.slice(parity.indexOf('\n## 1. '), parity.indexOf('\n## 8. '));
+    const open = library.split('\n').filter((l) => l.startsWith('|') && /☐|◐/.test(l));
+    if (open.length === 0) return;
+    const intro = readme.slice(0, readme.indexOf('\n## '));
+    // Every feature is implemented (the unfinished list is empty), but not every parity row is tested yet.
+    expect(intro).not.toContain('Every feature of `@gridwise/react` is in this release;');
+    expect(section('Known limits')).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
+  });
 });
