@@ -95,7 +95,7 @@ describe('locale prop', () => {
     expect(grid).toHaveAccessibleName(en.grid);
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', en.searchPlaceholder);
     expect(screen.getAllByRole('gridcell').some((c) => c.textContent?.includes('1,234.5'))).toBe(true);
-    const chip = document.querySelector<HTMLElement>('[aria-roledescription]')!;
+    const chip = document.querySelector<HTMLElement>('[data-dg-group-chip] [aria-roledescription]')!;
     // dnd-kit adds the hidden description a moment after the chips mount.
     await waitFor(() => expect(chip).toHaveAccessibleDescription(en.groupChipInstructions));
 

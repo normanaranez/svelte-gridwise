@@ -182,9 +182,8 @@ Each of these is covered by the package's tests:
 - **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
   basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
   errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
-  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, but dragging
-  isn't tested there yet. Dragging
-  columns, group-panel chips and sidebar columns is tested with the keyboard only; row drag and the fill handle with
+  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested. Pointer
+  dragging of columns, chips and rows isn't tested there yet (a resize handle is): dragging columns, group-panel chips and sidebar columns is tested with the keyboard only; row drag and the fill handle with
   simulated pointer events and the keyboard.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to
   come.

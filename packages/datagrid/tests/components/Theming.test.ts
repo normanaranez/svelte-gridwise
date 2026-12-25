@@ -70,17 +70,20 @@ describe('theming', () => {
     expect(root().style.getPropertyValue('--dg-header-height')).toBe(`${d.headerHeight}px`);
     expect(root().style.getPropertyValue('--dg-cell-px')).toBe(`${d.cellPaddingX}px`);
     expect(dataRows().length).toBeGreaterThan(0);
+    expect(dataRows().length).toBeGreaterThan(0);
     for (const row of dataRows()) expect(row.style.height).toBe(`${d.rowHeight}px`);
   });
 
   it("a theme's density sizes replace the default ones", () => {
     renderGrid({ theme: { density: { compact: { rowHeight: 24 } } }, initialConfig: { density: 'compact' } });
     expect(root().style.getPropertyValue('--dg-row-height')).toBe('24px');
+    expect(dataRows().length).toBeGreaterThan(0);
     for (const row of dataRows()) expect(row.style.height).toBe('24px');
   });
 
   it("rowHeight overrides the density's row height for rows, as in React (the variable keeps the density's)", () => {
     renderGrid({ rowHeight: 50, initialConfig: { density: 'compact' } });
+    expect(dataRows().length).toBeGreaterThan(0);
     for (const row of dataRows()) expect(row.style.height).toBe('50px');
     expect(root().style.getPropertyValue('--dg-row-height')).toBe(`${defaultDensity.compact.rowHeight}px`);
   });

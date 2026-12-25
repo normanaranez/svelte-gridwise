@@ -511,7 +511,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     `colorMode` themselves. Two mechanics differ: the stored preset (`docs:theme`) is read after mount, not while
     rendering (React's site is not prerendered), so app.html marks a page with another stored preset and its examples
     stay hidden until they take it, as on a dark page; and the overview's `LiveMarket` and `StyledShowcase`, outside
-    React's frame, sit in a plain hiding wrapper with the site's mode, so the RTL toggle doesn't reach them, as in React.
+    React's frame, sit in a plain hiding wrapper with the site's mode, so the RTL toggle doesn't reach them, as in React. The site's RTL toggle sets `dir` on the frame's wrapper, not the
+    grid's `dir` prop, so it mirrors the layout only: arrow keys and resize direction follow the prop, exactly as on
+    React's site (`DocsSettings.tsx`); kept for parity.
     The Theming page's "For the whole app" adds a sentence React's lacks: the grid's own props win, the nearest provider
     replaces an outer one, and the site's examples sit in one. `ToolbarControls`,
     `ExternalControls`, `TourCustom` and the playground's generated code have React's shortcuts button again since

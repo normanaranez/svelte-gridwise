@@ -190,7 +190,8 @@
  * Examples are prerendered in the light colour mode with the default grid theme: the server can't know the reader's
  * choices, and the grid sets its colours inline. On a dark page, or one with another stored grid theme (app.html), they
  * stay hidden (keeping their space) until the site's settings have started and they have their real look, instead of
- * flashing the defaults. Without scripts the page stays light (app.html).
+ * flashing the defaults. Without scripts the page stays light (app.html); if the app bundle fails after app.html's
+ * script ran, examples on a dark or re-themed page stay hidden.
  */
 [data-theme='dark'] [data-example-demo]:not([data-theme-ready]),
 [data-grid-theme] [data-example-demo]:not([data-theme-ready]) {

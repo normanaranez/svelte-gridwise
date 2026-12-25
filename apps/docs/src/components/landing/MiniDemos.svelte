@@ -128,7 +128,6 @@
       floatingFilters
       showToolbar={false}
       initialConfig={sortedInit}
-     
       aria-label="Sortable, filterable team"
     />
   </ExampleFrame>
@@ -161,7 +160,6 @@
       height={240}
       showToolbar={false}
       initialConfig={groupedInit}
-     
       aria-label="Team grouped by department"
     />
   </ExampleFrame>
@@ -176,7 +174,6 @@
       height={240}
       cellSelection
       initialConfig={compact}
-     
       aria-label="Select cells and copy them"
     />
   </ExampleFrame>
