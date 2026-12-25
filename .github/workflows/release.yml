@@ -7,12 +7,17 @@ on:
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 permissions:
-  contents: write # push the version branch
+  contents: write # push the version branch, create tags/releases
   pull-requests: write # open the "Version Packages" PR
+  id-token: write # npm provenance
 
+# As react-gridwise: while changesets are pending this pushes `changeset-release/master` (Actions may not open PRs in
+# this repo, so the "Version Packages" PR is opened by hand); once that PR is merged and no changesets are left, it
+# publishes to npm with provenance and creates the GitHub release. Merging a Version Packages PR is therefore the
+# publish, and needs the user's yes (CLAUDE.md rule 14, D18).
 jobs:
   release:
-    name: Version
+    name: Version or publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,6 +26,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -28,14 +34,17 @@ jobs:
       - run: pnpm build
       - run: pnpm test
 
-      # Versioning only. There is deliberately no publish-script and no npm token: publishing to npm is added only
-      # when the user approves it in Phase 6 (D18), and @gridwise/svelte stays "private" until then.
-      - name: Create release PR
+      - name: Create release PR or publish to npm
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           version-script: pnpm version-packages
+          publish-script: pnpm release
           commit-message: 'chore: version packages'
           pr-title: 'chore: version packages'
+          create-github-releases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

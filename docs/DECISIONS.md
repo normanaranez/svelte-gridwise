@@ -182,6 +182,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   workflow publishes to npm until the user approves the automatic publish workflow after 0.1.0 is on npm. Unfinished
   props, column meta fields and ref methods stay declared in `types.ts` (React's surface) and warn once in development.
   *(Was: unpublishable until the user asks, publishing approved in Phase 6.)*
+  *(2026-12-25, user: the hand publish of 0.1.0 never reached npm, and the user asked for release.yml to work as
+  react-gridwise's does. It now publishes with `pnpm release`, provenance and GitHub releases once a Version Packages PR
+  is merged and no changesets are left; Actions may not open PRs here, so that PR is still opened by hand. Merging it is
+  the publish and needs the user's yes. The `NPM_TOKEN` secret is the user's.)*
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
   (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one
