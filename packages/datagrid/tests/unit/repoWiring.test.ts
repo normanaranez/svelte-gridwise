@@ -61,6 +61,16 @@ describe('repro template', () => {
     expect(read('CONTRIBUTING.md')).toContain('[`examples/repro-template`](examples/repro-template)');
     expect(read('examples/repro-template/README.md')).toContain(stackblitz);
   });
+
+  it('every link to StackBlitz says to swap `workspace:*` for a published version, or the install fails there', () => {
+    // `workspace:*` keeps the template on the local build in CI (React's and Vue's templates do the same), and only
+    // resolves inside this monorepo, so each place that sends a reporter to StackBlitz carries the step.
+    // (`\\?`: the workflow's comment is a JS template literal, its backticks escaped.)
+    const swap = /replace \\?`"workspace:\*"\\?` for \\?`@gridwise\/svelte\\?` with the version you use/i;
+    expect(read('.github/ISSUE_TEMPLATE/bug_report.yml')).toMatch(swap);
+    expect(read('.github/workflows/needs-repro.yml')).toMatch(swap);
+    expect(read('examples/repro-template/README.md')).toMatch(swap);
+  });
 });
 
 describe('the release workflow is react-gridwise\'s and vue-gridwise\'s', () => {

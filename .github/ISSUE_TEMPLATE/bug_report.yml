@@ -13,8 +13,10 @@ body:
 
         1. Open the repro template on StackBlitz: https://stackblitz.com/github/normanaranez/svelte-gridwise/tree/master/examples/repro-template
            (or copy [`examples/repro-template`](https://github.com/normanaranez/svelte-gridwise/tree/master/examples/repro-template) locally).
-        2. Change `src/App.svelte` until it shows the bug, keeping only what's needed.
-        3. Fork/save it and paste the link below.
+        2. In its `package.json`, replace `"workspace:*"` for `@gridwise/svelte` with the version you use
+           (e.g. `"^0.3.0"`): `workspace:` only resolves inside this monorepo, so the install fails until you do.
+        3. Change `src/App.svelte` until it shows the bug, keeping only what's needed.
+        4. Fork/save it and paste the link below.
 
         Please search [existing issues](https://github.com/normanaranez/svelte-gridwise/issues) first. Questions belong in
         [Discussions](https://github.com/normanaranez/svelte-gridwise/discussions).
