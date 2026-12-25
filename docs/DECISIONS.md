@@ -184,7 +184,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   *(Was: unpublishable until the user asks, publishing approved in Phase 6.)*
   *(2026-12-25, user: the hand publish of 0.1.0 never reached npm, and the user asked for release.yml to work as
   react-gridwise's does. It now publishes with `pnpm release`, provenance and GitHub releases once a Version Packages PR
-  is merged and no changesets are left; Actions may not open PRs here, so that PR is still opened by hand. Merging it is
+  is merged and no changesets are left. The repo setting "Allow GitHub Actions to create and approve pull requests" was
+  turned on (user's approval, 2026-12-25), so the workflow opens that PR itself; 0.2.0 was the first version on npm. Merging it is
   the publish and needs the user's yes. The `NPM_TOKEN` secret is the user's.)*
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
