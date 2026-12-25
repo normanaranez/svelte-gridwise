@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
@@ -22,9 +21,6 @@
       meta: { dataType: 'number', aggregation: 'sum', valueFormatter: (v) => usd.format(Number(v)) },
     },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -43,5 +39,4 @@
   selectionMode="multiple"
   checkboxSelection
   initialConfig={{ grouping: ['department'] }}
-  colorMode={colorMode.current}
 />

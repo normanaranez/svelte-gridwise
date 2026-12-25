@@ -1,7 +1,6 @@
 <script lang="ts">
   import { DataGrid, themes, type ThemeName } from '@gridwise/svelte';
   import CodeBlock from '#lib/CodeBlock.svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { groupedPersonColumns, personColumns } from './columns';
   import { fetchPeople, people } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -64,9 +63,6 @@
     ['showToolbar', 'Toolbar'],
     ['sidebar', 'Sidebar'],
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div class="grid gap-4">
@@ -115,7 +111,6 @@
       sidebar={{ ...allSidebarTabs, enabled: o.sidebar }}
       theme={themes[o.theme]}
       dir={o.dir}
-      colorMode={colorMode.current}
     />
   {/key}
   <CodeBlock {code} lang="svelte" />

@@ -22,7 +22,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | Headless API members (instance, actions, data, editing, pagination, history) | 74 | §3.1–3.6 |
 | Option-object members (hotkeys, sidebar, toolbar, tree) | 21 | §3.7 |
 | Contexts | 3 | §3.8 |
-| Locale key groups (163 keys) | 20 | §4 |
+| Locale key groups (164 keys) | 20 | §4 |
 | CSS variables | 29 | §5.1 |
 | `classNames` slots | 16 | §5.2 |
 | Stylesheet, classes, data attributes | 8 | §5.3 |
@@ -50,7 +50,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `useDataGrid` | hook | `src/core/useDataGrid.ts` | `src/core/useDataGrid.svelte.ts` | **`createDataGrid`** (D1) | ☑ done + tested (createDataGrid; publicSurface, EditingCore, selectionPerf, HeadlessHistory, ssr/headless) |
 | `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | `src/core/useDataGrid.ts` | same file | same names (Q4: React's names kept) | ☑ done + tested (publicTypes) |
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` | types | `src/publicTypes.ts` | `src/publicTypes.ts` (byte-identical) | same | ☑ done + tested (publicSurface type imports) |
-| `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☐ todo |
+| `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component with `children` snippet | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`, `publicSurface`, `entries`, `types/svelteProps`, `test:pack` kit app) |
 | `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | `src/theme/presets/*` | same (byte-identical) | same | ☑ done + tested |
 | `ThemeName` | type | `src/theme/presets/index.ts` | same | same | ☑ done + tested (`entryExports.test.ts`) |
 | `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☑ done + tested |
@@ -292,10 +292,10 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 
 | Prop | Type | React file | Svelte target | Svelte form | Status |
 | --- | --- | --- | --- | --- | --- |
-| `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☐ todo |
-| `colorMode` | `ColorMode` | same | same | prop | ☐ todo |
-| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☐ todo |
-| `children` | `ReactNode` | same | same | `children` snippet | ☐ todo |
+| `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☑ done + tested (`ThemeProvider.test.ts`: applied, overrides with `base`, grid's prop wins, nearest provider wins, follows changes; `ssr/theming.test.ts`) |
+| `colorMode` | `ColorMode` | same | same | prop | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
+| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☑ done + tested (`ThemeProvider.test.ts`: shadowed, as in React) |
+| `children` | `ReactNode` | same | same | `children` snippet (required, as React's) | ☑ done + tested (`types/svelteProps.test.ts`) |
 
 ---
 
@@ -455,30 +455,30 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | React context | Provides | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it; internal `getThemeContext()` reads it; getters keep it reactive (D6) | ☐ todo |
-| `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | `LocaleProvider.ts` (D22) (`setLocale(() => locale)` / `getLocale()` returning a getter object) | ☐ todo |
+| `ThemeContext` | `{ theme?, colorMode?, density? }` | `src/theme/ThemeProvider.tsx` | `ThemeProvider.svelte` sets it through `setThemeContext`; internal `useThemeContext()` (`theme/ThemeProvider.ts`) reads it; getters keep it reactive (D6, D47) | ☑ done + tested (`ThemeProvider.test.ts` "follows the provider's props when they change" fails with a plain object) |
+| `LocaleContext` | merged `GridLocale` | `src/features/i18n/LocaleProvider.tsx` | no separate context: components read `useGridUi().grid.locale` (`$derived(mergeLocale(locale))`); `LocaleProvider.ts` keeps `mergeLocale` (D22, D48) | ☑ done + tested (`I18n.test.ts` 'a new locale re-renders…' and 'a partial locale…'; `locale.test.ts` twin) |
 | `GridUiContext` | grid, UI props, virtualizers, refs, focus/range/editing/drag state | `src/components/GridContext.tsx` | `GridContext.ts` (`setGridUi(ctx)` / `useGridUi()`, throws outside a grid; members are getters) | ◐ in progress (group 1 fields; later groups add theirs, as React lists them) |
 
 ---
 
-## 4. Locale keys (`GridLocale`, 163 keys; `en.ts` copied byte-identical)
+## 4. Locale keys (`GridLocale`, 164 keys; `en.ts` copied byte-identical)
 
 Every key is kept with the same name and signature. Each group's row is ticked when every string in it is rendered
 from the locale in a test (or pinned by `locale.test`).
 
 | Group | Keys | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| Identity and status (11) | `code` `grid` `loading` `loadingMore` `noRows` `noRowsFiltered` `error` `retry` `endOfData` `rowsCount` `renderError` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
-| Quick search (3) | `search` `searchPlaceholder` `clearSearch` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Identity and status (11) | `code` `grid` `loading` `loadingMore` `noRows` `noRowsFiltered` `error` `retry` `endOfData` `rowsCount` `renderError` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (all 11 in `I18n.test.ts`; `code` formats numbers there and in `ssr/i18n.test.ts`) |
+| Quick search (3) | `search` `searchPlaceholder` `clearSearch` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`I18n.test.ts`) |
 | Export (9) | `export` `exportCsv` `exportExcel` `exportScope` `exportScopeSelected` `exportScopeLoaded` `exportScopeAll` `exportProgress` `cancel` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; `Export.test.ts` renders all nine) |
-| Toolbar and density (8) | `density` `densityCompact` `densityStandard` `densityComfortable` `toggleSidebar` `shortcuts` `undo` `redo` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
-| Sorting (3) | `sortAscending` `sortDescending` `clearSort` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Toolbar and density (8) | `density` `densityCompact` `densityStandard` `densityComfortable` `toggleSidebar` `shortcuts` `undo` `redo` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (7 in `I18n.test.ts`; `toggleSidebar` is rendered nowhere in React since the toolbar toggle was deprecated, D48) |
+| Sorting (3) | `sortAscending` `sortDescending` `clearSort` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`I18n.test.ts`, header menu of a sorted column) |
 | Filter UI (4) | `filter` `clearFilter` `clearAllFilters` `activeFilters` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`Filters.test.ts`, `ApiRenames.test.ts`) |
-| Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ◐ in progress (byte-identical locale; all 19 render; `groupBy`/`ungroup` asserted in `RowGrouping.test.ts`; `autosizeAll`, `hideColumn` and `resetColumn` not yet asserted as rendered) |
-| Filter operators and editors (25) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (all 19 in `I18n.test.ts`; `groupBy`/`ungroup` also in `RowGrouping.test.ts`) |
+| Filter operators and editors (26) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterLast7Days` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (the 24 React renders in `I18n.test.ts`; `apply` and `reset` are rendered nowhere in React, D48; `filterLast7Days` was missing from this row, and from the old 163-key count) |
 | Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (strings asserted in `Selection.test.ts`) |
 | Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; `SidebarTabs.test.ts`, `Sidebar.test.ts`; `alignment` is a config key React never renders) |
-| Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (all 13 in `I18n.test.ts`) |
 | Shortcuts dialog (3) | `shortcutsTitle` `close` `shortcutLabels` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical; title, close button and labels in `ShortcutsDialog.test.ts`, `CellEditing.test.ts`, `ExternalControls.test.ts`) |
 | Editing, paste, fill (9) | `edit` `invalidValue` `editCell` `editSaving` `editSaveFailed` `editInvalid` `pasteSkipped` `cellsCleared` `cellsFilled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`CellEditing.test.ts`, `EditingCore.test.ts`, `PasteClear.test.ts`, `FillHandle.test.ts` (`edit` is unused in React too)) |
 | Row drag (5) | `rowDragHandle` `rowDragStart` `rowDragOver` `rowDrop` `rowDragCancel` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; all 5 announced or rendered in `RowDrag.test.ts`) |
@@ -487,7 +487,7 @@ from the locale in a test (or pinned by `locale.test`).
 | Cell menu (3) | `copy` `copyWithHeaders` `filterByValue` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`CellMenu.test.ts`) |
 | Pagination (8) | `pagination` `rowsPerPage` `firstPage` `previousPage` `nextPage` `lastPage` `pageStatus` `pageRange` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; all 8 rendered in `Pagination.test.ts`) |
 | Server data (1) | `serverCursorStuck` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`InfiniteCursor.test.ts`, `ServerGrouping.test.ts`) |
-| Row groups section and group chips (13) | `rowGroups` `rowGroupsEmpty` `moveGroupUp` `moveGroupDown` `groupByColumn` `groupChipRoleDescription` `groupChipInstructions` `groupChipPickedUp` `groupChipMoved` `groupChipOutside` `groupChipDropped` `groupChipRemoved` `groupChipCancelled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☐ todo |
+| Row groups section and group chips (13) | `rowGroups` `rowGroupsEmpty` `moveGroupUp` `moveGroupDown` `groupByColumn` `groupChipRoleDescription` `groupChipInstructions` `groupChipPickedUp` `groupChipMoved` `groupChipOutside` `groupChipDropped` `groupChipRemoved` `groupChipCancelled` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ◐ in progress (9 in `I18n.test.ts`: the section, chip role description, instructions (also after a locale change) and the Moved/Cancelled announcements; `groupChipPickedUp`, `groupChipDropped`, `groupChipOutside` and `groupChipRemoved` need a real browser's layout and wait for the grouping e2e) |
 
 ---
 
@@ -497,35 +497,35 @@ from the locale in a test (or pinned by `locale.test`).
 
 | Variable | Kind | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- |
-| `--dg-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-header-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-header-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-hover` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-selected` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-stripe` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-range-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-range-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-text-muted` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-accent` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `PublicProps.test.ts`) |
-| `--dg-accent-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-danger` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-focus-ring` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-menu-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-menu-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-input-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-input-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-overlay-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-skeleton` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-pinned-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-radius` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-font` | font family | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-font-size` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-header-font-weight` | number | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☐ todo |
-| `--dg-row-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-header-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
-| `--dg-cell-px` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`) |
+| `--dg-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-header-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-header-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-hover` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-selected` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-stripe` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-range-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-range-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-text-muted` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-accent` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `PublicProps.test.ts`, `Theming.test.ts`) |
+| `--dg-accent-text` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-danger` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-focus-ring` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-menu-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-menu-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-input-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-input-border` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-overlay-bg` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-skeleton` | colour | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-pinned-shadow` | shadow | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-radius` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-font` | font family | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-font-size` | length | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-header-font-weight` | number | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`Theming.test.ts`: on the root for every preset in both modes; `ssr/theming.test.ts`) |
+| `--dg-row-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-header-height` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
+| `--dg-cell-px` | density | `src/theme/tokens.ts` | `src/theme/tokens.ts` | ☑ done + tested (`misc.test.ts`, `Theming.test.ts`) |
 
 ### 5.2 `classNames` slots (`ClassNameSlot`, 16)
 
@@ -552,10 +552,10 @@ from the locale in a test (or pinned by `locale.test`).
 
 | Item | React | Svelte target | Status |
 | --- | --- | --- | --- |
-| Stylesheet | `src/styles.css`: Tailwind v4, no preflight, `@layer theme, base, components, utilities`, `@custom-variant dark` on `[data-dg-mode="dark"]` | `src/styles.css` (drift `patch`: `@source` globs) | ☐ todo |
+| Stylesheet | `src/styles.css`: Tailwind v4, no preflight, `@layer theme, base, components, utilities`, `@custom-variant dark` on `[data-dg-mode="dark"]` | `src/styles.css` (drift `patch`: `@source` globs) | ☑ done + tested (`stylesheet.test.ts`: layers, no preflight, `dark:` compiles to `[data-dg-mode="dark"]`, colour mapping; `buildOutput.test.ts`) |
 | Utility class strings | inline in markup (`bg-dg-header`, `text-dg-muted`, …) | identical strings in `.svelte` markup | ☐ todo |
 | Component classes | `.dg-root .dg-cell .dg-cell-content .dg-row .dg-pinned-start .dg-pinned-end .dg-sr .dg-skeleton .dg-editor .dg-editor-wrap .dg-edit-msg .dg-group-chip` and the rest used in markup | same | ☐ todo |
-| Root data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density` | same | ☐ todo |
+| Root data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density` | same | ☑ done + tested (`Theming.test.ts`, `ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
 | Feature data attributes | `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-dg-group-panel`, `data-dg-group-chip`, `data-dg-group-chip-preview`, `data-dg-size`, `data-dg-sidebar`, `data-dg-sidebar-strip`, `data-dg-sidebar-title` | same | ☐ todo |
 | Cell/row state attributes | `data-row-id`, `data-col-id`, `data-index`, `data-focused`, `data-range`, `data-edge-top/bottom/start/end`, `data-fill`, `data-editing`, `data-edit-status`, `data-edit-error`, `data-dragging`, `data-drop`, `data-pinned`, `data-resizing`, `data-header-group`, `data-bg` | same | ☐ todo |
 | Numeric inline styles get `px` | React adds `px` | write `` `${n}px` `` everywhere (Svelte doesn't) | ☑ done + tested (`DataGrid.test.ts`, `RowGrouping.test.ts`) |
@@ -598,12 +598,12 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | --- | --- | --- | --- | --- |
 | `ArrowUp` | move focus up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`PublicProps.test.ts`) |
 | `ArrowDown` | move focus down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done (`CellMenu.test.ts` 'Shift+F10 on the focused cell…', `PasteClear.test.ts`) |
-| `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ◐ in progress (plain moves: `PublicProps.test.ts`; collapses tree rows: `TreeData.test.ts`; collapses group rows and focuses the parent group: `RowGrouping.test.ts`; RTL mirroring with group 15) |
-| `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ◐ in progress (plain moves: `PublicProps.test.ts`; expands tree rows: `TreeData.test.ts`; group rows: `RowGrouping.test.ts`, `ServerGrouping.test.ts`; RTL mirroring with group 15) |
+| `ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (plain moves: `PublicProps.test.ts`; collapses tree rows: `TreeData.test.ts`; collapses group rows and focuses the parent group: `RowGrouping.test.ts`; RTL: moves to the next column, tree/group keys not mirrored, as React: `Rtl.test.ts`; real focus: `e2e/grid.spec.ts`) |
+| `ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (plain moves: `PublicProps.test.ts`; expands tree rows: `TreeData.test.ts`; group rows: `RowGrouping.test.ts`, `ServerGrouping.test.ts`; RTL: moves to the previous column, still expands: `Rtl.test.ts`; real focus: `e2e/grid.spec.ts`) |
 | `Shift+ArrowUp` | move focus up (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`PublicProps.test.ts` (range)) |
 | `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done (`FillHandle.test.ts`: the range grows with Shift+ArrowDown) |
-| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ◐ in progress (the range: `PublicProps.test.ts`; RTL mirroring with group 15) |
-| `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight) |
+| `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (the range: `PublicProps.test.ts`; RTL: `Rtl.test.ts`, real browser `e2e/grid.spec.ts`) |
+| `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight; RTL mirrored: `Rtl.test.ts`) |
 | `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
 | `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
 | `PageUp` | one page up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
@@ -663,14 +663,14 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Pinned rows** | `pinnedTopRows`/`pinnedBottomRows`: sticky, rendered with column renderers, excluded from sort/filter/paging/selection/editing/export; totals inside the bottom block | `features/pinnedRows` | `features/pinnedRows` | ☑ done + tested (`PinnedRows.test.ts` 7/7, `PinnedRowsUi.test.ts` 9, `useStickyStacks.svelte.test.ts` 3; real sticky scrolling in Phase 6 e2e; D41) |
 | **Export** | CSV and XLSX (lazy `write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, header group rows, collapsed groups export their leaves, export menu, `onExport` with the resolved scope | `features/export, DataGrid.tsx` | `features/export, DataGrid.svelte` | ☑ done + tested (`Export.test.ts`, `RowGrouping.test.ts` (the Mod+E key: §6.1 `export`)) |
 | **Persistence and views** | `storage` (sync/async), `storageKey`, `configVersion` + `migrate`, `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig`, built-in read-only views, default view applied after hydration, `configsEqual` ignoring `schemaVersion`, views panel (compact rows, tags, modified dot, rename, two-click delete), no storage on the server; a config saved by the React grid loads unchanged | `features/persistence, components/Sidebar/ViewsPanel.tsx` | `features/persistence` | ☑ done (`Persistence.test.ts`, `ViewsPanel.test.ts`, `Views.test.ts`, the Phase 3 `config`/`useGridConfig`/`views` twins, `headless.test.ts` ('does not read or write storage') and `ssr.test.ts` for storage on the server; the rename blur in real Chrome waits for the Phase 6 e2e; D35) |
-| **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☑ done + tested (each attribute against React's values, the Announcer and landmarks: `Accessibility.test.ts`; keys: `Hotkeys.test.ts`; dialog: `ShortcutsDialog.test.ts`; real focus: `e2e/keyboard.spec.ts`; axe on React's pages: `e2e/a11y.spec.ts`; RTL arrows with group 15) |
+| **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☑ done + tested (each attribute against React's values, the Announcer and landmarks: `Accessibility.test.ts`; keys: `Hotkeys.test.ts`; dialog: `ShortcutsDialog.test.ts`; real focus: `e2e/keyboard.spec.ts`; axe on React's pages: `e2e/a11y.spec.ts`; RTL arrows: `Rtl.test.ts`, `e2e/grid.spec.ts`) |
 | **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.ts` | ☑ done + tested (`Hotkeys.test.ts` 'hotkey isolation': two grids, a nested grid both ways, a key the nested grid leaves alone; `MasterDetail.test.ts`; real page: `e2e/keyboard.spec.ts`) |
 | **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ◐ in progress (loading skeleton, `loadingState`, empty, error and footer count render; server-grouping empty and error states: `ServerGrouping.test.ts`; the rest with groups 3 and 14) |
 | **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block; resets only a failed cell, D29) |
 | **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ◐ in progress (popovers and menus: `Filters.test.ts` portal and sole-node tests, D31, `Menus.test.ts`; shortcuts dialog: `ShortcutsDialog.test.ts`; drag preview with 12) |
-| **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☐ todo |
-| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☐ todo |
-| **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ◐ in progress (`ssr.test.ts` 5/5 with the real grid; the hydration check moves to the real grid with the docs, Phase 5) |
+| **i18n and RTL** | `locale` merged over `en`; `dir="rtl"` mirrors layout, arrow keys and resize direction | `features/i18n, DataGrid.tsx` | `features/i18n` | ☑ done + tested (`I18n.test.ts`, `Rtl.test.ts`, `Resizing.test.ts` RTL drag, `DataGridBehaviour` RTL twins, `ssr/i18n.test.ts`; real browser: pinned side, arrows, Shift+arrows, End/Home scrolling and resize drag in `e2e/grid.spec.ts`; D48) |
+| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities, `rowHeight` override, `--dg-*` variables on the root, theme provider context | `theme/*` | `theme/*` | ☑ done + tested (`Theming.test.ts`, `ThemeProvider.test.ts`, `ssr/theming.test.ts`, `misc.test.ts`, `PublicProps.test.ts`) |
+| **SSR** | No DOM, storage or fetch while rendering on the server; renders client, server, grouped, RTL and themed grids; hydrates without mismatch | `tests/ssr/ssr.test.tsx` | `tests/ssr (`svelte/server`)` | ◐ in progress (`ssr.test.ts` 5/5 with the real grid; a localized RTL grid and no `dir` when unset: `ssr/i18n.test.ts`; themed: `ssr/theming.test.ts`; the hydration check moves to the real grid with the docs, Phase 5) |
 | **Performance** | Throttled scroll and pointer handlers, debounced saves and callbacks, O(1) per-row checks, no option objects rebuilt per row (trap 7), bench budgets | `bench/run.ts` | `bench/run.ts` | ☐ todo |
 | **Dev warnings** | `warnOnce`: pagination ignored, grouping server data without `fetchGroups`, deprecated `sidebarToggle`, invalid paste binding; prefix `[svelte-gridwise]` | `core/warnOnce.ts` | `core/warnOnce.svelte.ts` | ◐ in progress (deprecated `sidebarToggle`: `Sidebar.test.ts`; grouping server data without `fetchGroups`: `ServerGrouping.test.ts`; paste binding: `PasteClear.test.ts`; pagination with group 14) |
 
@@ -783,7 +783,7 @@ Each row is ported from the named React source and verified by the tests in §9 
 | `src/features/tree/treeData.ts` | `src/features/tree/treeData.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/features/tree/useTreeData.ts` | `src/features/tree/useTreeData.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done (`TreeData.test.ts`, `TreeDataUi.test.ts`, `EditingCore.test.ts`) |
 | `src/features/virtual/useGridVirtualizer.ts` | `src/features/virtual/useGridVirtualizer.svelte.ts` | rewrite with runes (getters in, live getters out) | ☑ done + tested (`Virtualization.test.ts`, `PaginationUi.test.ts`, `PublicProps.test.ts`) |
-| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6) | ◐ in progress (context helpers in `theme/ThemeProvider.ts`; the component with group 15) |
+| `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | component, exported as `DataGridThemeProvider` (D6); context helpers in `theme/ThemeProvider.ts` | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
 | `src/theme/tokens.ts` | `src/theme/tokens.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/antd.ts` | `src/theme/presets/antd.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
 | `src/theme/presets/bootstrap.ts` | `src/theme/presets/bootstrap.ts` | copy, byte-identical (drift `same`) | ☑ done + tested |
@@ -818,7 +818,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/misc.test.ts` | 35 | `tests/unit/misc.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/pastePlan.test.ts` | 4 | `tests/unit/pastePlan.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/planFill.test.ts` | 9 | `tests/unit/planFill.test.ts` | copy, byte-identical | ☑ done + tested |
-| `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ◐ in progress (drift patch; the main-entry list gains `DataGridThemeProvider` in Phase 4) |
+| `tests/unit/publicSurface.test.ts` | 3 | `tests/unit/publicSurface.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch: `createDataGrid` and the TanStack renderers; the main-entry list has `DataGridThemeProvider`) |
 | `tests/unit/publicTypes.test.ts` | 9 | `tests/unit/publicTypes.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/selection.test.ts` | 20 | `tests/unit/selection.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
 | `tests/unit/selectionPerf.test.ts` | 1 | `tests/unit/selectionPerf.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (drift patch) |
@@ -870,6 +870,7 @@ that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-
 **Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Export.test.ts`, `ExportTracking.svelte.test.ts`, `MenuCallbacks.svelte.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
 `Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4); `ShortcutsDialog.test.ts`, `Hotkeys.test.ts`, `Accessibility.test.ts` (group 16);
+`ThemeProvider.test.ts`, `Theming.test.ts`, `ssr/theming.test.ts`, `unit/stylesheet.test.ts` (group 15);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).
 
 ---
@@ -930,7 +931,7 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 | `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☑ done + tested |
 | `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☑ done + tested |
 | `/recipes` | Recipes | `apps/docs/src/pages/recipes.mdx` | `apps/docs/src/routes/recipes/+page.svx` | UrlState | — | ☑ done + tested |
-| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☑ done + tested |
+| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☑ done + tested ("For the whole app" documents `DataGridThemeProvider` as React's does, no `<Soon>` since group 15: `featureStatus.test`; every example on the site runs in it) |
 | `/versioning` | Versioning & Upgrading | `apps/docs/src/pages/versioning.mdx` | `apps/docs/src/routes/versioning/+page.svx` | — | — | ☑ done + tested |
 | `/advanced/cell-editing` | Cell Editing | `apps/docs/src/pages/advanced/cell-editing.mdx` | `apps/docs/src/routes/advanced/cell-editing/+page.svx` | CellEditing, CustomEditor, RowEditing, SpreadsheetEditing | 2 | ☑ done + tested |
 | `/advanced/fill-handle` | Fill Handle | `apps/docs/src/pages/advanced/fill-handle.mdx` | `apps/docs/src/routes/advanced/fill-handle/+page.svx` | FillHandle | — | ☑ done + tested |
@@ -952,7 +953,7 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 | `/features/filtering` | Filtering | `apps/docs/src/pages/features/filtering.mdx` | `apps/docs/src/routes/features/filtering/+page.svx` | Filtering, ServerFilters | 1 | ☑ done + tested |
 | `/features/grouped-columns` | Grouped Columns | `apps/docs/src/pages/features/grouped-columns.mdx` | `apps/docs/src/routes/features/grouped-columns/+page.svx` | GroupedColumns | — | ☑ done + tested |
 | `/features/header-menu` | Header Menu | `apps/docs/src/pages/features/header-menu.mdx` | `apps/docs/src/routes/features/header-menu/+page.svx` | CellMenu, HeaderMenu | 2 | ☑ done + tested |
-| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☑ done + tested |
+| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☑ done + tested (every claim checked against group 15's tests: locale merge and `code` in `I18n.test.ts`, mirrored layout, start-pinned side and swapped arrows in `Rtl.test.ts` and `e2e/grid.spec.ts`) |
 | `/features/infinite-scroll` | Infinite Scroll | `apps/docs/src/pages/features/infinite-scroll.mdx` | `apps/docs/src/routes/features/infinite-scroll/+page.svx` | InfiniteSvelteQuery, InfiniteScroll | 3 | ☑ done + tested |
 | `/features/pagination` | Pagination | `apps/docs/src/pages/features/pagination.mdx` | `apps/docs/src/routes/features/pagination/+page.svx` | Pagination, ServerPagination | 2 | ☑ done + tested |
 | `/features/persistence` | Config Persistence | `apps/docs/src/pages/features/persistence.mdx` | `apps/docs/src/routes/features/persistence/+page.svx` | Persistence | — | ☑ done + tested |
@@ -970,9 +971,10 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 
 Notes on ready pages:
 
-- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Theming (`DataGridThemeProvider`, "For
-  the whole app") and Config Persistence (`bind:config`). The props and ref tables badge unfinished members `Soon`
-  (none since the shortcuts dialog landed). No page is soon since Hotkeys landed (Step C group 16).
+- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Config Persistence (`bind:config`);
+  Theming's "For the whole app" left its callout when `DataGridThemeProvider` landed (Step C group 15). The props and
+  ref tables badge unfinished members `Soon` (none since the shortcuts dialog landed). No page is soon since Hotkeys
+  landed (Step C group 16).
 - Deliberate differences, each in D44: the overview's comparison table has no MUI X column (a React-only grid); the
   Svelte Query example is `InfiniteSvelteQuery`; the Getting Started "Next.js and SSR" section is "SvelteKit and SSR";
   React's package-history paragraphs (renames, "removed in 1.0") and its "Advanced · Phase 2" heading badges are
@@ -988,7 +990,9 @@ Ticked = the file exists, `apps/docs/tests/examples.test.ts` finds it shown on a
 `<Example files>` entry, a feature-tour tab or a direct import) and finds no page naming a missing example, and
 `e2e/site.spec.ts` loads every page it is on without console errors and with axe passing in light and dark. The
 support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical copies, checked by `pnpm check:drift`
-(`docs` section of `scripts/core-drift.json`).
+(`docs` section of `scripts/core-drift.json`). As in React, every example runs inside `ExampleFrame`'s
+`DataGridThemeProvider` and reads none of the site's settings itself (`examples.test`; since Step C group 15 they no
+longer pass `colorMode` themselves); `Theming.svelte` passes its own picker's mode, as React's does.
 
 | React example | Svelte target (`apps/docs/src/examples/`) | Used on | Status |
 | --- | --- | --- | --- |
@@ -1067,7 +1071,8 @@ support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical cop
 
 Targets are under `apps/docs/`. Ticked = the file exists and a test covers it: `e2e/site.spec.ts` (every page of the
 public build under `/svelte-gridwise`, light and dark, 1400px and 390px), `e2e/site-shell.spec.ts` (coming-soon
-pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 404 in the public build),
+pages, sitemap, Soon badge, theme toggle, example settings, skip link, mobile menu, spike pages 404 in the public
+build),
 `e2e/spikes/docs-shell.spec.ts` (`/<slug>` with a 200, an example with its own source, sidebar navigation, noindex
 404) and the docs' Vitest suite (`apps/docs/tests/`). Svelte keeps shared site pieces in `src/lib/` (imported as
 `#lib/…`); the home page's sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
@@ -1077,7 +1082,7 @@ pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 40
 | --- | --- | --- |
 | `apps/docs/src/components/CodeBlock.tsx` | `src/lib/CodeBlock.svelte` (+ `src/lib/highlight.ts`, `src/lib/mdsvex/Pre.svelte`) | ☑ done + tested |
 | `apps/docs/src/components/DocLayout.tsx` | `src/routes/+layout.svelte` + `src/lib/{SideNav,Toc,Drawer}.svelte` + `src/lib/mdsvex/Page.svelte` | ☑ done + tested |
-| `apps/docs/src/components/DocsSettings.tsx` | `src/lib/exampleColorMode.ts`, `src/lib/ExampleFrame.svelte`, `src/lib/theme.svelte.ts` (the site's colour mode only) | ◐ colour mode done + tested (`site.spec` dark pass, `site-shell` theme toggle); React's theme preset and text-direction settings for every example wrap them in `DataGridThemeProvider`, which is coming soon (README; D44) |
+| `apps/docs/src/components/DocsSettings.tsx` | `src/lib/theme.svelte.ts` (colour preference and mode), `src/lib/exampleSettings.svelte.ts` (grid theme preset, stored as `docs:theme`, and direction), `src/lib/ExampleFrame.svelte` (React's `ExampleFrame`: `DataGridThemeProvider` + `dir` wrapper; `Example.svelte` puts every example in it), `src/lib/gridTheme.ts` (`gridThemeFor`) | ☑ done + tested (`site.spec` dark pass and stored-preset hiding, `site-shell` theme toggle and example settings, `examples.test` (no example reads the settings itself), `hydration.spec` (a grid in the frame hydrates to the server HTML); the stored preset is read after mount and app.html hides the prerendered examples until then, D44) |
 | `apps/docs/src/components/Example.tsx` | `src/lib/Example.svelte` (Preview/Code tabs, `files` for an example's own components, D44) | ☑ done + tested |
 | `apps/docs/src/components/InstallTabs.tsx` | `src/lib/InstallTabs.svelte` | ☑ done + tested |
 | `apps/docs/src/components/LiveExample.tsx` | `src/lib/Example.svelte` (one component for both) | ☑ done + tested |
@@ -1103,7 +1108,7 @@ pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 40
 | `apps/docs/src/components/overview/market.ts` | `src/components/overview/market.ts` (drift-checked `patch`: one oxlint comment) | ☑ done + tested |
 | `apps/docs/src/components/overview/overview.css` | `src/components/overview/overview.css` (drift-checked, `.dark ` → `[data-theme='dark'] `) | ☑ done + tested |
 | `apps/docs/src/components/site/BrandLogo.tsx` | `src/lib/site/BrandLogo.svelte` | ☑ done + tested |
-| `apps/docs/src/components/site/ExampleSettings.tsx` | — | ☐ todo: React's theme preset and RTL picker for every example needs `DataGridThemeProvider` (coming soon); examples follow the site's colour mode until then (D44) |
+| `apps/docs/src/components/site/ExampleSettings.tsx` | `src/lib/site/ExampleSettings.svelte` (in `SiteHeader.svelte` from 2xl and in `Drawer.svelte` with its label, as React) | ☑ done + tested (`site-shell.spec`: every example takes the picked theme, RTL mirrors them, the theme is remembered and the direction isn't; the menu's copy) |
 | `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/landing/FrameworkIcon.svelte` (Svelte mark added) | ☑ done + tested |
 | `apps/docs/src/components/site/FrameworkSwitcher.tsx` | — | ☐ todo: the header has no switcher yet; the overview's Frameworks section and Getting Started link the other sites. The switcher patches for the React, Vue and Angular sites wait until this site is public (D44) |
 | `apps/docs/src/components/site/Icons.tsx` | `src/lib/site/Icon.svelte` | ☑ done + tested |

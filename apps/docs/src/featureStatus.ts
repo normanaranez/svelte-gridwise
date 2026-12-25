@@ -9,7 +9,7 @@ import { pages } from './nav';
 export type Status = 'ready' | 'soon';
 
 // Empty since the keyboard and accessibility pass landed with the Hotkeys page (Step C group 16). What is still coming
-// (DataGridThemeProvider, bind:config) is a <Soon> callout on a ready page. A slug listed here becomes a soon page.
+// (bind:config) is a <Soon> callout on a ready page. A slug listed here becomes a soon page.
 const SOON: readonly string[] = [];
 
 /** Every page's status, given the pages still coming (`soon`: the list above, or a test's sample). */
@@ -22,7 +22,6 @@ export const statusOf = (slug: string): Status => featureStatus[slug] ?? 'ready'
 
 /** Where each item of the README's "Coming soon" list is documented. */
 export const soonParts: Record<string, string> = {
-  DataGridThemeProvider: 'theming',
   'bind:config': 'features/persistence',
 };
 

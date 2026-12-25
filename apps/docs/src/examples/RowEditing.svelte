@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
@@ -34,9 +33,6 @@
     });
     last = edits.map((e) => `${e.columnId}: ${String(e.oldValue)} → ${String(e.newValue)}`).join(', ');
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div style:display="grid" style:gap="8px">
@@ -49,7 +45,6 @@
     {onCellsEdit}
     toolbarControls={allToolbarControls}
     sidebar={allSidebarTabs}
-    colorMode={colorMode.current}
   />
   <p style:margin="0" style:font-size="13px" aria-live="polite">
     {last ? `Last saved row: ${last}` : 'Edit a row and press Enter to save it.'}

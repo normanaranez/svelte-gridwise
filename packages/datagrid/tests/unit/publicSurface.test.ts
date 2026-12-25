@@ -25,8 +25,7 @@ test('the main entry exports the documented runtime API', () => {
   expect(Object.keys(main).sort()).toEqual(
     [
       // React's list with `createDataGrid` for `useDataGrid` (D1) and the TanStack renderers (Q5).
-      // `DataGridThemeProvider` joins in Phase 4 (FEATURE_PARITY.md §1.1).
-      'CONFIG_VERSION', 'DataGrid', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
+      'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
       'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'createDataGrid', 'FlexRender', 'renderSnippet', 'renderComponent',

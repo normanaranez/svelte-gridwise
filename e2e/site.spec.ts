@@ -141,6 +141,29 @@ test('a dark page hides its prerendered examples until they have their colour mo
   await expect(demo.locator('.dg-root').first()).toHaveAttribute('data-dg-mode', 'dark');
 });
 
+test('a page with another stored grid theme hides its prerendered examples until they take it', async ({ page, site }) => {
+  // The examples are prerendered with the GridWise theme; app.html marks a page whose stored preset differs.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => localStorage.setItem('docs:theme', 'material'));
+  await page.route('**/_app/**/*.js', (route) => route.abort());
+  await page.goto(`${site}/features/sorting`);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const demo = page.locator('[data-example-demo]').first();
+  await expect(demo.locator('.dg-root').first()).toHaveAttribute('data-dg-theme', 'gridwise');
+  await expect(demo).toHaveCSS('visibility', 'hidden');
+  await page.unrouteAll();
+  await page.reload();
+  await expect(demo).toHaveCSS('visibility', 'visible');
+  await expect(demo.locator('.dg-root').first()).toHaveAttribute('data-dg-theme', 'material');
+});
+
+test('a light page with the default grid theme shows its prerendered examples at once', async ({ page, site }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.route('**/_app/**/*.js', (route) => route.abort());
+  await page.goto(`${site}/features/sorting`);
+  await expect(page.locator('[data-example-demo]').first()).toHaveCSS('visibility', 'visible');
+});
+
 test('the external controls example drives the grid through bind:this', async ({ page, site }) => {
   await page.goto(`${site}/features/external-controls`);
   const example = page.locator('[data-example="ExternalControls"]');

@@ -2,7 +2,6 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { DataGrid, type GridConfig } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -37,9 +36,6 @@
     url.searchParams.set('filters', JSON.stringify(config.columnFilters));
     replaceState(url, page.state);
   }
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 {#key initialConfig}
@@ -52,6 +48,5 @@
     height={400}
     initialConfig={initialConfig ?? {}}
     onConfigChange={initialConfig ? onConfigChange : undefined}
-    colorMode={colorMode.current}
   />
 {/key}

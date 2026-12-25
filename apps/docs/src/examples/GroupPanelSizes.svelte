@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type DataGridProps, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { people, type Person } from './mockApi';
 
   const data = people(300);
@@ -18,9 +17,6 @@
   // `groupPanelSize` scales the chips, the hint and the buttons; `groupPanelHeight` is the bar's minimum height.
   let size = $state<Size>('large');
   let height = $state(56);
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div>
@@ -45,6 +41,5 @@
     groupPanelSize={size}
     groupPanelHeight={height}
     initialConfig={{ grouping: ['department', 'country'] }}
-    colorMode={colorMode.current}
   />
 </div>

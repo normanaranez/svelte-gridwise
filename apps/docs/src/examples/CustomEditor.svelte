@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { people, type Person } from './mockApi';
   import RatingEditor from './RatingEditor.svelte';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -27,9 +26,6 @@
   const onCellEdit = ({ rowId, columnId, newValue }: CellEditParams<Person>) => {
     rows = rows.map((r) => (r.id === rowId ? { ...r, [columnId]: newValue } : r));
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -40,5 +36,4 @@
   {onCellEdit}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
-  colorMode={colorMode.current}
 />

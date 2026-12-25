@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, ordersFor, people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
@@ -16,9 +15,6 @@
 
   // One panel at a time, only for people with orders, at a fixed height that scrolls inside.
   let last = $state('');
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div style:display="grid" style:gap="8px">
@@ -33,7 +29,6 @@
     detailHeight={140}
     hasDetail={(r) => r.orderCount > 0}
     onDetailExpandedChange={(r, open) => (last = `${open ? 'Opened' : 'Closed'} ${r.firstName} ${r.lastName}`)}
-    colorMode={colorMode.current}
   >
     {#snippet renderDetail(row)}
       <ul style:margin="0" style:padding-inline-start="18px" style:font-size="13px">

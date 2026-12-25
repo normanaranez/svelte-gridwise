@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type ContextMenuItem, type ContextMenuParams } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -20,9 +19,6 @@
       },
     ];
   }
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -33,5 +29,4 @@
   getRowId={(r) => r.id}
   height={420}
   {getContextMenuItems}
-  colorMode={colorMode.current}
 />

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import CustomerDetail from './CustomerDetail.svelte';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -14,9 +13,6 @@
     { accessorKey: 'city', header: 'City' },
     { accessorKey: 'status', header: 'Status', size: 120 },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -30,7 +26,6 @@
   data={customers}
   getRowId={(r) => r.id}
   height={480}
-  colorMode={colorMode.current}
 >
   {#snippet renderDetail(row)}
     <CustomerDetail person={row.original} />

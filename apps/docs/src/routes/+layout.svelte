@@ -12,6 +12,7 @@
   import SideNav from '#lib/SideNav.svelte';
   import SiteFooter from '#lib/SiteFooter.svelte';
   import SiteHeader from '#lib/SiteHeader.svelte';
+  import { exampleSettings } from '#lib/exampleSettings.svelte.ts';
   import { theme } from '#lib/theme.svelte.ts';
   import Toc from '#lib/Toc.svelte';
 
@@ -34,7 +35,10 @@
   let menuOpen = $state(false);
   const closeMenu = () => (menuOpen = false);
 
-  $effect(() => theme.start());
+  $effect(() => {
+    exampleSettings.start();
+    return theme.start();
+  });
 </script>
 
 <svelte:head>

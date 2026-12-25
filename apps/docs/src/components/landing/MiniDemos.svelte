@@ -3,8 +3,8 @@
   Vue's port does): VirtualDemo, FilterDemo, ThemeDemo, GroupingDemo, RangeDemo.
 -->
 <script lang="ts" module>
-  import { DataGrid, themes, type GridColumnDef, type ThemeName, type ThemeOverrides } from '@gridwise/svelte';
-  import { gridwiseTheme } from '#lib/gridTheme.ts';
+  import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
+  import { DOCS_THEME_NAMES, gridThemeFor, themeLabel, type DocsThemeName } from '#lib/gridTheme.ts';
   import { currency, people, type Person } from '../../examples/mockApi';
   import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 
@@ -50,11 +50,6 @@
 
   /* ---------------- Theming ---------------- */
 
-  type DocsThemeName = ThemeName | 'gridwise';
-  const THEME_CHOICES: DocsThemeName[] = ['gridwise', ...(Object.keys(themes) as ThemeName[])];
-  const themeLabel = (t: DocsThemeName) =>
-    t === 'gridwise' ? 'GridWise' : t === 'antd' ? 'Ant Design' : t === 'shadcn' ? 'shadcn/ui' : t[0]!.toUpperCase() + t.slice(1);
-  const gridThemeFor = (t: DocsThemeName): ThemeOverrides => (t === 'gridwise' ? gridwiseTheme : themes[t]);
   const themeColumns: GridColumnDef<Person>[] = [
     { accessorKey: 'firstName', header: 'Name', size: 150 },
     { accessorKey: 'title', header: 'Title', size: 190 },
@@ -83,7 +78,7 @@
 
 <script lang="ts">
   import ExampleFrame from '#lib/ExampleFrame.svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
+  import { theme as site } from '#lib/theme.svelte.ts';
 
   let { demo }: { demo: MiniDemoName } = $props();
 
@@ -108,8 +103,6 @@
     };
   }
 
-  // The site's light/dark mode, passed to every grid (React's frame sets it with its theme provider, which is still coming here).
-  const colorMode = exampleColorMode();
   /* ThemeDemo */
   let theme = $state<DocsThemeName>('gridwise');
 </script>
@@ -117,7 +110,7 @@
 {#if demo === 'virtual'}
   <div {@attach countRows}>
     <ExampleFrame>
-      <DataGrid columns={orderColumns} data={orders} getRowId={(r) => String(r.id)} height={390} showToolbar={false} colorMode={colorMode.current} aria-label="100,000 orders" />
+      <DataGrid columns={orderColumns} data={orders} getRowId={(r) => String(r.id)} height={390} showToolbar={false} aria-label="100,000 orders" />
     </ExampleFrame>
     <p class="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-muted" aria-live="off">
       <span class="font-display text-lg font-extrabold text-heading tabular-nums">{whole.format(inDom)}</span>
@@ -135,14 +128,13 @@
       floatingFilters
       showToolbar={false}
       initialConfig={sortedInit}
-      colorMode={colorMode.current}
       aria-label="Sortable, filterable team"
     />
   </ExampleFrame>
 {:else if demo === 'theme'}
   <div>
     <div class="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Grid theme">
-      {#each THEME_CHOICES as t (t)}
+      {#each DOCS_THEME_NAMES as t (t)}
         <button type="button" class="ov-chip" aria-pressed={theme === t} onclick={() => (theme = t)}>{themeLabel(t)}</button>
       {/each}
     </div>
@@ -151,7 +143,7 @@
       data={team}
       getRowId={(r) => r.id}
       theme={gridThemeFor(theme)}
-      colorMode={colorMode.current}
+      colorMode={site.mode}
       height={200}
       showToolbar={false}
       selectionMode="multiple"
@@ -168,7 +160,6 @@
       height={240}
       showToolbar={false}
       initialConfig={groupedInit}
-      colorMode={colorMode.current}
       aria-label="Team grouped by department"
     />
   </ExampleFrame>
@@ -183,7 +174,6 @@
       height={240}
       cellSelection
       initialConfig={compact}
-      colorMode={colorMode.current}
       aria-label="Select cells and copy them"
     />
   </ExampleFrame>

@@ -70,4 +70,14 @@ describe('README', () => {
     const now = section('Available now');
     for (const name of ['`toolbarControls.shortcuts`', '`openShortcuts()`', '`Shift+/`']) expect(now).toContain(name);
   });
+
+  it('lists the theme provider, the locale and right-to-left layouts as available now (Step C group 15)', () => {
+    const now = section('Available now');
+    expect(now).toContain('`DataGridThemeProvider`');
+    expect(now).toContain('`locale`');
+    expect(now).toContain('`dir="rtl"`');
+    expect(section('Coming soon')).not.toContain('DataGridThemeProvider');
+    expect(section('Coming soon')).toContain('`bind:config`');
+    expect(section('Known limits')).not.toContain("Arrow keys in right-to-left layouts aren't verified yet");
+  });
 });

@@ -1,7 +1,6 @@
 <!-- MasterDetail.svelte's panel. Loads its own data when it mounts: panels only render while their row is on screen. -->
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, fetchOrders, type Order, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
@@ -26,9 +25,6 @@
       live = false;
     };
   });
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div style:display="grid" style:grid-template-columns="220px 1fr" style:gap="16px">
@@ -53,7 +49,6 @@
       data={orders}
       getRowId={(o) => o.id}
       height={Math.min(220, 40 + orders.length * 36)}
-      colorMode={colorMode.current}
     />
   {/if}
 </div>

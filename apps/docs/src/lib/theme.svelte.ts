@@ -1,7 +1,8 @@
 /**
- * The site's light/dark choice (React's DocsSettings colour half). The inline script in app.html applies the stored
- * choice before first paint; this module takes over once the layout mounts, so the server render and hydration both
- * see the default (`system`) and nothing renders differently while hydrating (CLAUDE.md, gate storage on mount).
+ * The site's light/dark choice (React's DocsSettings colour half; the grid preset and direction are in
+ * exampleSettings.svelte.ts). The inline script in app.html applies the stored choice before first paint; this module
+ * takes over once the layout mounts, so the server render and hydration both see the default (`system`) and nothing
+ * renders differently while hydrating (CLAUDE.md, gate storage on mount).
  */
 export type ColorPreference = 'system' | 'light' | 'dark';
 export type ColorMode = 'light' | 'dark';
@@ -19,7 +20,7 @@ class Theme {
    * the example frame hides prerendered grids on a dark page until then (app.css) rather than flash them light.
    */
   started = $state(false);
-  /** The mode in effect right now; examples pass it to `<DataGrid colorMode>`. */
+  /** The mode in effect right now; ExampleFrame gives it to the examples through DataGridThemeProvider. */
   readonly mode: ColorMode = $derived(this.preference === 'system' ? (this.#systemDark ? 'dark' : 'light') : this.preference);
 
   /** Reads the stored choice and follows the OS setting. Call once, from the root layout's effect; returns the cleanup. */

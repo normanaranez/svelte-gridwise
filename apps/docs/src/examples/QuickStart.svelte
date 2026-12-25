@@ -1,7 +1,6 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
   import '@gridwise/svelte/styles.css';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   type Employee = {
@@ -33,9 +32,6 @@
     { id: '5', name: 'Edsger Dijkstra', team: 'Platform', salary: 159000 },
     { id: '6', name: 'Barbara Liskov', team: 'Data', salary: 174000 },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -47,5 +43,4 @@
   selectionMode="multiple"
   checkboxSelection
   height={420}
-  colorMode={colorMode.current}
 />

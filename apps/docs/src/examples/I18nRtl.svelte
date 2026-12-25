@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridLocale } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -15,9 +14,6 @@
     export: 'تصدير',
     rowsCount: (shown, total) => `${shown.toLocaleString('ar-EG')} من ${total?.toLocaleString('ar-EG') ?? '؟'} صف`,
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -34,5 +30,4 @@
   dir="rtl"
   locale={ar}
   initialConfig={{ columnPinning: { left: ['firstName'], right: [] } }}
-  colorMode={colorMode.current}
 />

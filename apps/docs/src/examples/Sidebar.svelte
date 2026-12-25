@@ -1,14 +1,10 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { groupedPersonColumns } from './columns';
   import { people } from './mockApi';
   import { allToolbarControls } from './toolbar';
 
   const data = people(300);
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -23,5 +19,4 @@
   height={460}
   sidebar={{ position: 'right', columns: true, filters: true, views: true, defaultTab: 'columns' }}
   initialConfig={{ sidebarOpen: true }}
-  colorMode={colorMode.current}
 />

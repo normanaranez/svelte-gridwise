@@ -18,6 +18,14 @@ describe('build output', () => {
     expect(existsSync(new URL('dist/types/DataGrid.d.svelte.ts', root))).toBe(true);
   });
 
+  it('ships the theme provider as .svelte source with its declaration, exported from the main entry', () => {
+    expect(existsSync(new URL('dist/src/theme/ThemeProvider.svelte', root))).toBe(true);
+    expect(readFileSync(new URL('dist/types/theme/ThemeProvider.d.svelte.ts', root), 'utf8')).toMatch(/children: Snippet/);
+    expect(readFileSync(new URL('dist/src/index.js', root), 'utf8')).toContain(
+      "export { default as DataGridThemeProvider } from './theme/ThemeProvider.svelte';",
+    );
+  });
+
   it('ships compiled CSS only, not the Tailwind entry', () => {
     const css = readFileSync(new URL('dist/styles.css', root), 'utf8');
     expect(css).not.toMatch(/@import\s+['"]tailwindcss/);

@@ -68,7 +68,6 @@
 
 <script lang="ts">
   import ExampleFrame from '#lib/ExampleFrame.svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import Reveal from './Reveal.svelte';
 
   let grid: DataGridRef<Tick> | undefined = $state();
@@ -76,7 +75,6 @@
   let data = $state.raw<Tick[] | null>(null);
   let busy = $state<string | null>(null);
   let result = $state<Result | null>(null);
-  const colorMode = exampleColorMode();
 
   async function load(size: Size) {
     busy = `Generating ${whole.format(size)} rows…`;
@@ -177,7 +175,6 @@
             aria-label="Performance test grid"
             toolbarControls={allToolbarControls}
             sidebar={allSidebarTabs}
-            colorMode={colorMode.current}
           />
         </ExampleFrame>
       {:else}

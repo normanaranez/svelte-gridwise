@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   interface Employee {
@@ -33,9 +32,6 @@
       cell: ({ getValue }) => `$${(getValue() as number).toLocaleString()}`,
     },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!-- Flat rows that point at their parent: `getParentId` builds the tree. -->
@@ -48,5 +44,4 @@
   treeData={{ getParentId: (r) => r.managerId, getLabel: (r) => r.name, defaultExpanded: -1, column: { header: 'Employee' } }}
   height={380}
   aria-label="Org chart"
-  colorMode={colorMode.current}
 />

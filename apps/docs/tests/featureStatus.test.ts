@@ -104,6 +104,14 @@ describe('featureStatus', () => {
     expect(statusOf('hotkeys')).toBe('ready');
   });
 
+  it('documents DataGridThemeProvider on the Theming page now that it has landed (Step C group 15)', () => {
+    expect(readmeItems).not.toContain('DataGridThemeProvider');
+    expect(soonParts).not.toHaveProperty('DataGridThemeProvider');
+    const theming = pageSources('theming')!;
+    expect(soonBlocks(theming)).toEqual([]);
+    expect(theming).toContain('<DataGridThemeProvider theme={themes.material} colorMode="dark">');
+  });
+
   it('has no soon page: what is still coming sits in <Soon> callouts on ready pages', () => {
     expect(Object.values(featureStatus)).not.toContain('soon');
   });
@@ -122,7 +130,7 @@ describe('featureStatus', () => {
   });
 
   it('places every README "Coming soon" item on a page: a soon page, or a ready page that says it is coming', () => {
-    expect(readmeItems).toEqual(['DataGridThemeProvider', 'bind:config']);
+    expect(readmeItems).toEqual(['bind:config']);
     for (const item of readmeItems) {
       const slug = soonParts[item];
       expect(slug, item).toBeDefined();
@@ -143,7 +151,7 @@ describe('featureStatus', () => {
 
   it('puts every unfinished name a ready page mentions inside a <Soon> block', () => {
     const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
-    expect(names).toContain('DataGridThemeProvider');
+    expect(names).toContain('bind:config');
     const offenders: string[] = [];
     for (const page of pages) {
       if (statusOf(page.slug) !== 'ready') continue;

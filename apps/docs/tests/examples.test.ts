@@ -44,4 +44,15 @@ describe('examples', () => {
     const missing = [...uses, ...parts, ...imports, ...tabs].filter(([, name]) => !existsSync(join(src, 'examples', `${name}.svelte`)));
     expect(missing).toEqual([]);
   });
+
+  it("leaves the site's theme, colour mode and direction to the frame's DataGridThemeProvider, as React's examples do", () => {
+    // React's LiveExample wraps every example in ExampleFrame (DataGridThemeProvider + a dir wrapper); its examples
+    // never read the docs settings. Theming.svelte passes its own picker's mode, as React's does.
+    const frame = readFileSync(join(src, 'lib', 'ExampleFrame.svelte'), 'utf8');
+    expect(frame).toContain('<DataGridThemeProvider');
+    expect(readFileSync(join(src, 'lib', 'Example.svelte'), 'utf8')).toContain('<ExampleFrame');
+    const reading = examples.filter((name) => /exampleColorMode|theme\.svelte|exampleSettings/.test(readFileSync(join(src, 'examples', `${name}.svelte`), 'utf8')));
+    expect(reading).toEqual([]);
+    expect(existsSync(join(src, 'lib', 'exampleColorMode.ts'))).toBe(false);
+  });
 });

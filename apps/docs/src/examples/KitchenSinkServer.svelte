@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, localStorageAdapter } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { groupedPersonColumns } from './columns';
   import { fetchAllPeople, fetchPeople, getFilterOptions } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -9,9 +8,6 @@
 
   // Server data: 100k rows from a paged "server" with infinite scroll. Sorting, filtering,
   // set-filter options and "export all" go to the server; the grid loads pages as you scroll.
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -31,5 +27,4 @@
   {storage}
   storageKey="kitchen-sink-server"
   initialConfig={{ columnPinning: { left: ['name'], right: [] } }}
-  colorMode={colorMode.current}
 />

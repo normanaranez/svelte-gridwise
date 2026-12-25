@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridView } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people } from './mockApi';
   import { allToolbarControls } from './toolbar';
@@ -34,9 +33,6 @@
       config: { ...base, columnFilters: [{ id: 'department', value: { kind: 'set', values: ['Engineering'] } }] },
     },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -49,5 +45,4 @@
   storageKey="views-example"
   sidebar={{ tabs: ['views', 'columns', 'filters'], defaultTab: 'views' }}
   initialConfig={{ sidebarOpen: true }}
-  colorMode={colorMode.current}
 />

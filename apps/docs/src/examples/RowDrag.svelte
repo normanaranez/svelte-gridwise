@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   interface Item {
@@ -30,9 +29,6 @@
   }
 
   let items = $state.raw(initial);
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!-- Drag the grip on the left, or focus a cell, press Shift+Tab to reach its grip, then Space and the arrow keys. -->
@@ -45,5 +41,4 @@
   onRowDrop={(e) => (items = moveRow(items, e))}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
-  colorMode={colorMode.current}
 />
