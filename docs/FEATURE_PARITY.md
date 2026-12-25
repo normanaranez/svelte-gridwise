@@ -160,7 +160,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `configVersion` | `number` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`Persistence.test.ts`: 'runs migrate on a config stored under an older configVersion') |
 | `migrate` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Persistence.test.ts`) |
 | `views` | `GridView[]` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ViewsPanel.test.ts`: 'built-in views can be duplicated…'; `SidebarTabs.test.ts` Views button) |
-| `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ◐ in progress (registered in group 8 with the editing keys: `useGridHotkeys` attachments, D36; per-action twins and `enabled: false` with hotkeys, group 16) |
+| `hotkeys` | `HotkeysOptions` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (registered in group 8 with the editing keys: `useGridHotkeys` attachments, D36; every action, `bindings`, `null`, `enabled: false`, navigation keys and isolation: `Hotkeys.test.ts`) |
 | `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | callback prop, same args (`MouseEvent` for `React.MouseEvent`) | `src/DataGrid.svelte` | ☑ done + tested (`MasterDetail.test.ts`) |
 | `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
@@ -414,8 +414,8 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 | Member | Type | Description | Svelte | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `enabled` | `boolean` | Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
-| `bindings` | `Partial<Record<GridHotkeyAction, string \| null>>` | Override or disable (`null`) individual shortcuts by action id. | same | `src/types.ts` | `src/types.ts` | ◐ in progress (implemented in Phase 3; covered by the Phase 4 component twins) |
+| `enabled` | `boolean` | Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Hotkeys.test.ts`: every action and the navigation keys; `ShortcutsDialog.test.ts`) |
+| `bindings` | `Partial<Record<GridHotkeyAction, string \| null>>` | Override or disable (`null`) individual shortcuts by action id. | same | `src/types.ts` | `src/types.ts` | ☑ done + tested (`Hotkeys.test.ts`: an override and `null` for every action; `ShortcutsDialog.test.ts`, `PasteClear.test.ts`) |
 
 **`SidebarOptions`**
 
@@ -573,22 +573,22 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 
 | Action | Default | Target | React file | Svelte target | Status |
 | --- | --- | --- | --- | --- | --- |
-| `copy` | `Mod+C` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `copy` | `Mod+C` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
 | `paste` | `Mod+V` | body (grid element) — browser paste event; binding can only be `null` | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: the paste event) |
-| `selectAll` | `Mod+A` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `toggleRowSelection` | `Space` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts`: 'Space and click toggle a checkbox cell; Space elsewhere still toggles row selection') |
-| `focusSearch` | `Mod+F` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `openFilter` | `Alt+ArrowDown` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `alignLeft` | `Mod+Shift+L` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `alignCenter` | `Mod+Shift+C` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `alignRight` | `Mod+Shift+R` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `cyclePin` | `Mod+Shift+P` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `toggleSidebar` | `Mod+B` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (default key: `SidebarTabs.test.ts` twin; per-action twin with group 16 task 2) |
-| `undo` | `Mod+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`EditUndo.test.ts`: Mod+Z) |
-| `redo` | `Mod+Shift+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `export` | `Mod+E` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (default key: `ToolbarControls.test.ts` twin; per-action twin with group 16 task 2) |
+| `selectAll` | `Mod+A` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `toggleRowSelection` | `Space` | body (grid element) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`CellEditing.test.ts`: 'Space and click toggle a checkbox cell; Space elsewhere still toggles row selection'; `Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `focusSearch` | `Mod+F` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `openFilter` | `Alt+ArrowDown` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `alignLeft` | `Mod+Shift+L` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `alignCenter` | `Mod+Shift+C` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `alignRight` | `Mod+Shift+R` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `cyclePin` | `Mod+Shift+P` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `toggleSidebar` | `Mod+B` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `undo` | `Mod+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`EditUndo.test.ts`: Mod+Z; `Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `redo` | `Mod+Shift+Z` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
+| `export` | `Mod+E` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`) |
 | `help` | `Shift+/` | grid root — typed as a cast (`Shift+/` is outside 1.1's typed union too: `{ key: '/', shift: true }` compiles, the string doesn't; it matches `?` with Shift) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`ShortcutsDialog.test.ts`: default, rebound, `null`, `enabled: false`, its dialog label; `CellEditing.test.ts`) |
-| `toggleExpand` | `Alt+Enter` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (opens and closes detail panels: `MasterDetail.test.ts`; group and tree rows go through the same action; the per-action twin with group 16) |
+| `toggleExpand` | `Alt+Enter` | grid root | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts`: default key, `bindings` override, `null`, `enabled: false`, on group rows; tree rows open and close, leaves ignore it: `Hotkeys.test.ts`; detail panels: `MasterDetail.test.ts`) |
 | `clearCells` | `Delete` | body (grid element) — only with editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: Delete) |
 | `fillDown` | `Mod+D` | body (grid element) — only with `fillHandle` and editable columns | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: Mod+D) |
 
@@ -604,12 +604,12 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | `Shift+ArrowDown` | move focus down (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`FillHandle.test.ts`: the range grows with Shift+ArrowDown) |
 | `Shift+ArrowLeft` | move focus left (mirrored in RTL; collapses tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ◐ in progress (the range: `PublicProps.test.ts`; RTL mirroring with hotkeys and accessibility, Step C) |
 | `Shift+ArrowRight` | move focus right (mirrored in RTL; expands tree/group rows) (extends the range) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`PasteClear.test.ts`: a range by Shift+ArrowRight) |
-| `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `PageUp` | one page up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `PageDown` | one page down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Mod+Home` | first cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
-| `Mod+End` | last cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☐ todo |
+| `Home` | first column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
+| `End` | last column | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
+| `PageUp` | one page up | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
+| `PageDown` | one page down | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
+| `Mod+Home` | first cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
+| `Mod+End` | last cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'navigation keys'; real focus through 100,000 virtualized rows and 49 columns: `e2e/keyboard.spec.ts`) |
 | `Enter` | toggle a group row, start editing, or flip a checkbox cell | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts`: starts editing, flips a checkbox; group rows with 9) |
 | `F2` | start editing (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts` 'F2 and double-click open the editor…') |
 | `Backspace` | start editing empty, or clear a multi-cell range (editable grids only) | `src/features/hotkeys/useGridHotkeys.ts` | `src/features/hotkeys/useGridHotkeys.svelte.ts` | ☑ done (`CellEditing.test.ts` 'Backspace opens the editor empty'; `PasteClear.test.ts` multi-cell clear) |
@@ -621,7 +621,7 @@ with the target filter in `run` (detail panels, drag grip). Each row needs a com
 | --- | --- | --- | --- | --- |
 | Printable character on an editable cell | Starts editing with that character (capture-phase listener on the body) | `src/DataGrid.tsx` | `src/DataGrid.svelte` | ☑ done + tested (`CellEditing.test.ts`, `EditingUi.test.ts`) |
 | Paste event | Pastes TSV through the browser's paste event (no clipboard permission); `hotkeys.bindings.paste` can only be `null` | `src/DataGrid.tsx` | same | ☑ done + tested (`PasteClear.test.ts`) |
-| ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☑ done + tested (`Menus.test.ts`: cell (both keys) and header; the Shift+F10 twin after arrow navigation with group 16) |
+| ContextMenu, Shift+F10 | Opens the cell menu on the focused cell (`cellContextMenu`) | `src/DataGrid.tsx` | same | ☑ done + tested (`Menus.test.ts`: cell (both keys) and header; the Shift+F10 twin after arrow navigation: `CellMenu.test.ts`) |
 | Space, arrows, Escape on the row-drag grip | Lift, move, drop, cancel a row | `src/features/rowDrag/useRowDrag.ts` | `useRowDrag.svelte.ts` | ☑ done + tested (`RowDrag.test.ts`, `RowDragUi.test.ts`; grip skipped by hotkeys `run`) |
 | Space / Enter on a header | Lift a column (dnd-kit) / sort | `src/features/dnd/HeaderDndContext.tsx`, `Header/HeaderCell.tsx` | `HeaderDndContext.svelte`, `HeaderCell.svelte` | ☑ done + tested (`ColumnDrag.test.ts`: Space lifts, Enter sorts, locked columns stay; real moves in the header e2e, Phase 6) |
 | Enter, Shift+Enter, Tab, Shift+Tab, Escape in an editor | Commit and move, cancel | `src/features/editing/CellEditor.tsx` | `CellEditor.svelte` | ☑ done (`CellEditing.test.ts`: Enter/Shift+Enter, Tab, Escape; `RowEditing.test.ts`; `EditingUi.test.ts`) |
@@ -663,8 +663,8 @@ Each row is ported from the named React source and verified by the tests in §9 
 | **Pinned rows** | `pinnedTopRows`/`pinnedBottomRows`: sticky, rendered with column renderers, excluded from sort/filter/paging/selection/editing/export; totals inside the bottom block | `features/pinnedRows` | `features/pinnedRows` | ☑ done + tested (`PinnedRows.test.ts` 7/7, `PinnedRowsUi.test.ts` 9, `useStickyStacks.svelte.test.ts` 3; real sticky scrolling in Phase 6 e2e; D41) |
 | **Export** | CSV and XLSX (lazy `write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, header group rows, collapsed groups export their leaves, export menu, `onExport` with the resolved scope | `features/export, DataGrid.tsx` | `features/export, DataGrid.svelte` | ☑ done + tested (`Export.test.ts`, `RowGrouping.test.ts` (the Mod+E key: §6.1 `export`)) |
 | **Persistence and views** | `storage` (sync/async), `storageKey`, `configVersion` + `migrate`, `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig`, built-in read-only views, default view applied after hydration, `configsEqual` ignoring `schemaVersion`, views panel (compact rows, tags, modified dot, rename, two-click delete), no storage on the server; a config saved by the React grid loads unchanged | `features/persistence, components/Sidebar/ViewsPanel.tsx` | `features/persistence` | ☑ done (`Persistence.test.ts`, `ViewsPanel.test.ts`, `Views.test.ts`, the Phase 3 `config`/`useGridConfig`/`views` twins, `headless.test.ts` ('does not read or write storage') and `ssr.test.ts` for storage on the server; the rename blur in real Chrome waits for the Phase 6 e2e; D35) |
-| **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☐ todo |
-| **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `useGridHotkeys.svelte.ts` | ☐ todo |
+| **Keyboard and accessibility** | `role=grid`/`treegrid`; `aria-rowindex`/`colindex`/`rowcount`/`colcount`/`selected`/`expanded`/`level`/`busy`/`multiselectable`; roving focus moved in rAF; Home/End/PageUp/PageDown; shortcuts dialog with platform-formatted keys; `Announcer` rendered only when something announces; `aria-label` from the locale; no always-rendered named landmarks | `DataGrid.tsx, features/hotkeys, components/Announcer.tsx, components/Overlay/ShortcutsDialog.tsx` | `same` | ☑ done + tested (each attribute against React's values, the Announcer and landmarks: `Accessibility.test.ts`; keys: `Hotkeys.test.ts`; dialog: `ShortcutsDialog.test.ts`; real focus: `e2e/keyboard.spec.ts`; axe on React's pages: `e2e/a11y.spec.ts`; RTL arrows with group 15) |
+| **Hotkey isolation** | Shortcuts filtered by target, never `stopPropagation`; two grids on a page and a grid in a detail panel never answer each other's keys (trap 3) | `features/hotkeys/useGridHotkeys.ts` | `useGridHotkeys.svelte.ts` | ☑ done + tested (`Hotkeys.test.ts` 'hotkey isolation': two grids, a nested grid both ways, a key the nested grid leaves alone; `MasterDetail.test.ts`; real page: `e2e/keyboard.spec.ts`) |
 | **Overlays and states** | Loading skeleton (8 rows, 12 columns), `loadingState`, empty state, error state with retry (also below loaded rows), busy flags, footer row count (tree-aware) and selection count | `components/Overlay, DataGrid.tsx` | `components/Overlay, DataGrid.svelte` | ◐ in progress (loading skeleton, `loadingState`, empty, error and footer count render; server-grouping empty and error states: `ServerGrouping.test.ts`; the rest with groups 3 and 14) |
 | **Render errors** | Per-cell boundary, error mark, `onRenderError(error, { rowId, columnId })` | `components/Body/CellErrorBoundary.tsx` | ``<svelte:boundary>` in CellErrorBoundary.svelte` | ☑ done + tested (`DataGridBehaviour` CellErrorBoundary block; resets only a failed cell, D29) |
 | **Portals** | Menus, popovers, the shortcuts dialog and the drag preview render into the grid's own portal element, so theme variables apply | `components/Menu/Popover.tsx, DataGrid.tsx` | `portal attachment (D9)` | ◐ in progress (popovers and menus: `Filters.test.ts` portal and sole-node tests, D31, `Menus.test.ts`; shortcuts dialog: `ShortcutsDialog.test.ts`; drag preview with 12) |
@@ -869,7 +869,7 @@ that pin `@tanstack/svelte-hotkeys`, `svelte-pacer`, `svelte-virtual` and `@dnd-
 
 **Svelte-only tests so far** (cover what React leaves to e2e or the docs): `ColumnDrag.test.ts`, `Menus.test.ts`, `Export.test.ts`, `ExportTracking.svelte.test.ts`, `MenuCallbacks.svelte.test.ts`, `Sidebar.test.ts`, `Virtualization.test.ts`,
 `CellErrorBoundary.test.ts` (group 1); `SortIndicator.test.ts`, `Resizing.test.ts`, `Pinning.test.ts` (group 2);
-`Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4); `ShortcutsDialog.test.ts` (group 16);
+`Filters.test.ts`, `Toolbar.test.ts` (group 3); `Selection.test.ts` (group 4); `ShortcutsDialog.test.ts`, `Hotkeys.test.ts`, `Accessibility.test.ts` (group 16);
 `tests/types/DataGridRefExports.test.ts` (the `bind:this` exports match `DataGridRef`).
 
 ---
@@ -880,7 +880,7 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 
 | React spec | Tests (static count) | Svelte target | Status |
 | --- | --- | --- | --- |
-| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | ☐ todo |
+| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | ☑ done + tested (React's 17 pages and the editor/error scan, same slugs, every axe rule; plus Svelte-only `e2e/keyboard.spec.ts` 3) |
 | `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | ☐ todo |
 | `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | ☐ todo |
 | `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | ☐ todo |
@@ -906,7 +906,7 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 | `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | ☐ todo |
 | `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | ☐ todo |
 | `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | ☐ todo |
-| `e2e/helpers.ts` | — | `e2e/helpers.ts` | ☐ todo |
+| `e2e/helpers.ts` | — | `e2e/helpers.ts` | ◐ in progress (`exampleGrid`, `exampleSection`, `openExample`; `leafOrder`, `header`, `drag` join with the specs that use them) |
 
 ---
 
