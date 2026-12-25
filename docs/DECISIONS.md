@@ -196,7 +196,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   react-gridwise's does. It now publishes with `pnpm release`, provenance and GitHub releases once a Version Packages PR
   is merged and no changesets are left. The repo setting "Allow GitHub Actions to create and approve pull requests" was
   turned on (user's approval, 2026-12-25), so the workflow opens that PR itself; 0.2.0 was the first version on npm. Merging it is
-  the publish and needs the user's yes. The `NPM_TOKEN` secret is the user's.)*
+  the publish and needs the user's yes. The `NPM_TOKEN` secret is the user's. Since 2026-12-25 the workflow also starts CI on
+  `changeset-release/master` (`workflow_dispatch`): the PR's own `pull_request` run, triggered by github-actions[bot],
+  waited at "action required" for a manual approval, so the PR showed a failing check.)*
 - **D19 — Size budgets** *(decided)*: measured, then proposed (brief). `size-limit`'s presets bundle with esbuild, which
   can't compile `.svelte`, so Phase 1 measures through a fixture app built by Vite with `@sveltejs/vite-plugin-svelte`
   (size-limit `file` preset on its output), and records the method here. **Method (Phase 1):** `size/build.mjs` runs one

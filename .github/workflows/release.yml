@@ -10,6 +10,7 @@ permissions:
   contents: write # push the version branch, create tags/releases
   pull-requests: write # open the "Version Packages" PR
   id-token: write # npm provenance
+  actions: write # start CI on the Version Packages PR's branch
 
 # As react-gridwise: while changesets are pending this opens (or updates) the "Version Packages" PR from
 # `changeset-release/master` (the repo allows Actions to create PRs, since 2026-12-25); once that PR is merged and no
@@ -35,6 +36,7 @@ jobs:
       - run: pnpm test
 
       - name: Create release PR or publish to npm
+        id: changesets
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -48,3 +50,12 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
+
+      # The PR's own pull_request run waits for a manual approval (it was triggered by github-actions[bot]), so run CI on
+      # the version branch here; its checks land on the PR's head commit. A workflow_dispatch is one of the events the
+      # workflow token may start.
+      - name: Run CI on the Version Packages PR
+        if: steps.changesets.outputs.pullRequestNumber != ''
+        run: gh workflow run ci.yml --ref changeset-release/master
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

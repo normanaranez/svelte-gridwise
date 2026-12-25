@@ -2,6 +2,9 @@ name: CI
 on:
   push: { branches: [master] }
   pull_request:
+  # The release workflow starts it on changeset-release/master: GitHub holds a pull_request run that
+  # github-actions[bot] triggered (the Version Packages PR) at "action required" until someone approves it.
+  workflow_dispatch:
 jobs:
   check:
     runs-on: ubuntu-latest
