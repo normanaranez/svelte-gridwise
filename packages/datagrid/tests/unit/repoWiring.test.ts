@@ -62,3 +62,19 @@ describe('repro template', () => {
     expect(read('examples/repro-template/README.md')).toContain(stackblitz);
   });
 });
+
+describe('the Version Packages PR gets CI', () => {
+  // GitHub holds a `pull_request` run that github-actions[bot] triggered at "action required" until someone approves
+  // it, so the release workflow starts CI on the version branch itself (a workflow_dispatch the token may start).
+  it('CI can be started by hand or by the release workflow', () => {
+    expect(read('.github/workflows/ci.yml')).toMatch(/^on:\n(?:  .*\n)*  workflow_dispatch:/m);
+  });
+
+  it('the release workflow runs CI on changeset-release/master after it opens or updates the PR', () => {
+    const release = read('.github/workflows/release.yml');
+    expect(release).toContain('actions: write');
+    expect(release).toMatch(/id: changesets\n\s+uses: changesets\/action@v2/);
+    expect(release).toContain("if: steps.changesets.outputs.pullRequestNumber != ''");
+    expect(release).toContain('gh workflow run ci.yml --ref changeset-release/master');
+  });
+});
