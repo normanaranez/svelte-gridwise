@@ -122,6 +122,15 @@ describe('paste', () => {
     await flush();
     expect(onCellsEdit).not.toHaveBeenCalled();
   });
+
+  // Svelte-only: the README and the Hotkeys page say `enabled: false` turns every shortcut off, paste included.
+  test('hotkeys.enabled = false turns paste off', async () => {
+    const { onCellsEdit } = renderGrid({ hotkeys: { enabled: false } });
+    await focusCell(cellEl('a', 'name'));
+    await paste(gridEl(), 'Ann');
+    await flush();
+    expect(onCellsEdit).not.toHaveBeenCalled();
+  });
 });
 
 describe('clear', () => {

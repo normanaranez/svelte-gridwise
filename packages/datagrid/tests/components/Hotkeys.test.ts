@@ -7,7 +7,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DataGrid, type DataGridProps, type DataGridRef, type GridHotkeyAction } from '../../src';
+import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef, type GridHotkeyAction } from '../../src';
 import { defaultHotkeys } from '../../src/features/hotkeys/useGridHotkeys';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 import DetailHost from './fixtures/DetailHost.svelte';
@@ -52,8 +52,10 @@ function keyInit(hotkey: string): KeyboardEventInit {
 const press = (hotkey: string, target: HTMLElement = gridEl()) => fireEvent.keyDown(target, keyInit(hotkey));
 
 let clipboard: string[] = [];
+let edits: CellEditParams<Person>[][] = [];
 beforeEach(() => {
   clipboard = [];
+  edits = [];
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn(async (t: string) => void clipboard.push(t)) } });
 });
 afterEach(() => vi.restoreAllMocks());
@@ -62,6 +64,11 @@ const selectedCells = () => document.querySelectorAll('[role="gridcell"][aria-se
 const align = (id: string) => ref.getConfig().alignment[id]?.align;
 const groupRow = (label: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="row"][aria-level="1"]')].find((r) => r.textContent?.includes(label))!;
+
+// The editing actions need editable columns; every edit lands in `edits`.
+const editableColumns: GridColumnDef<Person>[] = flatColumns.map((c) => ({ ...c, meta: { ...c.meta, editable: true } }) as GridColumnDef<Person>);
+const editProps: Partial<DataGridProps<Person>> = { columns: editableColumns, onCellsEdit: (e: CellEditParams<Person>[]) => void edits.push(e) };
+const lastEdits = () => (edits.at(-1) ?? []).map((e) => `${e.rowId}.${e.columnId}=${String(e.newValue)}:${e.source}`);
 
 interface ActionCase {
   action: GridHotkeyAction;
@@ -137,6 +144,23 @@ const cases: ActionCase[] = [
     props: { initialConfig: { grouping: ['city'] } },
     setup: () => focusCell(within(groupRow('Paris')).getAllByRole('gridcell')[1]!),
     ran: () => groupRow('Paris').getAttribute('aria-expanded') === 'true',
+  },
+  {
+    action: 'clearCells',
+    props: editProps,
+    setup: () => focusCell(cellOf('1', 'firstName')),
+    ran: () => lastEdits().join() === '1.firstName=:clear',
+  },
+  {
+    // A two-row range, selected with the mouse (Shift+ArrowDown is a hotkey, off with `enabled: false`).
+    action: 'fillDown',
+    props: { ...editProps, fillHandle: true },
+    setup: async () => {
+      await focusCell(cellOf('1', 'lastName'));
+      await fireEvent.mouseDown(cellOf('2', 'lastName'), { shiftKey: true });
+      await fireEvent.mouseUp(cellOf('2', 'lastName'));
+    },
+    ran: () => lastEdits().join() === '2.lastName=Last1:fill',
   },
 ];
 
