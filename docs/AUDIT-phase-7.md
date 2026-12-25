@@ -265,3 +265,35 @@ suite has `.skip`, `.only`, `.todo` or `.fixme`.
 - `@dnd-kit/*` is pinned to exactly `0.5.4`, and `@tanstack/svelte-pacer` is `^0.2.0`. Both are pre-1.0
   dependencies underneath a 1.0.0, which is worth saying in the versioning docs.
 - The local `dist/` was built before the head commit. `prepublishOnly` rebuilds it, so this is harmless.
+
+## Resolution
+
+Fixed on `feat/phase-7-audit-fixes` (2026-12-25). Each finding is either fixed, with the commit and the test that
+fails without the fix, or decided, with its `DECISIONS.md` entry.
+
+| Finding | Outcome | Commit | Test or entry |
+| --- | --- | --- | --- |
+| B1. Built-in column order | Fixed: drag grip, detail expand, checkbox, as React | `b1f6a63` | `SystemColumns.test.ts` "built-in columns come in React's order…" |
+| S1. SetFilter "(Select all)" re-sync | Fixed: the box re-syncs after the click | `b1f6a63` | `Filters.test.ts` "\"(Select all)\" stays unticked when the search matches nothing and it is clicked" |
+| S2. Class strings and `data-dg-*` attributes (`:556-560`) | Fixed: React's markup is recorded per folder at the pin (`scripts/react-markup.json`), and `pnpm check:drift` fails when React's changes | `c22baf4` | `markupParity.test.ts`, `coreDrift.test.ts` "the markup recording", `buildOutput.test.ts` "ships a rule for every Tailwind class the markup uses" |
+| S2. Server data sorts and filters on the server by default (`:638`) | Tested | `c22baf4` | `PublicProps.test.ts` "server data sorts and filters on the server by default" |
+| S2. Skeleton rows while more rows load (`:640`) | Tested | `c22baf4` | `PublicProps.test.ts` "skeleton rows follow the loaded rows while more rows load", "fetchPage shows the skeleton rows and \"Loading more\"…", "the first-page skeleton draws at most 12 columns" |
+| S2. Headless rows (`:318`, `:342`, `:350`, `:355`, `:363`) | Tested | `c22baf4` | `HeadlessMembers.test.ts` |
+| S2. Portals (`:670`) and dev warnings (`:675`) | Tested | `c22baf4` | `Menus.test.ts` "menus render in the portal", `RowDrag.test.ts` (preview in the portal), `Pagination.test.ts` "pagination with dataSource" warning |
+| S2. The other ☐/◐ library rows | Re-verified: each ticked row names its test in `FEATURE_PARITY.md` | `c22baf4`, `92598c8` | `FEATURE_PARITY.md` |
+| M1. Enter on a lifted header | Fixed: Enter sorts and drops it, as React's handler runs before dnd-kit's | `92598c8`, the closing `docs:` commit (e2e) | `ColumnDrag.test.ts` and `e2e/grid.spec.ts` "Enter on a picked-up header drops it and sorts it, as in React" |
+| M2. dnd-kit's ARIA on the handles | Fixed: `useSortable`'s attributes in markup (`role`, `aria-disabled`, `aria-roledescription="sortable"`, `aria-describedby`, `aria-pressed` only while dragged) | `92598c8` | `DndAccessibility.test.ts` |
+| M3. Items don't slide aside while dragging | Decided: `@dnd-kit/dom` measures droppables through transforms | `c22baf4` | D51; README Known limits |
+| M4. The `sidebarToggle` warning text | Fixed: React's text | `92598c8` | `Sidebar.test.ts` "warns once that it does nothing" |
+| M5. The end of the root's DOM order | Fixed: React's order | `92598c8` | `DataGrid.test.ts` "the root ends with the footer, the announcer and the portal element" |
+| D14/D49. Live region in `document.body`, 500 ms debounce | Fixed: React's instructions (`DndDescribedBy-…`) and live region (`DndLiveRegion-…`) in the grid portal, announced at once | `92598c8` | `DndAccessibility.test.ts`; D14, D49 updated |
+| Undocumented 2. The detail panel's `resetKey` | Fixed: removed, as React passes none (rows are keyed by id, so it never changed) | `92598c8` | No observable behaviour to test (ledger ruling) |
+| Undocumented 3. `hydrated` live after storage is added | Fixed: fixed at its first read, as React's `useState(!storage)` | `92598c8` | `useGridConfig.test.ts` "storage added after mount loads, and hydrated stays true…" |
+| Undocumented 3. The views' "loaded" flag | Decided: views wait for their stored list, so nothing is written over it | `92598c8` | D52; `views.test.ts` "storage added after mount: nothing is written before its stored views load" |
+| Missing e2e: sidebar pointer drag, cross-pin-zone drop | Tested in a real browser | `92598c8`, the closing `docs:` commit | `e2e/grid.spec.ts` "column drags across the grid" |
+
+**Still open:** one row, `FEATURE_PARITY.md:1143` (the framework switchers of the React, Vue and Angular sites). They
+live in repos this project never modifies (rule 9); the patches go to the user as text.
+
+**README:** the "early release" status and the open parity checks are gone; Known limits names the slide-aside
+difference (D51), guarded by `readme.test.ts`.

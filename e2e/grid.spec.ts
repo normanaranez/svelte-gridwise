@@ -291,17 +291,20 @@ test.describe('column drags across the grid', () => {
     const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
     await header(grid, 'firstName').focus();
     await page.keyboard.press('Space');
-    await page.waitForTimeout(100);
-    await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(100);
+    await expect(header(grid, 'firstName')).toHaveCSS('opacity', '0.5');
+    // No arrow key first: an arrow on a header also runs the grid's cell navigation (React's hotkeys see it before
+    // dnd-kit does, as ours do), which moves focus to a cell, so a later Enter reaches the cell, in React too.
     await page.keyboard.press('Enter');
-    await expect.poll(async () => (await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
+    await expect(header(grid, 'firstName')).toHaveCSS('opacity', '1');
     await expect(header(grid, 'firstName')).toHaveAttribute('aria-sort', 'ascending');
+    expect((await leafOrder(grid)).slice(0, 2)).toEqual(['firstName', 'lastName']);
   });
 
   test('the sidebar column tree reorders columns by pointer drag', async ({ page }) => {
     const grid = await openExample(page, '/features/sidebar', 'Sidebar');
     const aside = exampleSection(page, 'Sidebar').getByRole('complementary');
+    // page.mouse works in viewport coordinates, and the sidebar starts below the fold.
+    await aside.scrollIntoViewIfNeeded();
     await drag(page, aside.getByRole('button', { name: 'Move Email', exact: true }), aside.getByRole('button', { name: 'Move Name', exact: true }), 0.5);
     await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
   });
