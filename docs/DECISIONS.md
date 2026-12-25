@@ -565,6 +565,18 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   hydrated DOM (D21) covers the provider once the docs examples use it (Task 3). The stylesheet's `dark:` variant can't
   be seen in `dist/styles.css` (no grid class uses `dark:`, as in React), so `stylesheet.test.ts` compiles the source
   stylesheet with Tailwind and asks for a `dark:` utility.
+- **D48 — Step C group 15: the locale and right-to-left** *(Step C, 2026-12-25)*: there is no separate locale context.
+  React's `LocaleProvider`/`useLocale` are internal (1.0 stopped exporting them, `publicTypes.test.ts`) and only its
+  filter editors read `useLocale()`, inside the grid; every Svelte component reads the merged locale from the grid
+  context (`useGridUi().grid.locale`, a `$derived(mergeLocale(locale))` in `createDataGrid`), which already reacts to a
+  new `locale` prop. `LocaleProvider.ts` keeps only `mergeLocale` (D22's path). The group panel's chip instructions
+  are written by dnd-kit's `Accessibility` plugin once, into a hidden element (React's `@dnd-kit/core` re-renders
+  them): the plugin gets a getter, and an effect rewrites the element the chips' `aria-describedby` names when the
+  locale changes. RTL is React's: `navigate` swaps ←/→ (and Shift+←/→) but not the tree and group expand/collapse
+  keys, Home/End stay first/last column, the pinned regions use logical `start-0`/`end-0`, and TanStack's
+  `columnResizeDirection` flips the drag. Tested in `I18n.test.ts`, `Rtl.test.ts`, `ssr/i18n.test.ts` and
+  `e2e/grid.spec.ts`. Locale keys React never renders stay unrendered: `toggleSidebar` (the deprecated toolbar
+  toggle), `apply`, `reset`, `alignment` and `edit`.
 
 ## Phase 1 spike results (2026-12-22)
 
