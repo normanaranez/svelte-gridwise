@@ -6,7 +6,7 @@
   import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
   import type { Snippet } from 'svelte';
   import { statusOf } from '../featureStatus';
-  import { pageBySlug, pageTitle, siteDescription, siteUrl } from '../nav';
+  import { pageBySlug, pageTitle, siteUrl } from '../nav';
   import { currentSlug } from '#lib/currentSlug.svelte.ts';
   import Drawer from '#lib/Drawer.svelte';
   import SideNav from '#lib/SideNav.svelte';
@@ -24,9 +24,12 @@
   // An error page (404) has no route; a spike page has a route but no nav entry: both stay out of search engines.
   const current = $derived(slug === null || page.status !== 200 ? undefined : pageBySlug(slug));
   const title = $derived(pageTitle(current));
-  const description = $derived(current?.description ?? (current?.slug === '' ? siteDescription : undefined));
+  const description = $derived(current ? __PAGE_DESCRIPTIONS__[current.slug] : undefined);
   const canonical = $derived(current ? `${siteUrl}${current.slug}` : undefined);
-  const noindex = $derived(!current || statusOf(current.slug) === 'soon');
+  // A spike page and a coming-soon page stay out of search engines. An error page needs no tag of its own: a visitor
+  // (or a crawler) reaches one only through 404.html, which has it in its static head (vite.config.ts), as React's.
+  const error = $derived(slug === null || page.status !== 200);
+  const noindex = $derived(!error && (!current || statusOf(current.slug) === 'soon'));
   const full = $derived(current?.layout === 'full');
 
   // The Svelte Query example's cache (React's docs wrap the app in a QueryClientProvider), kept across pages.
@@ -45,9 +48,15 @@
   <title>{title}</title>
   {#if description}<meta name="description" content={description} />{/if}
   {#if canonical}
+    <!-- React's seo-pages head. -->
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GridWise" />
     <meta property="og:title" content={title} />
+    {#if description}<meta property="og:description" content={description} />{/if}
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content="{siteUrl}logo_with_name.png" />
+    <meta name="twitter:card" content="summary" />
   {/if}
   {#if noindex}<meta name="robots" content="noindex" />{/if}
 </svelte:head>

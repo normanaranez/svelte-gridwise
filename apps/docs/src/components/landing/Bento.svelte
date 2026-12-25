@@ -9,13 +9,13 @@
 let grid: DataGridRef<Person> | undefined = $state();
 const picked = grid?.getSelectedRows(); // Person[]`;
 
-  // @gridwise/svelte's own budgets, measured with `pnpm --filter @gridwise/svelte size` (2026-12-24); update when they change.
+  // @gridwise/svelte's own budgets, measured with `pnpm --filter @gridwise/svelte size` (2026-12-25); update when they change.
   const SIZES = [
-    { label: 'Every feature', kb: 151.8 },
+    { label: 'Every feature', kb: 152.7 },
     { label: 'Headless core', kb: 53.5 },
-    { label: 'Stylesheet', kb: 3.9 },
+    { label: 'Stylesheet', kb: 4.0 },
   ];
-  const TOTAL = 152;
+  const TOTAL = 153;
 
   const KEYS = ['↑', '↓', '←', '→', 'Enter', 'Space', 'Ctrl C'];
 </script>

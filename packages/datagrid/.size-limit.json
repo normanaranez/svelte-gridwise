@@ -1,7 +1,7 @@
 [
-  { "name": "DataGrid (all features)", "path": ["size/dist/index.js", "size/dist/eager-index-*.js"], "limit": "200 kB" },
-  { "name": "Excel export (lazy, loaded on first .xlsx export)", "path": "size/dist/lazy-index-*.js", "limit": "200 kB" },
-  { "name": "Headless (createDataGrid)", "path": "size/dist/headless.js", "limit": "200 kB" },
-  { "name": "Styles", "path": "dist/styles.css", "limit": "200 kB" },
+  { "name": "DataGrid (all features)", "path": ["size/dist/index.js", "size/dist/eager-index-*.js"], "limit": "154 kB" },
+  { "name": "Excel export (lazy, loaded on first .xlsx export)", "path": "size/dist/lazy-index-*.js", "limit": "23 kB" },
+  { "name": "Headless (createDataGrid)", "path": "size/dist/headless.js", "limit": "55 kB" },
+  { "name": "Styles", "path": "dist/styles.css", "limit": "4.5 kB" },
   { "name": "Runtime dependencies (measurement only)", "path": "size/dist/deps.js", "limit": "200 kB" }
 ]

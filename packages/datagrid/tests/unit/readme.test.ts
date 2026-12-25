@@ -90,6 +90,26 @@ describe('README', () => {
     expect(intro).not.toMatch(/still coming|not in it yet/);
   });
 
+  it('no longer lists what the Phase 6 grid e2e checks as open: column pointer drags, the fill handle, fitColumns refits', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toContain('`fitColumns` refitting when the grid resizes');
+    expect(limits).not.toMatch(/dragging columns[^.]*with the keyboard only/);
+    expect(limits).not.toMatch(/the fill handle with\s+simulated pointer events/);
+  });
+
+  it('no longer lists what the Phase 6 feature e2e checks as open: chip and row pointer drags, sticky scroll padding', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toMatch(/Pointer dragging of group-panel chips/);
+    expect(limits).not.toMatch(/row drag with simulated pointer/);
+    expect(limits).not.toContain('the scroll padding under sticky rows');
+  });
+
+  it('heads the browser-test limit by what is still untested, not "few browser tests" (Phase 6 ported every React e2e spec)', () => {
+    const limits = section('Known limits');
+    expect(limits).not.toMatch(/Few browser/);
+    expect(limits).toMatch(/\*\*Sidebar column pointer drags aren't browser-tested yet\.\*\*/);
+  });
+
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
     const parity = readFileSync(new URL('../../../../docs/FEATURE_PARITY.md', import.meta.url), 'utf8');
     // Sections 1–7 are the library itself (exports, API, locale, styling, hotkeys, behaviours).

@@ -10,9 +10,9 @@
 
 <InstallTabs />
 
-Using React, Vue or Angular? The same grid is available as <a href="https://normanaranez.github.io/react-gridwise/getting-started"><code>@gridwise/react</code></a>, <a href="https://normanaranez.github.io/vue-gridwise/getting-started"><code>@gridwise/vue</code></a> and <a href="https://normanaranez.github.io/angular-gridwise/getting-started"><code>@gridwise/angular</code></a>, each with its own docs.
-
 Svelte 5.56 or newer is required (the grid is tested with Svelte 5.63). It works in SvelteKit and in a plain Vite + Svelte app. `@tanstack/svelte-query` is an optional peer dependency, needed only for the Svelte Query adapter.
+
+Using React, Vue or Angular? The same grid is available as <a href="https://normanaranez.github.io/react-gridwise/getting-started"><code>@gridwise/react</code></a>, <a href="https://normanaranez.github.io/vue-gridwise/getting-started"><code>@gridwise/vue</code></a> and <a href="https://normanaranez.github.io/angular-gridwise/getting-started"><code>@gridwise/angular</code></a>, each with its own docs.
 
 ## Import the styles
 

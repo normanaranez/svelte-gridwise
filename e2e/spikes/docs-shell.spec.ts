@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { mockRepoStats } from '../helpers';
 
 // Phase 1 docs shell (D3): SvelteKit prerenders <slug>.html, which Pages serves at /<slug> with a 200.
+test.beforeEach(({ page }) => mockRepoStats(page));
+
 test.describe('docs shell', () => {
   test('serves a page at /<slug> with a 200 and no trailing-slash redirect', async ({ request }) => {
     const res = await request.get('/getting-started', { maxRedirects: 0 });
@@ -35,7 +38,7 @@ test.describe('docs shell', () => {
     await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Getting Started' }).click();
     await expect(page).toHaveURL(/\/getting-started$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting Started');
-    await expect(page).toHaveTitle('Getting Started · GridWise for Svelte');
+    await expect(page).toHaveTitle('Getting Started — GridWise Svelte Data Grid');
   });
 
   test('lists every page in the sitemap', async ({ request }) => {

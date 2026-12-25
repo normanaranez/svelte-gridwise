@@ -10,6 +10,11 @@
       its prerendered examples hide until they take it (app.css).
     -->
     <script>
+      // Each route is also a static file (`features/sorting.html`); a link to that name opens the route under its
+      // clean URL (React's main.tsx). Runs before SvelteKit starts, so its router reads the clean path.
+      if (location.pathname.endsWith('.html')) {
+        history.replaceState(null, '', (location.pathname.replace(/(?:\/index)?\.html$/, '') || '/') + location.search + location.hash);
+      }
       (function () {
         var dark = false;
         try {
@@ -27,6 +32,7 @@
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%sveltekit.assets%/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="%sveltekit.assets%/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
     <link rel="manifest" href="%sveltekit.assets%/site.webmanifest" />
     %sveltekit.head%

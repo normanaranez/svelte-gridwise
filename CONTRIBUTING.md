@@ -7,10 +7,9 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start
 
-- **Bugs:** open an issue using the bug template, with a minimal reproduction: the smallest
-  SvelteKit (or Vite + Svelte) app that shows the bug, as a StackBlitz project or a public GitHub
-  repository. Start from the [Getting Started](https://normanaranez.github.io/svelte-gridwise/getting-started) page. Issues without one get the
-  `needs-repro` label and close after 14 days.
+- **Bugs:** open an issue using the bug template, with a minimal reproduction built from
+  [`examples/repro-template`](examples/repro-template). Issues without one get the `needs-repro`
+  label and close after 14 days.
 - **Small fixes** (typos, docs, obvious bugs): just open a PR.
 - **Features and public API changes:** open a Discussion or feature request first — see
   [Proposing public API changes](#proposing-public-api-changes). PRs that change the public API
@@ -54,6 +53,8 @@ Package-specific commands use filters, e.g.:
 ```sh
 pnpm --filter @gridwise/svelte test:watch   # Vitest in watch mode
 pnpm --filter @gridwise/svelte build        # build only the library
+pnpm --filter @gridwise/svelte bench        # time the hot paths on 100k rows (fails over budget)
+pnpm --filter repro-template dev            # run the reproduction template
 ```
 
 ## Project layout
@@ -74,6 +75,7 @@ apps/docs/                documentation site (SvelteKit + adapter-static + mdsve
   src/routes/             one +page.svx per page, at the React site's paths
   src/examples/           live examples; each page shows the example file's own source
   scripts/generate-api.ts generates the props reference from src/types.ts
+examples/repro-template/  minimal app for bug reproductions
 e2e/                      Playwright specs: the docs site crawl (axe in light and dark), site shell, spikes
 .changeset/               pending changesets
 .github/                  CI, release, docs deploy, issue templates, labels
@@ -136,7 +138,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org):
 ```
 
 - Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`.
-- Scopes: `datagrid`, `docs`, or a feature area such as `filter`, `export`, `theme`.
+- Scopes: `datagrid`, `docs`, `repro`, or a feature area such as `filter`, `export`, `theme`.
 - Mark breaking changes with `!` (`feat(datagrid)!: ...`) and a `BREAKING CHANGE:` footer.
 
 Examples: `fix(filter): keep set filter options when data reloads`,

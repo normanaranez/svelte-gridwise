@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'github' | 'npm' | 'arrow-right';
+  export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'github' | 'npm' | 'arrow-right' | 'star';
 </script>
 
 <script lang="ts">
@@ -50,5 +50,9 @@
 {:else if name === 'arrow-right'}
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M3 8h10M9 4l4 4-4 4" />
+  </svg>
+{:else if name === 'star'}
+  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="currentColor">
+    <path d="M8 .25a.75.75 0 01.67.42l1.88 3.81 4.2.61a.75.75 0 01.42 1.28l-3.04 2.96.72 4.19a.75.75 0 01-1.09.79L8 12.33l-3.76 1.98a.75.75 0 01-1.09-.79l.72-4.19L.83 6.37a.75.75 0 01.42-1.28l4.2-.61L7.33.67A.75.75 0 018 .25z" />
   </svg>
 {/if}

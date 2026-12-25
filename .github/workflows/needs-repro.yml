@@ -48,7 +48,7 @@ jobs:
                 marker,
                 'Thanks for the report! We couldn\'t find a reproduction link (StackBlitz, CodeSandbox or a GitHub repository) in this issue.',
                 '',
-                `Please make the smallest SvelteKit (or Vite + Svelte) app that shows the bug, starting from the [Getting Started](https://normanaranez.github.io/${repo}/getting-started) page, put it on StackBlitz or in a public GitHub repository, and edit the issue to add the link.`,
+                `Please fork [\`examples/repro-template\`](https://stackblitz.com/github/${owner}/${repo}/tree/master/examples/repro-template), reduce it to the smallest case that shows the bug, and edit the issue to add the link.`,
                 '',
                 'Issues labelled `needs-repro` are closed automatically after 14 days without activity.',
               ].join('\n'),

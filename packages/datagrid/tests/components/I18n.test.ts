@@ -301,4 +301,32 @@ describe('every locale group renders from the locale', () => {
       ),
     ).toEqual([]);
   });
+
+  // dnd-kit/dom fires the chip's dragover onto itself in the same tick as dragstart, and its live region writes only the
+  // latest announcement a frame later, so "Moved to position n" replaced "Picked up" before anything was written (React's
+  // @dnd-kit/core announces the two in separate renders). The real browser check is e2e/grouping.spec.ts.
+  it('lifting a group chip announces groupChipPickedUp', async () => {
+    const real = Element.prototype.getBoundingClientRect;
+    const box = (x: number, y: number, width: number, height: number) =>
+      ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height, toJSON() {} }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('[data-dg-group-panel]')) return box(0, 0, 400, 40);
+      const chip = this.closest('[data-dg-group-chip]');
+      if (chip) return box(10 + [...document.querySelectorAll('[data-dg-group-chip]')].indexOf(chip) * 100, 10, 80, 20);
+      return real.call(this);
+    });
+    renderGrid({ initialConfig: { grouping: ['city', 'lastName'] }, showGroupPanel: true });
+    const handle = () => document.querySelector<HTMLElement>('[data-dg-group-chip="city"] [aria-roledescription]')!;
+    // Let dnd-kit create its live region (a frame after the chips register) before the lift.
+    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).not.toBeNull());
+    const announced = recordAnnouncements();
+    handle().focus();
+    await fireEvent.keyDown(handle(), { key: ' ', code: 'Space' });
+    await waitFor(() => expect(handle()).toHaveAttribute('aria-pressed', 'true'));
+    await frame();
+    await frame();
+    announced.stop();
+    await fireEvent.keyDown(handle(), { key: 'Escape', code: 'Escape' });
+    expect([...announced.seen]).toContain('groupChipPickedUp');
+  });
 });

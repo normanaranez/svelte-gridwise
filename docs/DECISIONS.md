@@ -203,8 +203,9 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   | hotkeys | 13.10 kB | 12.69 kB |
   | dnd | 16.43 kB | 33.92 kB |
 
-  Almost all of the gap is dnd-kit's newer generation (Vue measured +17.4 kB for it). `.size-limit.json` holds 200 kB
-  placeholder limits, marked measurement only, until Phase 6 proposes budgets from the real grid.
+  Almost all of the gap is dnd-kit's newer generation (Vue measured +17.4 kB for it). `.size-limit.json` held 200 kB
+  placeholder limits until Phase 6 set budgets from the real grid (D50); the runtime-dependency line stays
+  measurement only.
 - **D20 — Toolchain versions forced by the adapters** *(Phase 1)*: SvelteKit 3 reads no `svelte.config.js` (its config
   is `sveltekit({...})` in `vite.config.ts`), replaces `$lib` with package.json subpath imports (`#lib`) and deprecates
   `alias` (the docs alias the library to `src` with Vite's `resolve.alias`). mdsvex 1 is a Vite plugin (`templates.default`
@@ -475,7 +476,14 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
 
 - **D44 — Step B: the docs site's structure** *(Step B, 2026-12-24)*: the site has React's 46 pages at React's slugs,
   titles, sections and order (React `apps/docs/src/nav.ts` at `aed373c`; `apps/docs/tests/nav.test.ts` writes the list
-  out). Page titles are `<Title> · GridWise for Svelte` and the overview's is the site title.
+  out). Page titles are React's format, `<Title> — GridWise Svelte Data Grid`, and the overview's is the site title,
+  `GridWise — the fast, flexible Svelte data grid` (Step B had `<Title> · GridWise for Svelte` with no reason given;
+  Phase 6's `seo.spec` twin moved them to React's, as Vue's are). Each page's head is React's `seo-pages` head:
+  description (its nav `description`, else its opening prose by React's `describePage`, in `scripts/describe-page.ts`,
+  passed to the layout as `__PAGE_DESCRIPTIONS__`), canonical, Open Graph and Twitter tags. adapter-static writes the
+  fallback `404.html` with no head of its own, so `vite.config.ts` wraps the adapter to add React's noindex tag, and
+  the layout adds none on an error page (one tag, not two). A link to `<slug>.html` is cleaned to `/<slug>` in
+  `app.html`, before SvelteKit's router reads the URL (React's `main.tsx`).
   - **Statuses.** Each page is `ready` or `soon` in `apps/docs/src/featureStatus.ts`. `featureStatus.test.ts` keeps
     them in step with the README's "Available now"/"Coming soon" lists and the library's unfinished list
     (`src/core/comingSoon.ts`, D43): a soon page only for something the README lists as coming, every coming item on a
@@ -523,9 +531,12 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   - **Overview.** Its sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
     `overview.css` are drift-checked copies. The comparison table drops React's MUI X column (a React-only grid)
     rather than add an unverified Svelte competitor; AG Grid Community and TanStack keep React's 2026-12-11 facts. The
-    bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. Not ported
-    yet: the header's framework switcher (the patches for the other sites wait until this one is public) and the live
-    npm/GitHub counts in `RepoLinks`.
+    bento's sizes are this package's own; the hero pill announces 0.1.0; the frameworks list shows four. The header's
+    framework switcher (`src/lib/site/FrameworkSwitcher.svelte`, React's, in the header from md and in the menu) came
+    with Phase 6's `frameworks.spec`; patches adding Svelte to the other sites' switchers go to the user. The live
+    npm/GitHub counts in `RepoLinks` came with Phase 6's `header.spec` (read on mount, since the pages are
+    prerendered; no former package name to add, as in Vue); specs that fail on console errors answer those requests
+    offline (`mockRepoStats`).
   - **Prose.** Pages keep React's headings; snippets are rewritten in Svelte (`bind:this` for ref calls, snippets for
     render props). React's package history (the `@gridwise/react` rename, "removed in 1.0") and its "Advanced · Phase 2"
     badges are left out, and Filtering's "Before 0.6" note is worded as React's history; "Next.js and SSR" is "SvelteKit and SSR"; Versioning, Contributing and
@@ -586,6 +597,43 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `columnResizeDirection` flips the drag. Tested in `I18n.test.ts`, `Rtl.test.ts`, `ssr/i18n.test.ts` and
   `e2e/grid.spec.ts`. Locale keys React never renders stay unrendered: `toggleSidebar` (the deprecated toolbar
   toggle), `apply`, `reset`, `alignment` and `edit`.
+- **D49 — Phase 6: a group chip or column isn't announced as over its own place right after the lift** *(Phase 6,
+  2026-12-25)*: `@dnd-kit/dom` fires a chip's `dragover` onto itself in the same tick as `dragstart`, and its
+  `Accessibility` live region writes only the latest announcement, a frame later, so "Row group X moved to position n
+  of m" (where it already was) replaced "Picked up row group X." before a screen reader could read it; found by the
+  grouping e2e. React's `@dnd-kit/core` sets the two in separate renders, so its live region shows both. `GroupPanel`
+  returns no announcement for that first self-over (once the chip has been over another chip or outside the panel,
+  coming back is announced; `e2e/grouping.spec.ts` 'a chip dragged out of the panel and back…'), so the lift is heard; the cost is React's redundant "moved to" its own position. dnd-kit/dom also
+  debounces move and over announcements by 500 ms (React's are immediate), so "Release to remove row group X." is
+  heard once the pointer rests outside the panel. The column headers (`HeaderDndContext`) had the same loss ("Column X
+  is over X." replaced "Picked up column X.") and take the same fix. Tested in `I18n.test.ts`, `ColumnDrag.test.ts`,
+  `e2e/grouping.spec.ts` and `e2e/grid.spec.ts`.
+
+- **D50 — Phase 6: size budgets, the bench, the reproduction template** *(Phase 6, 2026-12-25)*:
+  - **Budgets** follow React's rule ("raise only by the measured amount, rounded up to the next whole kB, plus 1 kB";
+    React's plans, Vue D-G5): measured 2026-12-25 with D19's method, DataGrid 152.72 kB → **154 kB** (1.28 kB, 0.8%
+    headroom), Excel writer (lazy) 21.01 kB → **23 kB** (1.99 kB), headless 53.48 kB → **55 kB** (1.52 kB, 2.8%),
+    styles 3.98 kB → **4.5 kB**, React's own limit for the same stylesheet (0.52 kB). For comparison, the same day:
+    React 127.52/128 (0.48 kB), 45.00/46 (1.0 kB), 4.13/4.5 kB (0.37 kB); Vue 150.07/154 (3.93 kB), 45.11/46
+    (0.89 kB), 3.99/4 kB (0.01 kB). The tight margins are the point: a budget catches the next feature's cost, and
+    raising one is a recorded decision. Runtime dependencies (83.82 kB) stay measurement only (200 kB): they are
+    counted inside the grid's line already. The headless entry is 8.5 kB over React's (Vue's is React's size);
+    where those bytes go isn't measured yet, so the budget records the size, not a target.
+  - **Bench:** React's `packages/datagrid/bench/run.ts` is copied (drift `patch`: the package name in its comment),
+    as Vue did. It times pure modules only (filters, CSV/TSV, aggregations, column moves, config validation on 100k
+    rows), none of them framework code, so there is nothing to adapt to `createDataGrid`; runes would only add the
+    framework's overhead to numbers React budgets without it. Runs with `tsx` (dev dependency), `pnpm --filter
+    @gridwise/svelte bench`, in CI after `size` as in React's `ci.yml`, with React's budgets unchanged.
+  - **`examples/repro-template`** is React's template as Vite + Svelte 5 (React's is Vite + React; SvelteKit would add
+    routing and a config for no gain in a bug report): `src/App.svelte` with React's columns and rows, `src/main.ts`
+    mounting it with the stylesheet, `svelte-check` (with `@sveltejs/ts-content-mapper`, as TypeScript 7 needs) as
+    its `check` script, which CI runs after `pnpm build` (React's `tsc --noEmit` step; not named `typecheck`, so
+    `pnpm typecheck` doesn't run it before the library is built). It is `private` and in Changesets' `ignore`, as in
+    React, so `changeset publish` and versioning skip it. The bug template, the needs-repro comment (now React's text
+    byte for byte), CONTRIBUTING and the docs' Contributing page point at it; `tests/unit/repoWiring.test.ts` pins
+    that wiring.
+  - **CHANGELOG:** `.changeset/config.json` is React's (`@changesets/changelog-github` with this repo), so
+    `packages/datagrid/CHANGELOG.md` gets the same PR, commit and author links React's has.
 
 ## Phase 1 spike results (2026-12-22)
 

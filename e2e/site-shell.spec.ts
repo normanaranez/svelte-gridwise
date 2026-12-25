@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { startDocsServer } from '../apps/docs/scripts/server.mjs';
 import { siteDescription, siteTitle } from '../apps/docs/src/nav';
+import { mockRepoStats } from './helpers';
 
 // Step B site shell: page statuses, the sitemap, the nav's Soon badge, the theme toggle and the skip link. No page is
 // coming soon since Hotkeys landed (Step C group 16); featureStatus.test covers the mechanism with a sample.
+
+test.beforeEach(({ page }) => mockRepoStats(page));
 
 test.describe('site shell', () => {
   test('the Hotkeys page is ready: indexable, with a live example and no coming-soon notice', async ({ page }) => {
@@ -20,7 +23,7 @@ test.describe('site shell', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Sorting · GridWise for Svelte');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Sorting — GridWise Svelte Data Grid');
   });
 
   test("the overview has the site's title and description", async ({ page }) => {
