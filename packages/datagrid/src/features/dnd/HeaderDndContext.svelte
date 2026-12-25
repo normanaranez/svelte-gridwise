@@ -47,14 +47,23 @@
     return !!da && !!db && da.parentId === db.parentId;
   };
 
+  // dnd-kit/dom fires the header's dragover onto itself in the same tick as dragstart, and its live region writes only
+  // the latest announcement a frame later: "is over <itself>" would replace "Picked up" unheard (React's @dnd-kit/core
+  // announces both). So that first self-over isn't announced; coming back to it later is (D49, as GroupPanel).
+  let leftHome = false;
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
     Accessibility.configure({
       announcements: {
-        dragstart: ({ operation }: OperationEvent) => `Picked up column ${label(operation.source?.id)}.`,
+        dragstart: ({ operation }: OperationEvent) => {
+          leftHome = false;
+          return `Picked up column ${label(operation.source?.id)}.`;
+        },
         dragover: ({ operation }: OperationEvent) => {
           const { source, target } = operation;
           const name = label(source?.id);
+          if (!leftHome && target && target.id === source?.id) return undefined;
+          leftHome = true;
           if (!target) return `Column ${name} is no longer over a drop target.`;
           if (getDragData(target.data) === null) return `Column ${name} is over the group-by panel.`;
           return sameParent(source?.data, target.data)

@@ -81,14 +81,27 @@
   });
 
   type OperationEvent = { operation: Operation };
+  // dnd-kit/dom fires the chip's dragover onto itself in the same tick as dragstart, and its live region writes only the
+  // latest announcement, a frame later: "Moved to position n" (where it already is) would replace "Picked up" unheard.
+  // React's @dnd-kit/core announces the two in separate renders. So the chip being over its own place right after the
+  // lift isn't announced; once it has been over another chip, coming back is.
+  let leftHome = false;
   const plugins = [
     ...defaultPreset.plugins.filter((p) => p !== Accessibility),
     Accessibility.configure({
       announcements: {
-        dragstart: ({ operation }: OperationEvent) => t.groupChipPickedUp(label(operation.source?.id)),
+        dragstart: ({ operation }: OperationEvent) => {
+          leftHome = false;
+          return t.groupChipPickedUp(label(operation.source?.id));
+        },
         dragmove: ({ operation }: OperationEvent) => (isOutside(operation) ? t.groupChipOutside(label(operation.source?.id)) : undefined),
-        dragover: ({ operation }: OperationEvent) =>
-          operation.target ? t.groupChipMoved(label(operation.source?.id), position(operation.target.id), grouping.length) : undefined,
+        dragover: ({ operation }: OperationEvent) => {
+          const { source, target } = operation;
+          if (!target) return undefined;
+          if (!leftHome && target.id === source?.id) return undefined;
+          leftHome = true;
+          return t.groupChipMoved(label(source?.id), position(target.id), grouping.length);
+        },
         dragend: ({ operation, canceled }: OperationEvent & { canceled: boolean }) => {
           const name = label(operation.source?.id);
           if (canceled) return t.groupChipCancelled(name);

@@ -588,6 +588,17 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `columnResizeDirection` flips the drag. Tested in `I18n.test.ts`, `Rtl.test.ts`, `ssr/i18n.test.ts` and
   `e2e/grid.spec.ts`. Locale keys React never renders stay unrendered: `toggleSidebar` (the deprecated toolbar
   toggle), `apply`, `reset`, `alignment` and `edit`.
+- **D49 — Phase 6: a group chip or column isn't announced as over its own place right after the lift** *(Phase 6,
+  2026-12-25)*: `@dnd-kit/dom` fires a chip's `dragover` onto itself in the same tick as `dragstart`, and its
+  `Accessibility` live region writes only the latest announcement, a frame later, so "Row group X moved to position n
+  of m" (where it already was) replaced "Picked up row group X." before a screen reader could read it; found by the
+  grouping e2e. React's `@dnd-kit/core` sets the two in separate renders, so its live region shows both. `GroupPanel`
+  returns no announcement for that first self-over (once the chip has been over another chip, coming back is
+  announced), so the lift is heard; the cost is React's redundant "moved to" its own position. dnd-kit/dom also
+  debounces move and over announcements by 500 ms (React's are immediate), so "Release to remove row group X." is
+  heard once the pointer rests outside the panel. The column headers (`HeaderDndContext`) had the same loss ("Column X
+  is over X." replaced "Picked up column X.") and take the same fix. Tested in `I18n.test.ts`, `ColumnDrag.test.ts`,
+  `e2e/grouping.spec.ts` and `e2e/grid.spec.ts`.
 
 ## Phase 1 spike results (2026-12-22)
 

@@ -58,6 +58,38 @@ describe('column drag on the grid headers', () => {
     await waitFor(() => expect(first.style.opacity).toBe('1'));
   });
 
+  // dnd-kit/dom fires the header's dragover onto itself in the same tick as dragstart and writes only the latest
+  // announcement, so "is over First name" replaced "Picked up" unheard (D49; e2e/grid.spec.ts 'column drag announcements' in a real browser).
+  it('Space announces that the column was picked up', async () => {
+    const real = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const h = this.closest('[role="columnheader"]');
+      if (!h) return real.call(this);
+      const x = [...document.querySelectorAll('[role="columnheader"]')].indexOf(h) * 150;
+      return { x, y: 0, left: x, top: 0, width: 150, height: 32, right: x + 150, bottom: 32, toJSON() {} } as DOMRect;
+    });
+    const columns: GridColumnDef<Person>[] = [
+      { accessorKey: 'firstName', header: 'First name' },
+      { accessorKey: 'lastName', header: 'Last name' },
+    ];
+    render(DataGrid<Person>, { columns, data: makePeople(3), getRowId });
+    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).not.toBeNull());
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      for (const el of document.querySelectorAll('[id^="dnd-kit-announcement"]')) if (el.textContent) seen.push(el.textContent);
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    const first = header(/^First name/);
+    first.focus();
+    await fireEvent.keyDown(first, { key: ' ', code: 'Space' });
+    await waitFor(() => expect(first.style.opacity).toBe('0.5'));
+    await settle();
+    observer.disconnect();
+    await fireEvent.keyDown(first, { key: 'Escape', code: 'Escape' });
+    vi.restoreAllMocks();
+    expect(seen).toContain('Picked up column First name.');
+  });
+
   it('Enter sorts a header and does not pick it up', async () => {
     const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name' }];
     render(DataGrid<Person>, { columns, data: makePeople(3), getRowId });
