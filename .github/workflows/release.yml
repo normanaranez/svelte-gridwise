@@ -55,7 +55,7 @@ jobs:
       # the version branch here; its checks land on the PR's head commit. A workflow_dispatch is one of the events the
       # workflow token may start.
       - name: Run CI on the Version Packages PR
-        if: steps.changesets.outputs.pullRequestNumber != ''
+        if: steps.changesets.outputs['pr-number'] != ''
         run: gh workflow run ci.yml --ref changeset-release/master
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
