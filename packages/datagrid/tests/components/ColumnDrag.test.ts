@@ -123,6 +123,26 @@ describe('column drag on the grid headers', () => {
     expect(first).toHaveAttribute('aria-sort', 'ascending');
   });
 
+  it('a grid with many headers adds one window keydown listener per drag context, not one per header', () => {
+    // Enter on a lifted header sorts it from a window capture listener (it must run before dnd-kit's); one per header
+    // cell meant one per rendered header, each run on every key press anywhere on the page.
+    const columns: GridColumnDef<Person>[] = Array.from({ length: 8 }, (_, i) => ({
+      id: `c${i}`,
+      accessorFn: (r: Person) => r.firstName,
+      header: `Column ${i}`,
+    }));
+    const add = vi.spyOn(window, 'addEventListener');
+    const { unmount } = render(DataGrid<Person>, { columns, data: makePeople(3), getRowId });
+    expect(screen.getAllByRole('columnheader')).toHaveLength(8);
+    const keydowns = () => add.mock.calls.filter(([type]) => type === 'keydown').length;
+    expect(keydowns()).toBeLessThanOrEqual(2);
+    const remove = vi.spyOn(window, 'removeEventListener');
+    unmount();
+    expect(remove.mock.calls.filter(([type]) => type === 'keydown').length).toBe(keydowns());
+    add.mockRestore();
+    remove.mockRestore();
+  });
+
   it('a column with lockPosition cannot be picked up', async () => {
     const columns: GridColumnDef<Person>[] = [
       { accessorKey: 'firstName', header: 'First name', meta: { lockPosition: true } },

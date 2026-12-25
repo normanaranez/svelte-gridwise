@@ -7,6 +7,7 @@
   import { DragDropProvider, DragOverlay, KeyboardSensor, PointerSensor } from '@dnd-kit/svelte';
   import { Accessibility, DragDropManager, PointerActivationConstraints, defaultPreset, type DragEndEvent, type DragStartEvent } from '@dnd-kit/dom';
   import { DndAnnouncer, setDndDescribedBy } from './dndAccessibility';
+  import { setDropKeys } from './dropKeys';
   import DndLiveRegion from './DndLiveRegion.svelte';
   import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
   import { getDragData, type DropRect } from './columnDrag';
@@ -53,6 +54,7 @@
   const uid = $props.id();
   const describedById = `DndDescribedBy-${uid}`;
   setDndDescribedBy(() => describedById);
+  setDropKeys();
   let announcement = $state('');
 
   // dnd-kit/dom fires the header's dragover onto itself in the same tick as dragstart, so "is over <itself>" would
