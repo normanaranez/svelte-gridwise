@@ -902,7 +902,7 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 | `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | ☑ done + tested (React's 4, unchanged) |
-| `e2e/seo.spec.ts` | 6 | `e2e/seo.spec.ts` | ☑ done + tested (React's 6 with this site's names and URLs; the `<link>`/`<meta>` strings end `"/>`, as Svelte's server renderer writes them, where React's template has `" />`. Found and fixed: titles now React's format (`<Title> — GridWise Svelte Data Grid`, home `GridWise — the fast, flexible Svelte data grid`), descriptions from each page's prose (`scripts/describe-page.ts`), React's Open Graph and Twitter tags, a noindex tag in the built `404.html`, and the `.html` URL cleanup before SvelteKit starts (`app.html`)) |
+| `e2e/seo.spec.ts` | 6 | `e2e/seo.spec.ts` | ☑ done + tested (React's 6 with this site's names and URLs; the `<link>`/`<meta>` strings end `"/>`, as Svelte's server renderer writes them, where React's template has `" />`. Found and fixed: titles now React's format (`<Title> — GridWise Svelte Data Grid`, home `GridWise — the fast, flexible Svelte data grid`), descriptions from each page's prose (`scripts/describe-page.ts`), React's Open Graph and Twitter tags, a noindex tag in the built `404.html`, and the `.html` URL cleanup before SvelteKit starts (`app.html`)); plus 2 Svelte-only (Phase 8): the cleanup keeps the query and hash, at the root and under the `/svelte-gridwise` base path of the public build |
 | `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | ☑ done + tested (React's 2, unchanged) |
 | `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | ☑ done + tested (React's 3, unchanged) |
 | `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | ☑ done + tested (React's 1 (light and dark), unchanged) |
@@ -1090,7 +1090,7 @@ build),
 | `apps/docs/src/components/LiveExample.tsx` | `src/lib/Example.svelte` (one component for both) | ☑ done + tested |
 | `apps/docs/src/components/OtherFrameworks.tsx` | written into `src/routes/getting-started/+page.svx` from `src/lib/frameworks.ts` | ☑ done + tested |
 | `apps/docs/src/components/PropsTable.tsx` | `src/lib/PropsTable.svelte` (+ `src/lib/api.ts`, Soon badges from `src/lib/apiSoon.ts`) | ☑ done + tested |
-| `apps/docs/src/components/RepoLinks.tsx` | `src/lib/site/RepoLinks.svelte` + `repoStats.svelte.ts` (live counts read on mount, no former package name) | ☑ done + tested (`e2e/header.spec.ts`) |
+| `apps/docs/src/components/RepoLinks.tsx` | `src/lib/site/RepoLinks.svelte` + `repoStats.svelte.ts` (live counts read on mount, no former package name; a fetch where both counts fail is retried on the next load, as React's) | ☑ done + tested (`e2e/header.spec.ts`) |
 | `apps/docs/src/components/mdxComponents.tsx` | `src/lib/mdsvex/` (`components.ts`, `Page.svelte`, `Pre.svelte`, `Table.svelte`, `Changelog.svelte`, `Nothing.svelte`) | ☑ done + tested |
 | `apps/docs/src/components/landing/Bento.tsx` | `src/components/landing/Bento.svelte` (+ `BentoCard.svelte`) | ☑ done + tested |
 | `apps/docs/src/components/landing/CodeToResult.tsx` | `src/components/landing/CodeToResult.svelte` | ☑ done + tested |
