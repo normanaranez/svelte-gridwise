@@ -169,9 +169,10 @@
   // React builds them here, in this order.
   const systemColumns = $derived.by<GridColumnDef<TData>[]>(() => {
     const cols: GridColumnDef<TData>[] = [];
-    if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
-    if (detailColumnOn) cols.push(createExpandColumn<TData>());
     if (dragColumnOn) cols.push(createDragColumn<TData>());
+    // Tree data uses row expansion itself, so it takes precedence over master-detail (detailColumnOn).
+    if (detailColumnOn) cols.push(createExpandColumn<TData>());
+    if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
     return cols;
   });
 

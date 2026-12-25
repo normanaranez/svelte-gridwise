@@ -81,7 +81,17 @@
       <div class="p-2 text-dg-muted">{t.loading}</div>
     {:else}
       <label class="flex items-center gap-2 rounded-dg px-1 py-1 hover:bg-dg-hover">
-        <input type="checkbox" checked={allShownSelected} onchange={toggleShown} />
+        <input
+          type="checkbox"
+          checked={allShownSelected}
+          onchange={(e) => {
+            const node = e.currentTarget;
+            toggleShown();
+            // A click that changes nothing (no values shown) leaves `allShownSelected` as it was, so Svelte wouldn't
+            // undo the browser's toggle; React's controlled checkbox would. Read live, it shows what the change left.
+            node.checked = allShownSelected;
+          }}
+        />
         <span>{t.filterSelectAll}</span>
       </label>
       {#each shown as v (v)}
