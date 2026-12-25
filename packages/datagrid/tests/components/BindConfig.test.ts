@@ -99,6 +99,27 @@ describe('bind:config', () => {
     await waitFor(() => expect(storage.data.get('people:config')).toContain('"age"'));
   });
 
+  it("the app's own writes are shown but neither saved to storage nor undoable, as React's controlled config", async () => {
+    const storage = memoryStorageAdapter();
+    const onConfigChange = vi.fn();
+    const { component } = render(BindConfigHost, { onConfigChange, grid: { storage, storageKey: 'people' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Oldest first' }));
+    expect(header('Age')).toHaveAttribute('aria-sort', 'descending');
+    // Past the 300 ms persist debounce: nothing was written.
+    await new Promise((r) => setTimeout(r, 400));
+    expect(storage.data.get('people:config')).toBeUndefined();
+    // Not a step on the undo stack: undo has nothing to go back to.
+    expect(component.api().canUndo()).toBe(false);
+    flushSync(() => component.api().undo());
+    expect(header('Age')).toHaveAttribute('aria-sort', 'descending');
+    expect(component.bound()?.sorting).toEqual([{ id: 'age', desc: true }]);
+    expect(onConfigChange).not.toHaveBeenCalled();
+    // `setConfig` is the grid's own change: saved and undoable.
+    flushSync(() => component.api().setConfig({ sorting: [{ id: 'city', desc: false }] }));
+    await waitFor(() => expect(storage.data.get('people:config')).toContain('"sorting":[{"id":"city"'));
+    expect(component.api().canUndo()).toBe(true);
+  });
+
   it('with an unset bound config the grid starts from initialConfig, and the first change fills the binding', async () => {
     const { component } = render(BindConfigHost, { grid: { initialConfig: { density: 'compact' } } });
     expect(component.bound()).toBeUndefined();
@@ -110,15 +131,28 @@ describe('bind:config', () => {
 });
 
 describe('config without bind:', () => {
-  it("an app that applies onConfigChange's config itself, as in React, sees the grid follow", async () => {
+  it("shows only what the app applies, as in React: a refused change is not shown, an applied one is", async () => {
     const config = defaultLayout();
+    let accept = false;
+    const onConfigChange = vi.fn((next: GridConfig) => {
+      if (accept) void utils.rerender({ config: next });
+    });
     const utils = render(DataGrid<Person>, {
       columns: flatColumns,
       data: makePeople(5),
       getRowId: (r: Person) => r.id,
       config,
-      onConfigChange: (next: GridConfig) => void utils.rerender({ config: next }),
+      onConfigChange,
     });
+    // The app refuses the change: the grid reports it and keeps showing the app's config.
+    await fireEvent.click(header('Age'));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onConfigChange).toHaveBeenCalledTimes(1);
+    expect(onConfigChange.mock.calls[0]![0].sorting).toEqual([{ id: 'age', desc: false }]);
+    expect(header('Age')).not.toHaveAttribute('aria-sort', 'ascending');
+    expect(rowIds()).toEqual(['1', '2', '3', '4', '5']);
+    // The app applies what the grid reports from here on, and the grid follows.
+    accept = true;
     await fireEvent.click(header('Age'));
     await waitFor(() => expect(header('Age')).toHaveAttribute('aria-sort', 'ascending'));
     await fireEvent.click(header('Age'));
