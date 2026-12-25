@@ -1,5 +1,52 @@
 # @gridwise/svelte
 
+## 0.3.0
+
+### Minor Changes
+
+- [#29](https://github.com/normanaranez/svelte-gridwise/pull/29) [`18e0286`](https://github.com/normanaranez/svelte-gridwise/commit/18e0286bf9aa312c7b7d24a97bff7ce0a4f1dcf6) Thanks [@normanaranez](https://github.com/normanaranez)! - New: `bind:config`. Bind the grid's layout to your own state and it stays in step both ways:
+  
+  ```svelte
+  <script lang="ts">
+    import { DataGrid, type GridConfigInput } from '@gridwise/svelte';
+    let config = $state.raw<GridConfigInput>();
+  </script>
+  
+  <DataGrid {columns} {data} getRowId={(r) => r.id} bind:config />
+  ```
+  
+  The grid writes every layout change (sorting, filters, column order, sizes, visibility and pinning, density, views, undo and redo, a stored config loading) to your variable, exactly when `onConfigChange` fires and with the same config. Whatever you write to it is what the grid shows, so your own buttons can change the layout by assigning it. `onConfigChange` still fires alongside the binding, and writing back the config it gives you is safe. A binding that starts unset leaves the grid on `initialConfig` or its stored layout until the first change. Your own writes to the bound value are shown but, as with React's controlled `config`, not saved to `storage` and not undoable; use the grid's `setConfig(...)` for that. Without `bind:` in markup, and with `mount()` given a plain props object, `config` with `onConfigChange` works exactly as before, as in the React grid; a `$state` props object passed to `mount()` binds every bindable prop, `config` included, as Svelte does for any component. See the [Config Persistence docs](https://normanaranez.github.io/svelte-gridwise/features/persistence).
+  
+  The README's "Coming soon" list is now empty.
+
+- [#27](https://github.com/normanaranez/svelte-gridwise/pull/27) [`527c218`](https://github.com/normanaranez/svelte-gridwise/commit/527c218597155f90b87ddf5779ed88dbc19ce4f1) Thanks [@normanaranez](https://github.com/normanaranez)! - New: `DataGridThemeProvider` themes every grid in your app at once. Wrap your app (or any part of it) and every `DataGrid` inside takes its `theme` and `colorMode`:
+  
+  ```svelte
+  <DataGridThemeProvider theme={themes.material} colorMode="dark">
+    <App />
+  </DataGridThemeProvider>
+  ```
+  
+  A grid's own `theme` and `colorMode` props still win over the provider's, and the nearest provider replaces any outer one (nothing is merged, as in `@gridwise/react`). When the provider's props change, the grids inside follow, and it renders the same on the server as in the browser. Its `density` prop has no effect, as in `@gridwise/react`: set a grid's starting density with `initialConfig.density`.
+  
+  Fixed: the screen-reader instructions on the group panel's chips now follow a change of `locale`; before, they kept the first locale's wording.
+  
+  Translations (`locale`) and right-to-left layouts (`dir="rtl"`) already worked in 0.2.0. They are now covered by tests: the grid's strings are checked against the locale group by group, and right-to-left layouts are checked in a real browser (the left and right arrow keys swap, start-pinned columns sit on the right, and dragging a resize handle follows the mirrored layout). The docs site's examples can now be switched to any theme preset or to right-to-left from the header.
+
+### Patch Changes
+
+- [#31](https://github.com/normanaranez/svelte-gridwise/pull/31) [`cfd4abb`](https://github.com/normanaranez/svelte-gridwise/commit/cfd4abbc67c3b4c09e0bf22884f0958e50c1f02b) Thanks [@normanaranez](https://github.com/normanaranez)! - The built-in columns now come in the same order as in `@gridwise/react`: the row drag grip, then the detail expand button, then the selection checkbox. They were reversed. In a set filter, "(Select all)" no longer shows ticked after you click it while the search matches no values.
+
+- [#31](https://github.com/normanaranez/svelte-gridwise/pull/31) [`cfd4abb`](https://github.com/normanaranez/svelte-gridwise/commit/cfd4abbc67c3b4c09e0bf22884f0958e50c1f02b) Thanks [@normanaranez](https://github.com/normanaranez)! - Drag and drop is now accessible the way it is in `@gridwise/react`. Column headers, the sidebar's column tree and the group chips:
+  
+  - keep their screen-reader instructions and live region inside the grid, not in `document.body`;
+  - announce moves at once, without a half-second delay;
+  - carry React's ARIA attributes. The sidebar's grip is a "sortable" button, pressed only while it is dragged, and no handle has `aria-grabbed` any more.
+  
+  Pressing Enter on a column you picked up with the keyboard now drops it and sorts it, as in React. The configuration's `hydrated` flag stays true when `storage` is added after mount, as in React. The deprecated `toolbarControls.sidebarToggle` warning now uses React's text.
+
+- [#30](https://github.com/normanaranez/svelte-gridwise/pull/30) [`cbcc7a5`](https://github.com/normanaranez/svelte-gridwise/commit/cbcc7a5fd92ae06e40b82e4284a381ffca64558f) Thanks [@normanaranez](https://github.com/normanaranez)! - Screen readers now hear "Picked up row group …" when a group-panel chip is lifted, and "Picked up column …" when a column header is. Until now the announcement that the chip or column was over its own place replaced it before it was read.
+
 ## 0.2.0
 
 ### Minor Changes
