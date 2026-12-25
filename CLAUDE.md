@@ -26,7 +26,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/svelte`; the component is `<DataGrid>`. Repo `github.com/normanaranez/svelte-gridwise`, docs `https://normanaranez.github.io/svelte-gridwise/`.
 
-Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`, as in react-gridwise: pending changesets push `changeset-release/master` (Actions can't open PRs here, so open the Version Packages PR by hand); merging that PR publishes to npm (`pnpm release`, provenance, `NPM_TOKEN` secret), so it needs the user's yes (D18).
+Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`, as in react-gridwise: pending changesets open the Version Packages PR from `changeset-release/master` (the repo allows Actions to create PRs; its pushes don't trigger CI, the code already passed on `master`); merging that PR publishes to npm (`pnpm release`, provenance, `NPM_TOKEN` secret), so it needs the user's yes (D18).
 
 ## Rules (always)
 
