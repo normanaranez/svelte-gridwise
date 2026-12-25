@@ -476,10 +476,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     (`src/core/comingSoon.ts`, D43): a soon page only for something the README lists as coming, every coming item on a
     soon page or a ready page that says it is coming, and no unfinished name (or `DataGridThemeProvider`,
     `bind:config`) on a ready page outside a `<Soon>` block. It scans the `.svx` sources and, for the overview, its
-    `src/components/{landing,overview}/` files; a self-test proves the scanner finds a stray name. Today only
-    `/hotkeys` is soon (the shortcuts dialog); unfinished parts of ready pages are `<Soon>` callouts (Toolbar, External
-    Controls, Props, Ref methods, Theming, Config Persistence) and `Soon` badges in the props and ref tables
-    (`src/lib/apiSoon.ts`).
+    `src/components/{landing,overview}/` files; a self-test proves the scanner finds a stray name. Since Step C group
+    16 (2026-12-25) no page is soon (`/hotkeys` was the last); unfinished parts of ready pages are `<Soon>` callouts
+    (Theming, Config Persistence) and `Soon` badges in the props and ref tables (`src/lib/apiSoon.ts`, none today).
+    The soon list stays, read through `statusesFor`, which `featureStatus.test.ts` checks with a sample.
   - **Coming-soon pages** render `src/lib/ComingSoon.svelte`: React's intro, `<meta name="robots" content="noindex">`,
     no entry in `sitemap.xml`, a link to React's page labelled "See it in the React docs", and never a fake demo. The
     sidebar badges them `Soon` (`site-shell.spec`).
@@ -503,7 +503,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     `InfiniteVueQuery`, D1), with the `QueryClientProvider` in the root layout. Examples follow the site's colour mode
     through `exampleColorMode()`; React's per-site theme preset and RTL settings (`DocsSettings`, `ExampleSettings`)
     wrap examples in `DataGridThemeProvider`, which is coming soon, so they wait for it. `ToolbarControls`,
-    `ExternalControls`, `TourCustom` and the playground's generated code leave out the shortcuts button.
+    `ExternalControls`, `TourCustom` and the playground's generated code have React's shortcuts button again since
+    Step C group 16.
   - **Code blocks** keep React's shiki themes with `colorReplacements` for contrast (D45), and lose shiki's
     `<pre tabindex="0">`: the scrolling box around a code block or a table is the one tab stop.
   - **Overview.** Its sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
@@ -516,7 +517,10 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     render props). React's package history (the `@gridwise/react` rename, "removed in 1.0") and its "Advanced · Phase 2"
     badges are left out, and Filtering's "Before 0.6" note is worded as React's history; "Next.js and SSR" is "SvelteKit and SSR"; Versioning, Contributing and
     Performance describe this package and repo (no headless benchmark yet). The changelog page compiles
-    `packages/datagrid/CHANGELOG.md` with mdsvex.
+    `packages/datagrid/CHANGELOG.md` with mdsvex. The Hotkeys table adds a row React's lacks, "Open or close a detail
+    panel, group or tree row | Alt+Enter" (`toggleExpand` is a default binding in both grids; React's table leaves it
+    out), its "Move focus" row adds Mod+Home (first cell) and Mod+End (last cell), which React's `navigate` handles but
+    its table leaves out, and writes help as "? (Shift+/)", the binding's own spelling.
 
 - **D45 — Step B: ARIA fixes the docs crawl found** *(Step B, 2026-12-24; D44 is the site structure, Task 11)*:
   `e2e/site.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) over every docs page in light and dark, where React's a11y spec
@@ -529,6 +533,20 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `AxeStructure.test.ts` (Svelte-only) runs axe-core's structural rules over each in jsdom. The docs' code blocks swap
   github-light's `#e36209` for `#b54708` (as Vue's do) and github-dark's comment `#6a737d` for `#959da5` (3.0:1 →
   5.3:1 on `#24292e`).
+- **D46 — Step C group 16: the shortcuts dialog** *(Step C, 2026-12-25)*: `ShortcutsDialog.svelte` keeps React's markup,
+  ARIA (`role="dialog"`, `aria-modal`, `aria-labelledby`, no `tabindex`: focus goes to the close button) and rows.
+  Two mechanics differ. Its keys go through a native listener on the dialog (Escape, the Tab trap and
+  `stopPropagation`): Svelte's `onkeydown` is delegated to the app root, after the grid's hotkeys (attached to the grid
+  root, an ancestor of the portal) have seen the key, so React's stop would come too late. Focus moves in from an
+  `$effect` (now and again next frame, CLAUDE.md) and back to the opener in its cleanup: an attachment on the dialog
+  ran before the portal attachment moved the overlay, and the move blurred what it had focused. The rows are an
+  unkeyed `{#each}` (React keys by label; Svelte throws on a duplicate key, which a locale with empty labels would
+  give). `openShortcuts` commits at once, as `views` does. With the dialog, `toolbarControls.shortcuts`,
+  `hotkeys.bindings.help` and `openShortcuts` leave the unfinished list (D43), which is now empty: the module, its
+  types and its warning stay, `warnComingSoonProps` and the docs' `soonMembers` take the list as a parameter, and
+  their tests run on injected entries. The README's Coming soon list names the keyboard and accessibility pass (with
+  the Hotkeys page, still `soon` until its docs land) in place of the dialog, which moves to Available now; the
+  Hotkeys page landed later in the group, and the item left the list.
 
 ## Phase 1 spike results (2026-12-22)
 

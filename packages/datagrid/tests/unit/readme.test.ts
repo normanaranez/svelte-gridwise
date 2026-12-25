@@ -1,9 +1,13 @@
 // @vitest-environment node
 // The root README is also the npm page (`prepack` copies it into the package), so it must stand alone there.
 import { readFileSync } from 'node:fs';
-import { COMING_SOON } from '../../src/core/comingSoon';
+import { COMING_SOON, type ComingSoonEntry } from '../../src/core/comingSoon';
 
 const readme = readFileSync(new URL('../../../../README.md', import.meta.url), 'utf8');
+/** Whether a section names the entry: the full name in backticks; a ref method may be written called (`openShortcuts()`). */
+const names = (text: string, { kind, name }: ComingSoonEntry) =>
+  new RegExp(`\`${name.replace(/\./g, '\\.')}${kind === 'ref' ? '(\\(\\))?' : ''}\``).test(text);
+
 const section = (title: string) => {
   const start = readme.indexOf(`\n## ${title}\n`);
   expect(start, `section "${title}"`).toBeGreaterThan(-1);
@@ -26,12 +30,22 @@ describe('README', () => {
   it('lists every unfinished name under "Coming soon", and none under "Available now"', () => {
     const soon = section('Coming soon');
     const now = section('Available now');
-    for (const { kind, name } of COMING_SOON) {
-      // The full name in backticks; a ref method may be written called (`openShortcuts()`).
-      const written = new RegExp(`\`${name.replace(/\./g, '\\.')}${kind === 'ref' ? '(\\(\\))?' : ''}\``);
-      expect(soon, name).toMatch(written);
-      expect(now, name).not.toMatch(written);
+    for (const entry of COMING_SOON) {
+      expect(names(soon, entry), entry.name).toBe(true);
+      expect(names(now, entry), entry.name).toBe(false);
     }
+  });
+
+  it('finds an unfinished name the way the list check above reads it', () => {
+    // The list is empty since the shortcuts dialog landed; these entries stand in for the next one.
+    const ref: ComingSoonEntry = { kind: 'ref', name: 'openShortcuts' };
+    const prop: ComingSoonEntry = { kind: 'prop', name: 'toolbarControls.shortcuts', used: () => true };
+    expect(names('call `openShortcuts()`', ref)).toBe(true);
+    expect(names('call `openShortcuts`', ref)).toBe(true);
+    expect(names('call openShortcuts()', ref)).toBe(false);
+    expect(names('set `toolbarControls.shortcuts`', prop)).toBe(true);
+    expect(names('set `toolbarControls.shortcuts()`', prop)).toBe(false);
+    expect(names('set `toolbarControlsXshortcuts`', prop)).toBe(false);
   });
 
   it('states the Svelte peer minimum the package declares', () => {
@@ -40,8 +54,20 @@ describe('README', () => {
     expect(section('Install')).toContain(`Svelte ${min} or newer`);
   });
 
-  it('says plainly that keyboard navigation is not finished while the shortcuts dialog is coming', () => {
-    expect(COMING_SOON.some((e) => e.name === 'openShortcuts')).toBe(true);
-    expect(section('Known limits')).toContain("Keyboard navigation and accessibility aren't finished");
+  it('lists the keyboard and accessibility pass as done: not coming, not a known limit', () => {
+    expect(section('Coming soon')).not.toContain('Keyboard and accessibility pass');
+    expect(section('Known limits')).not.toContain("Keyboard navigation and accessibility aren't finished");
+    expect(section('Available now')).toContain('Hotkeys');
+  });
+
+  it('gives no finished name as an example of the coming-soon warning', () => {
+    // The status note once quoted `openShortcuts`' warning; the shortcuts dialog has landed.
+    const intro = readme.slice(0, readme.indexOf('\n## '));
+    for (const name of ['openShortcuts', 'toolbarControls.shortcuts', 'hotkeys.bindings.help']) expect(intro, name).not.toContain(name);
+  });
+
+  it('lists the shortcuts dialog as available now', () => {
+    const now = section('Available now');
+    for (const name of ['`toolbarControls.shortcuts`', '`openShortcuts()`', '`Shift+/`']) expect(now).toContain(name);
   });
 });

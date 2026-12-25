@@ -70,6 +70,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   cancelExport: () => void;
   exportMenuOpen: boolean;
   setExportMenuOpen: (open: boolean) => void;
+  /** Opens the keyboard shortcuts dialog (the toolbar's button). */
+  openShortcuts: () => void;
   /** Opens the cell menu (`cellContextMenu`) on a cell. */
   openCellMenu: (target: CellMenuTarget) => void;
   /** Display label for a hotkey action's binding (`⌘⇧L`), or `undefined` when unbound or hotkeys are off. */

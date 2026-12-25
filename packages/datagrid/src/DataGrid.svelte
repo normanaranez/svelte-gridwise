@@ -52,6 +52,7 @@
   import ErrorState from './components/Overlay/ErrorState.svelte';
   import Announcer from './components/Announcer.svelte';
   import Toolbar from './components/Toolbar/Toolbar.svelte';
+  import ShortcutsDialog from './components/Overlay/ShortcutsDialog.svelte';
   import { createSelectionColumn } from './features/selection/SelectionColumn';
   import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail } from './features/detail/useMasterDetail';
   import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
@@ -89,7 +90,7 @@
   import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
   import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.svelte';
   import { useWarnOnce } from './core/warnOnce.svelte';
-  import { warnComingSoon, warnComingSoonProps } from './core/comingSoon';
+  import { warnComingSoonProps } from './core/comingSoon';
 
   function sumSizes(cols: GridColumn<TData>[]): number {
     let s = 0;
@@ -651,12 +652,14 @@
   export function focus(): void {
     scrollEl?.focus();
   }
-  // Coming soon (the shortcuts dialog, Step C): callable so apps don't throw, but it only warns.
+  // Commits at once, as the views actions do, so an app reading the page right after the call sees the dialog.
   export function openShortcuts(): void {
-    warnComingSoon('openShortcuts');
+    commitNow(() => (shortcutsOpen = true))();
   }
 
   /* ------------------------------- hotkeys ------------------------------- */
+
+  let shortcutsOpen = $state(false);
 
   // React's `formatHotkey`: the provider's platform and keyboard layout (getFormatForDisplay must run during init).
   const format = getFormatForDisplay();
@@ -977,6 +980,7 @@
     undo: () => grid.history.undo(),
     redo: () => grid.history.redo(),
     export: () => (exportMenuOpen = true),
+    help: () => (shortcutsOpen = true),
     toggleExpand: () => {
       const f = table.getFocusedCell();
       if (!f) return;
@@ -1184,6 +1188,9 @@
     openCellMenu: (target) => {
       cellMenu = target;
     },
+    openShortcuts: () => {
+      shortcutsOpen = true;
+    },
     get getContextMenuItems() {
       return props.getContextMenuItems;
     },
@@ -1343,5 +1350,6 @@
   {#if showAnnouncer}<Announcer bind:this={announcer} />{/if}
   {#if props.rowDrag}<RowDragPreview />{/if}
   <div bind:this={portalEl}></div>
+  <ShortcutsDialog open={shortcutsOpen} onClose={() => (shortcutsOpen = false)} />
   <CellMenu target={cellMenu} onClose={() => (cellMenu = null)} />
 </div>

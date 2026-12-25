@@ -3,6 +3,7 @@
 // match a fresh generation.
 import { readFileSync } from 'node:fs';
 import { generateApi, renderApi } from '../scripts/generate-api';
+import type { ComingSoonEntry } from '../../../packages/datagrid/src/core/comingSoon';
 import { soonMembers } from '../src/lib/apiSoon';
 
 const api = generateApi();
@@ -47,12 +48,27 @@ describe('generate-api', () => {
 });
 
 describe('soonMembers', () => {
+  // The library's list is empty since the shortcuts dialog landed; its former entries stand in for the next ones.
+  const sample: ComingSoonEntry[] = [
+    { kind: 'prop', name: 'toolbarControls.shortcuts', used: () => true },
+    { kind: 'prop', name: 'hotkeys.bindings.help', used: () => true },
+    { kind: 'ref', name: 'openShortcuts' },
+    { kind: 'meta', name: 'meta.headerAlign' },
+  ];
+
   it('badges unfinished props, nested fields and ref methods on their own tables', () => {
-    expect(soonMembers('DataGridRef')).toEqual(['openShortcuts']);
+    expect(soonMembers('DataGridRef', sample)).toEqual(['openShortcuts']);
     // toolbarControls.shortcuts → the `shortcuts` row of ToolbarControls.
-    expect(soonMembers('ToolbarControls')).toEqual(['shortcuts']);
+    expect(soonMembers('ToolbarControls', sample)).toEqual(['shortcuts']);
     // hotkeys.bindings.help names a key of a Record, which no table lists.
-    expect(soonMembers('HotkeysOptions')).toEqual([]);
-    expect(soonMembers('DataGridProps')).toEqual([]);
+    expect(soonMembers('HotkeysOptions', sample)).toEqual([]);
+    expect(soonMembers('DataGridProps', sample)).toEqual([]);
+    expect(soonMembers('GridColumnMeta', sample)).toEqual(['headerAlign']);
+  });
+
+  it('badges nothing today: the list is empty since the shortcuts dialog landed', () => {
+    for (const of of ['DataGridRef', 'ToolbarControls', 'HotkeysOptions', 'DataGridProps', 'GridColumnMeta']) {
+      expect(soonMembers(of), of).toEqual([]);
+    }
   });
 });

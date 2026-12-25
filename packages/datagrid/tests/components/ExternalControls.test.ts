@@ -1,5 +1,4 @@
 // Twin of React's ExternalControls.test.tsx. React's ref is the component `render` returns and `act` is `flushSync`.
-// openShortcuts lands with hotkeys (group 16).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -67,6 +66,12 @@ describe('external controls', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(document.activeElement).toBe(outside);
     outside.remove();
+  });
+
+  it('ref.openShortcuts opens the keyboard shortcuts dialog without a toolbar', () => {
+    const { ref } = renderGrid({ showToolbar: false });
+    flushSync(() => ref.openShortcuts());
+    expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
   });
 
   it('ref.views saves the layout as a view, lists it and applies it', () => {

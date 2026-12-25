@@ -1,6 +1,6 @@
 <!--
-  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts. The shortcuts button and the
-  shortcut hints in button titles arrive with hotkeys (group 16). FEATURE_PARITY §7 tracks them.
+  React's `Toolbar.tsx`: search, views, undo/redo, density, export and shortcuts, with each button's shortcut in its
+  title.
 -->
 <script lang="ts">
   import type { Density, ToolbarControls } from '../../types';
@@ -42,6 +42,10 @@
   let viewsButton = $state<HTMLButtonElement | null>(null);
   let viewsOpen = $state(false);
   const active = $derived(grid.views.activeView);
+  const title = (label: string, action: string) => {
+    const k = ui.formatHotkey(action);
+    return k ? `${label} (${k})` : label;
+  };
 </script>
 
 <div bind:this={toolbarEl} role="toolbar" aria-label={t.grid} class="flex flex-wrap items-center gap-1 border-b border-dg-border p-2 {ui.classNames.toolbar ?? ''}">
@@ -64,10 +68,10 @@
     </Popover>
   {/if}
   {#if controls.undoRedo}
-    <button type="button" class={iconBtn} aria-label={t.undo} title={t.undo} disabled={!editing.canUndo} onclick={() => editing.undo()}>
+    <button type="button" class={iconBtn} aria-label={t.undo} title={title(t.undo, 'undo')} disabled={!editing.canUndo} onclick={() => editing.undo()}>
       <Icon name="undo" />
     </button>
-    <button type="button" class={iconBtn} aria-label={t.redo} title={t.redo} disabled={!editing.canRedo} onclick={() => editing.redo()}>
+    <button type="button" class={iconBtn} aria-label={t.redo} title={title(t.redo, 'redo')} disabled={!editing.canRedo} onclick={() => editing.redo()}>
       <Icon name="redo" />
     </button>
   {/if}
@@ -90,10 +94,15 @@
       class={iconBtn}
       aria-haspopup="dialog"
       aria-expanded={ui.exportMenuOpen}
-      title={t.export}
+      title={title(t.export, 'export')}
       onclick={() => ui.setExportMenuOpen(!ui.exportMenuOpen)}><Icon name="download" /><span>{t.export}</span></button
     >
   {/if}
   <!-- The export shortcut opens the menu even when its button is hidden; it then hangs off the toolbar. -->
   <ExportMenu anchor={exportButton ?? toolbarEl} open={ui.exportMenuOpen} onClose={() => ui.setExportMenuOpen(false)} />
+  {#if controls.shortcuts}
+    <button type="button" class={iconBtn} aria-label={t.shortcuts} title={title(t.shortcuts, 'help')} onclick={() => ui.openShortcuts()}>
+      <Icon name="keyboard" />
+    </button>
+  {/if}
 </div>

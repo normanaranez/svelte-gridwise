@@ -8,20 +8,20 @@ import { pages } from './nav';
 
 export type Status = 'ready' | 'soon';
 
-const SOON: readonly string[] = [
-  // The keyboard shortcuts dialog and the keyboard and accessibility pass: Step C's first group.
-  'hotkeys',
-];
+// Empty since the keyboard and accessibility pass landed with the Hotkeys page (Step C group 16). What is still coming
+// (DataGridThemeProvider, bind:config) is a <Soon> callout on a ready page. A slug listed here becomes a soon page.
+const SOON: readonly string[] = [];
 
-export const featureStatus: Record<string, Status> = Object.fromEntries(
-  pages.map((p) => [p.slug, SOON.includes(p.slug) ? 'soon' : 'ready']),
-);
+/** Every page's status, given the pages still coming (`soon`: the list above, or a test's sample). */
+export const statusesFor = (soon: readonly string[]): Record<string, Status> =>
+  Object.fromEntries(pages.map((p) => [p.slug, soon.includes(p.slug) ? 'soon' : 'ready']));
+
+export const featureStatus: Record<string, Status> = statusesFor(SOON);
 
 export const statusOf = (slug: string): Status => featureStatus[slug] ?? 'ready';
 
 /** Where each item of the README's "Coming soon" list is documented. */
 export const soonParts: Record<string, string> = {
-  'Keyboard shortcuts dialog': 'hotkeys',
   DataGridThemeProvider: 'theming',
   'bind:config': 'features/persistence',
 };

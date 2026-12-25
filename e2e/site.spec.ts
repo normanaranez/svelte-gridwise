@@ -114,7 +114,8 @@ test('the sitemap lists exactly the ready pages, under the site URL', async ({ r
   const locs = [...(await res.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!).sort();
   const ready = pages.filter((p) => statusOf(p.slug) === 'ready').map((p) => `${siteUrl}${p.slug}`).sort();
   expect(locs).toEqual(ready);
-  expect(pages.some((p) => statusOf(p.slug) === 'soon')).toBe(true);
+  // Hotkeys, the last soon page, is in it since the keyboard and accessibility pass (Step C group 16).
+  expect(locs).toContain(`${siteUrl}hotkeys`);
 });
 
 test('a link written without the base path fails the crawl', async ({ request, site }) => {
@@ -145,7 +146,14 @@ test('the external controls example drives the grid through bind:this', async ({
   const example = page.locator('[data-example="ExternalControls"]');
   const grid = example.getByRole('grid');
   await expect(grid.locator('[data-row-id]').first()).toBeVisible();
-  await expect(example.getByRole('button', { name: 'Shortcuts' })).toHaveCount(0);
+  // The app's Shortcuts button opens the grid's dialog (openShortcuts), and focus comes back to it.
+  const shortcuts = example.getByRole('button', { name: 'Shortcuts', exact: true });
+  await shortcuts.click();
+  const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(shortcuts).toBeFocused();
 
   // A layout change (sorting) reaches the app's Undo button through onConfigChange.
   const undo = example.getByRole('button', { name: 'Undo', exact: true });

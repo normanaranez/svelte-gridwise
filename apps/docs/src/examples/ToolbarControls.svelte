@@ -10,10 +10,7 @@
   const colorMode = exampleColorMode();
 </script>
 
-<!--
-  Only search shows by default. Turn on the controls you want; leave out the rest.
-  (The keyboard shortcuts button, `shortcuts`, is coming soon to the Svelte grid.)
--->
+<!-- Only search shows by default. Turn on the controls you want; leave out the rest. -->
 <DataGrid
   columns={personColumns}
   {data}
@@ -24,6 +21,7 @@
     undoRedo: true,
     density: true,
     export: true,
+    shortcuts: true,
   }}
   sidebar={{ columns: true, filters: true, views: true }}
   colorMode={colorMode.current}

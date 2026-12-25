@@ -1,7 +1,6 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import PropsTable from '#lib/PropsTable.svelte';
-  import Soon from '#lib/Soon.svelte';
 </script>
 
 # Ref methods
@@ -20,9 +19,5 @@ Bind the grid with `bind:this` to control it from outside. The bound component i
 ```
 
 <PropsTable of="DataGridRef" />
-
-<Soon react="hotkeys">
-  <p><code>openShortcuts()</code> opens the keyboard shortcuts dialog, which is coming to the Svelte grid. Until then it does nothing and warns once in development.</p>
-</Soon>
 
 <Example name="Export" title="Calling the ref" />
