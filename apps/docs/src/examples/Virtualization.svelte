@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allPeople, METRIC_COUNT, type Person } from './mockApi';
   import { personColumns } from './columns';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -16,9 +15,6 @@
 
   const columns = [...personColumns, ...metricColumns];
   const data = allPeople();
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -29,5 +25,4 @@
   getRowId={(r) => r.id}
   height={520}
   initialConfig={{ columnPinning: { left: ['firstName'], right: [] } }}
-  colorMode={colorMode.current}
 />

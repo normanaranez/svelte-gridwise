@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { groupedPersonColumns } from './columns';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -13,9 +12,6 @@
     { accessorKey: 'id', header: 'ID', size: 90, meta: { lockPosition: true } },
     ...groupedPersonColumns,
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -26,5 +22,4 @@
   getRowId={(r) => r.id}
   height={420}
   onColumnOrderChange={(order, { columnId }) => console.info('moved', columnId, order)}
-  colorMode={colorMode.current}
 />

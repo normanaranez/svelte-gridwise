@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, localStorageAdapter, type CellEditParams, type ContextMenuParams, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, people, savePerson, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
@@ -99,9 +98,6 @@
     await savePerson(edit.rowId, edit.columnId, edit.newValue);
     if (latest.get(key) === n) apply([edit]);
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -127,5 +123,4 @@
   {storage}
   storageKey="overview-everything"
   initialConfig={{ grouping: ['department'], columnPinning: { left: [], right: ['status'] } }}
-  colorMode={colorMode.current}
 />

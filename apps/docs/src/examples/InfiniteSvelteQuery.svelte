@@ -1,7 +1,6 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
   import { createGridInfiniteQuery } from '@gridwise/svelte/svelte-query';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { fetchPeople } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -14,9 +13,6 @@
     pageSize: 100,
     staleTime: 60_000,
   });
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -27,5 +23,4 @@
   height={460}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
-  colorMode={colorMode.current}
 />

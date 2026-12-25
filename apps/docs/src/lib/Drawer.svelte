@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ExampleSettings from './site/ExampleSettings.svelte';
   import RepoLinks from './site/RepoLinks.svelte';
   import Icon from './site/Icon.svelte';
   import SponsorButton from './site/SponsorButton.svelte';
@@ -52,6 +53,7 @@
         <RepoLinks />
         <SponsorButton />
       </div>
+      <ExampleSettings showLabel />
       <SideNav onnavigate={onclose} />
     </div>
   </div>

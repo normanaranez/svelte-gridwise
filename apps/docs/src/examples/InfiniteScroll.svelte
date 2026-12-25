@@ -1,12 +1,8 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { fetchPeople } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -22,5 +18,4 @@
   loadMoreThreshold={20}
   getRowId={(r) => r.id}
   height={460}
-  colorMode={colorMode.current}
 />

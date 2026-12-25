@@ -1,7 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { DataGrid, type DataGridRef, type Density, type GridColumnDef, type GridConfig, type SidebarTab } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, people, type Person } from './mockApi';
 
   const usd = currency();
@@ -56,9 +55,6 @@
     else grid?.openSidebar(tab);
     panel = tab;
   }
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div>
@@ -116,6 +112,5 @@
     floatingFilters
     onConfigChange={(config) => sync(config)}
     onSelectionChange={(_, rows) => (selected = rows.length)}
-    colorMode={colorMode.current}
   />
 </div>

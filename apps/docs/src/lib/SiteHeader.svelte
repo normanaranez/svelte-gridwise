@@ -3,12 +3,13 @@
   import { href } from './href';
   import { LIB_VERSION } from './site';
   import BrandLogo from './site/BrandLogo.svelte';
+  import ExampleSettings from './site/ExampleSettings.svelte';
   import Icon from './site/Icon.svelte';
   import RepoLinks from './site/RepoLinks.svelte';
   import SponsorButton from './site/SponsorButton.svelte';
   import ThemeToggle from './site/ThemeToggle.svelte';
 
-  // React's SiteHeader. Skipped for now: the framework switcher and the example settings (grid theme preset, RTL).
+  // React's SiteHeader. Skipped for now: the framework switcher (D44).
   let { menuOpen, onopenmenu }: { menuOpen: boolean; onopenmenu: () => void } = $props();
 
   const LINKS = [
@@ -45,6 +46,7 @@
       {/each}
     </nav>
     <div class="ms-auto flex items-center gap-2">
+      <div class="hidden 2xl:block"><ExampleSettings /></div>
       <ThemeToggle />
       <!-- On phones the header is full; the repo links move into the menu. -->
       <div class="hidden md:block"><RepoLinks /></div>

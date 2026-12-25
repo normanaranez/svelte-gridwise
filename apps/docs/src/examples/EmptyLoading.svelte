@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { createFetchPeople, people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -16,9 +15,6 @@
   const source: { data: Person[] } | { fetchPage: typeof slowFetch } = $derived(
     mode === 'slow' ? { fetchPage: slowFetch } : { data: mode === 'rows' ? data : [] },
   );
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div>
@@ -38,7 +34,6 @@
       {...source}
       getRowId={(r) => r.id}
       height={360}
-      colorMode={colorMode.current}
     >
       {#snippet emptyState()}
         <p>No people here yet. Invite your team to get started.</p>

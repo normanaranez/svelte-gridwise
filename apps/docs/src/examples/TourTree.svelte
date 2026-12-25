@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   interface Item {
@@ -65,9 +64,6 @@
   // Tree data with row drag: drag a row by its grip (or press Space on the grip and use the
   // arrow keys). Drop on the middle of a folder to move it inside; files can't contain anything.
   let items = $state.raw(initial);
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -84,5 +80,4 @@
   rowDrag
   canDropRow={(e) => e.position !== 'inside' || e.targetRow.folder}
   onRowDrop={(e) => (items = moveItem(items, e))}
-  colorMode={colorMode.current}
 />

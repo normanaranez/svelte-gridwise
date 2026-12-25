@@ -479,12 +479,12 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   - **Statuses.** Each page is `ready` or `soon` in `apps/docs/src/featureStatus.ts`. `featureStatus.test.ts` keeps
     them in step with the README's "Available now"/"Coming soon" lists and the library's unfinished list
     (`src/core/comingSoon.ts`, D43): a soon page only for something the README lists as coming, every coming item on a
-    soon page or a ready page that says it is coming, and no unfinished name (or `DataGridThemeProvider`,
-    `bind:config`) on a ready page outside a `<Soon>` block. It scans the `.svx` sources and, for the overview, its
+    soon page or a ready page that says it is coming, and no unfinished name (or `bind:config`) on a ready page outside
+    a `<Soon>` block. It scans the `.svx` sources and, for the overview, its
     `src/components/{landing,overview}/` files; a self-test proves the scanner finds a stray name. Since Step C group
     16 (2026-12-25) no page is soon (`/hotkeys` was the last); unfinished parts of ready pages are `<Soon>` callouts
-    (Theming, Config Persistence) and `Soon` badges in the props and ref tables (`src/lib/apiSoon.ts`, none today).
-    The soon list stays, read through `statusesFor`, which `featureStatus.test.ts` checks with a sample.
+    (Config Persistence; Theming's left with group 15) and `Soon` badges in the props and ref tables
+    (`src/lib/apiSoon.ts`, none today). The soon list stays, read through `statusesFor`, which `featureStatus.test.ts` checks with a sample.
   - **Coming-soon pages** render `src/lib/ComingSoon.svelte`: React's intro, `<meta name="robots" content="noindex">`,
     no entry in `sitemap.xml`, a link to React's page labelled "See it in the React docs", and never a fake demo. The
     sidebar badges them `Soon` (`site-shell.spec`).
@@ -505,9 +505,15 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
     that example needs in its Code tab (a Svelte editor or stateful panel is its own file where React defines it inside
     the example: `RatingEditor`, `CustomerDetail`, `EditPanel`). `examples.test.ts` checks every example is shown on a
     page and no page names a missing one. React's `InfiniteReactQuery` is `InfiniteSvelteQuery` (as Vue's
-    `InfiniteVueQuery`, D1), with the `QueryClientProvider` in the root layout. Examples follow the site's colour mode
-    through `exampleColorMode()`; React's per-site theme preset and RTL settings (`DocsSettings`, `ExampleSettings`)
-    wrap examples in `DataGridThemeProvider`, which is coming soon, so they wait for it. `ToolbarControls`,
+    `InfiniteVueQuery`, D1), with the `QueryClientProvider` in the root layout. Since Step C group 15 every example runs in
+    `ExampleFrame` (React's: `DataGridThemeProvider` with the site's grid theme preset and colour mode, and a `dir`
+    wrapper), picked in `ExampleSettings` (header from 2xl, menu below) as in React; examples no longer pass
+    `colorMode` themselves. Two mechanics differ: the stored preset (`docs:theme`) is read after mount, not while
+    rendering (React's site is not prerendered), so app.html marks a page with another stored preset and its examples
+    stay hidden until they take it, as on a dark page; and the overview's `LiveMarket` and `StyledShowcase`, outside
+    React's frame, sit in a plain hiding wrapper with the site's mode, so the RTL toggle doesn't reach them, as in React.
+    The Theming page's "For the whole app" adds a sentence React's lacks: the grid's own props win, the nearest provider
+    replaces an outer one, and the site's examples sit in one. `ToolbarControls`,
     `ExternalControls`, `TourCustom` and the playground's generated code have React's shortcuts button again since
     Step C group 16.
   - **Code blocks** keep React's shiki themes with `colorReplacements` for contrast (D45), and lose shiki's
@@ -562,7 +568,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   `density` stays shadowed by the grid's config density (the "Vue fixes React lacks" rule above, FEATURE_PARITY §2.6). The context is
   set while the component initialises, so the server renders the provider's theme on the root (`ssr/theming.test.ts`,
   and `test:pack`'s SvelteKit page prerenders a provider-themed grid); the browser comparison of server HTML with the
-  hydrated DOM (D21) covers the provider once the docs examples use it (Task 3). The stylesheet's `dark:` variant can't
+  hydrated DOM (D21) covers it since the docs examples use it: `/spikes/hydration`'s grid sits in the docs'
+  `ExampleFrame`, and `hydration.spec` checks the server HTML carries the provider's theme. The stylesheet's `dark:` variant can't
   be seen in `dist/styles.css` (no grid class uses `dark:`, as in React), so `stylesheet.test.ts` compiles the source
   stylesheet with Tailwind and asks for a `dark:` utility.
 - **D48 — Step C group 15: the locale and right-to-left** *(Step C, 2026-12-25)*: there is no separate locale context.

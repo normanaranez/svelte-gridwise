@@ -1,14 +1,14 @@
 <!--
   `<Example name="Pinning" title="…" />` renders examples/Pinning.svelte with that file's own source (React's Example and
-  LiveExample): a card with the title and file name, a Preview/Code switch, the live demo in the site's colour mode, and
-  the source highlighted by CodeBlock. `files={['RatingEditor']}` adds the sources of the example's own components
-  (a React example defines them in its one file; a Svelte component needs a file of its own).
+  LiveExample): a card with the title and file name, a Preview/Code switch, the live demo in ExampleFrame (the site's
+  grid theme, colour mode and direction), and the source highlighted by CodeBlock. `files={['RatingEditor']}` adds the
+  sources of the example's own components (a React example defines them in its one file; a Svelte component needs a
+  file of its own).
 -->
 <script lang="ts">
   import type { Component } from 'svelte';
   import CodeBlock from './CodeBlock.svelte';
-  import { provideExampleColorMode } from './exampleColorMode';
-  import { theme } from './theme.svelte.ts';
+  import ExampleFrame from './ExampleFrame.svelte';
 
   let { name, title, files = [] }: { name: string; title?: string; files?: string[] } = $props();
 
@@ -30,12 +30,6 @@
     { id: 'preview', label: 'Preview' },
     { id: 'code', label: 'Code' },
   ] as const;
-
-  provideExampleColorMode({
-    get current() {
-      return theme.mode;
-    },
-  });
 </script>
 
 {#if Demo}
@@ -59,7 +53,7 @@
       </div>
     </div>
     {#if tab === 'preview'}
-      <div class="bg-page p-3 sm:p-4" data-example-demo data-theme-ready={theme.started || undefined}><Demo /></div>
+      <div class="bg-page p-3 sm:p-4"><ExampleFrame><Demo /></ExampleFrame></div>
     {:else}
       <div class="px-4"><CodeBlock code={source} /></div>
       {#each extras as extra (extra.file)}

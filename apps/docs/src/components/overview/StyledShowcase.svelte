@@ -163,8 +163,7 @@
 </script>
 
 <script lang="ts">
-  import ExampleFrame from '#lib/ExampleFrame.svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
+  import { theme as site } from '#lib/theme.svelte.ts';
 
   const teamColumns: GridColumnDef<Person>[] = [
     {
@@ -213,7 +212,6 @@
     },
   ];
 
-  const colorMode = exampleColorMode();
   const team = people(200);
   const entries = ledger(400);
 </script>
@@ -246,7 +244,9 @@
 {#snippet creditCell(text: string)}<span class="ov-credit">{text}</span>{/snippet}
 {#snippet balanceCell(text: string)}<span class="font-semibold">{text}</span>{/snippet}
 
-<ExampleFrame>
+<!-- Its own theme and the site's mode, outside the example frame as in React (no provider, no RTL toggle); hidden on a
+  dark page until that mode is known (app.css). -->
+<div data-example-demo data-theme-ready={site.started || undefined}>
   <div class="ov-showcase">
     <figure>
       <DataGrid
@@ -254,7 +254,7 @@
         data={team}
         getRowId={(p) => p.id}
         theme={teamTheme}
-        colorMode={colorMode.current}
+        colorMode={site.mode}
         selectionMode="multiple"
         checkboxSelection
         showToolbar={false}
@@ -272,7 +272,7 @@
         data={entries}
         getRowId={(e) => e.id}
         theme={ledgerTheme}
-        colorMode={colorMode.current}
+        colorMode={site.mode}
         showToolbar={false}
         cellSelection
         height={420}
@@ -284,4 +284,4 @@
       </figcaption>
     </figure>
   </div>
-</ExampleFrame>
+</div>

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { currency, people, type Person } from './mockApi';
 
   const data = people(300);
@@ -16,9 +15,6 @@
     { accessorKey: 'salary', header: 'Salary', meta: { dataType: 'number', valueFormatter: (v) => usd.format(Number(v)) } },
     { accessorKey: 'status', header: 'Status', size: 120, meta: { fit: false } },
   ];
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
-<DataGrid {columns} {data} getRowId={(r) => r.id} height={400} fitColumns colorMode={colorMode.current} />
+<DataGrid {columns} {data} getRowId={(r) => r.id} height={400} fitColumns />

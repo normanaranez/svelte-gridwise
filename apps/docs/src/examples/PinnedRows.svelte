@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -18,9 +17,6 @@
     age: Math.round(data.reduce((sum, p) => sum + p.age, 0) / data.length),
     salary: data.reduce((sum, p) => sum + p.salary, 0),
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -32,5 +28,4 @@
   pinnedBottomRows={[totals]}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
-  colorMode={colorMode.current}
 />

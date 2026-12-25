@@ -49,8 +49,7 @@
 
 <script lang="ts">
   import { tick as settled } from 'svelte';
-  import ExampleFrame from '#lib/ExampleFrame.svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
+  import { theme as site } from '#lib/theme.svelte.ts';
 
   const flash = (q: Quote, text: string) => renderComponent(Flash, { quote: q, text });
 
@@ -109,7 +108,6 @@
     },
   ];
 
-  const colorMode = exampleColorMode();
   let rowCount = $state<(typeof ROW_OPTIONS)[number]>(10_000);
   let speed = $state<(typeof SPEED_OPTIONS)[number]>(2_000);
   let paused = $state(false);
@@ -226,7 +224,9 @@
       </div>
     </dl>
   </div>
-  <ExampleFrame>
+  <!-- Its own theme and the site's mode, outside the example frame as in React (no provider, no RTL toggle); hidden on
+    a dark page until that mode is known (app.css). -->
+  <div data-example-demo data-theme-ready={site.started || undefined}>
     <DataGrid
       toolbarControls={allToolbarControls}
       sidebar={allSidebarTabs}
@@ -234,13 +234,13 @@
       data={quotes}
       getRowId={(q) => q.id}
       theme={marketTheme}
-      colorMode={colorMode.current}
+      colorMode={site.mode}
       {initialConfig}
       classNames={{ root: 'ov-live-grid tabular-nums' }}
       height={520}
       aria-label="Live market prices (mock data)"
     />
-  </ExampleFrame>
+  </div>
   <p class="ov-footnote">
     Mock prices, generated in your browser. Sort, filter, resize or scroll while it runs: the numbers above are measured live on your
     machine.

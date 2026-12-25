@@ -67,7 +67,7 @@ packages/datagrid/        the published library (@gridwise/svelte)
   src/core/               createDataGrid, column tree, TanStack Table features
   src/features/           one folder per feature (sort, filter, selection, export, persistence, ...)
   src/components/         UI building blocks (header, cells, menus, sidebar, toolbar)
-  src/theme/              tokens and presets (DataGridThemeProvider is coming soon)
+  src/theme/              tokens, presets and DataGridThemeProvider
   src/styles.css          Tailwind v4 entry compiled to dist/styles.css
   tests/                  Vitest + Testing Library Svelte (jsdom) and svelte/server SSR tests
 apps/docs/                documentation site (SvelteKit + adapter-static + mdsvex)

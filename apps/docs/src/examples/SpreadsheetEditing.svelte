@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   interface Line {
@@ -44,9 +43,6 @@
       return mine.length ? mine.reduce((acc, e) => ({ ...acc, [e.columnId]: e.newValue }), r) : r;
     });
   };
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <DataGrid
@@ -58,5 +54,4 @@
   {onCellsEdit}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
-  colorMode={colorMode.current}
 />

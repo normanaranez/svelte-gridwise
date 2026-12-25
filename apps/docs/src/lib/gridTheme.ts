@@ -1,11 +1,11 @@
-import type { ThemeOverrides } from '@gridwise/svelte';
+import { themes, type ThemeName, type ThemeOverrides } from '@gridwise/svelte';
 
 const font = '"Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /**
- * The GridWise brand theme (React's docs brand/gridTheme.ts, values unchanged). Docs-only, not a library preset. React's
- * site applies it to every example through DataGridThemeProvider, which is still coming here, so only the overview's
- * live market demo passes it, as React's does.
+ * The GridWise brand theme (React's docs brand/gridTheme.ts, values unchanged). Docs-only, not a library preset. It is
+ * the site's default grid theme: ExampleFrame gives every example the theme picked in the header (ExampleSettings)
+ * through DataGridThemeProvider, as React's site does.
  */
 export const gridwiseTheme: ThemeOverrides = {
   name: 'gridwise',
@@ -64,3 +64,16 @@ export const gridwiseTheme: ThemeOverrides = {
     skeleton: '#01154c',
   },
 };
+
+export type DocsThemeName = ThemeName | 'gridwise';
+
+/** The docs' theme picker offers the GridWise brand theme plus the library presets. */
+export const DOCS_THEME_NAMES: readonly DocsThemeName[] = ['gridwise', ...(Object.keys(themes) as ThemeName[])];
+
+export function gridThemeFor(name: DocsThemeName): ThemeOverrides {
+  return name === 'gridwise' ? gridwiseTheme : themes[name];
+}
+
+/** A theme name as the pickers show it. */
+export const themeLabel = (t: DocsThemeName): string =>
+  t === 'gridwise' ? 'GridWise' : t === 'antd' ? 'Ant Design' : t === 'shadcn' ? 'shadcn/ui' : t[0]!.toUpperCase() + t.slice(1);

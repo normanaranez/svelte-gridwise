@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type DataGridRef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { groupedPersonColumns } from './columns';
   import { people, type Person } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -10,9 +9,6 @@
     'rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800';
 
   let grid: DataGridRef<Person> | undefined = $state();
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -38,6 +34,5 @@
     selectionMode="multiple"
     toolbarControls={allToolbarControls}
     sidebar={allSidebarTabs}
-    colorMode={colorMode.current}
   />
 </div>

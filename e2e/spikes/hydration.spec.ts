@@ -15,11 +15,15 @@ const DND_CLIENT_ATTRS = / aria-(roledescription|describedby|grabbed|disabled)="
 // (`remove_input_defaults`), so those attributes are dropped here and the values compared on their own: the parsed
 // server input's `value` property, which is its default (`on` for a checkbox) when the attribute is absent.
 const INPUT_VALUE = /(<input\b[^>]*?) value="[^"]*"/g;
+// ExampleFrame marks itself ready once the site's settings have started, after mount (it hides examples on a dark page
+// until then, app.css); the provider's theme on the grid is compared as it is.
+const FRAME_READY = / data-theme-ready="[^"]*"/g;
 const normalize = (html: string) =>
   html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(DND_CLIENT_ATTRS, '')
     .replace(INPUT_VALUE, '$1')
+    .replace(FRAME_READY, '')
     .replace(/>\s+</g, '><')
     .trim();
 
@@ -36,6 +40,8 @@ for (const path of pages) {
     const server = await page.evaluate((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('main')?.innerHTML ?? '', serverHtml);
     const live = await page.locator('main').innerHTML();
     expect(normalize(live)).toBe(normalize(server));
+    // /spikes/hydration's grid is in ExampleFrame: the server rendered DataGridThemeProvider's theme and mode on it.
+    if (path === '/spikes/hydration') expect(server).toMatch(/data-dg-mode="light" data-dg-theme="gridwise"/);
     const serverValues = await page.evaluate(
       (html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('main input')].map((i) => (i as HTMLInputElement).value),
       serverHtml,

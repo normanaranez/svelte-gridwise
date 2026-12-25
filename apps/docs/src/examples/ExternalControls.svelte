@@ -1,7 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { DataGrid, type DataGridRef, type GridView, type SidebarTab } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people, type Person } from './mockApi';
 
@@ -25,9 +24,6 @@
   $effect(() => {
     if (grid) untrack(sync);
   });
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div>
@@ -78,6 +74,5 @@
     showToolbar={false}
     sidebar={{ buttons: false, tabs: ['columns', 'filters', 'views'] }}
     onConfigChange={sync}
-    colorMode={colorMode.current}
   />
 </div>

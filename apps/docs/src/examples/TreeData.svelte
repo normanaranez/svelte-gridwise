@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type DataGridRef, type GridColumnDef } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   interface FileRow {
@@ -42,9 +41,6 @@
   ];
 
   let grid: DataGridRef<FileRow> | undefined = $state();
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div class="flex flex-col gap-2">
@@ -64,6 +60,5 @@
     checkboxSelection
     height={420}
     aria-label="Files"
-    colorMode={colorMode.current}
   />
 </div>

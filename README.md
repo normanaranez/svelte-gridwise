@@ -158,8 +158,11 @@ Each of these is covered by the package's tests:
   backend; saved views; a versioned config with migrations; a controlled `config` prop. Layouts are interchangeable
   with the React and Vue grids.
 - **Theming:** CSS-variable tokens, light and dark mode, three densities, and presets matching Material, Ant Design,
-  Bootstrap, Chakra and shadcn/ui.
-- **International:** every text translatable through `locale`, and right-to-left layouts with `dir="rtl"`.
+  Bootstrap, Chakra and shadcn/ui; `DataGridThemeProvider` sets the theme and colour mode for every grid inside it (a
+  grid's own props win). See the [Theming docs](https://normanaranez.github.io/svelte-gridwise/theming).
+- **International:** every text translatable through `locale` (merged over the English defaults, with `code` for
+  number and date formats), and right-to-left layouts with `dir="rtl"`: mirrored layout, pinned columns and column
+  resizing, and swapped left and right arrow keys.
 - **Keyboard and accessibility:** full keyboard use: arrow keys, Home, End, PageUp, PageDown, Mod+Home and Mod+End
   (Shift+arrows extend a range), Enter/F2 and typing to edit, every default shortcut (copy, paste, select all, search,
   filter, alignment, pinning, the sidebar, undo/redo, export, fill down, detail panels), each one off and all but
@@ -172,19 +175,15 @@ Each of these is covered by the package's tests:
 
 ## Coming soon
 
-- **`DataGridThemeProvider`**, to set the theme, colour mode and density for every grid inside it. For now, pass
-  `theme`, `colorMode` and `initialConfig.density` to each grid.
-  ([React docs](https://normanaranez.github.io/react-gridwise/theming))
 - **`bind:config`**. Use the `config` prop with `onConfigChange` for a controlled config.
 
 ## Known limits
 
-- **Arrow keys in right-to-left layouts aren't verified yet.** They are implemented as in `@gridwise/react` (left and
-  right swap); their tests come with the theming and internationalization work.
 - **Few browser (end-to-end) tests yet.** Everything above is tested in a simulated DOM (jsdom). In a real browser, a
   basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
   errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
-  dialog and the grid's ARIA are tested, but dragging isn't tested there yet. Dragging
+  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, but dragging
+  isn't tested there yet. Dragging
   columns, group-panel chips and sidebar columns is tested with the keyboard only; row drag and the fill handle with
   simulated pointer events and the keyboard.
 - **No performance budgets yet.** The bundle size limits and benchmarks that `@gridwise/react` publishes are still to

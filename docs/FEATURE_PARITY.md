@@ -22,7 +22,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | Headless API members (instance, actions, data, editing, pagination, history) | 74 | §3.1–3.6 |
 | Option-object members (hotkeys, sidebar, toolbar, tree) | 21 | §3.7 |
 | Contexts | 3 | §3.8 |
-| Locale key groups (163 keys) | 20 | §4 |
+| Locale key groups (164 keys) | 20 | §4 |
 | CSS variables | 29 | §5.1 |
 | `classNames` slots | 16 | §5.2 |
 | Stylesheet, classes, data attributes | 8 | §5.3 |
@@ -461,7 +461,7 @@ getters with stable methods (spec §6). Destructuring a value member freezes it;
 
 ---
 
-## 4. Locale keys (`GridLocale`, 163 keys; `en.ts` copied byte-identical)
+## 4. Locale keys (`GridLocale`, 164 keys; `en.ts` copied byte-identical)
 
 Every key is kept with the same name and signature. Each group's row is ticked when every string in it is rendered
 from the locale in a test (or pinned by `locale.test`).
@@ -475,7 +475,7 @@ from the locale in a test (or pinned by `locale.test`).
 | Sorting (3) | `sortAscending` `sortDescending` `clearSort` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`I18n.test.ts`, header menu of a sorted column) |
 | Filter UI (4) | `filter` `clearFilter` `clearAllFilters` `activeFilters` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (`Filters.test.ts`, `ApiRenames.test.ts`) |
 | Column menu, pinning, alignment, sizing (19) | `pinLeft` `pinRight` `unpin` `alignLeft` `alignCenter` `alignRight` `cellAlignment` `headerAlignment` `autosizeColumn` `autosizeAll` `sizeColumnsToFit` `hideColumn` `resetColumn` `resetColumns` `columnMenu` `resizeColumn` `dragColumn` `groupBy` `ungroup` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (all 19 in `I18n.test.ts`; `groupBy`/`ungroup` also in `RowGrouping.test.ts`) |
-| Filter operators and editors (26) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterLast7Days` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (the 24 React renders in `I18n.test.ts`; `apply` and `reset` are rendered nowhere in React, D48; `filterLast7Days` was missing from this row) |
+| Filter operators and editors (26) | `filterContains` `filterNotContains` `filterEquals` `filterStartsWith` `filterEndsWith` `filterBlank` `filterNotBlank` `filterNotEquals` `filterLessThan` `filterLessThanOrEqual` `filterGreaterThan` `filterGreaterThanOrEqual` `filterBetween` `filterOn` `filterBefore` `filterAfter` `filterToday` `filterLast7Days` `filterThisMonth` `filterValue` `filterValueTo` `filterOperator` `filterSearchValues` `filterSelectAll` `apply` `reset` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (the 24 React renders in `I18n.test.ts`; `apply` and `reset` are rendered nowhere in React, D48; `filterLast7Days` was missing from this row, and from the old 163-key count) |
 | Row selection (6) | `selectRow` `selectAllRows` `selectAllAcrossPages` `allRowsSelected` `rowsSelected` `clearSelection` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (strings asserted in `Selection.test.ts`) |
 | Sidebar (8) | `columns` `filters` `views` `searchColumns` `noFilterableColumns` `showColumn` `pin` `alignment` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (byte-identical locale; `SidebarTabs.test.ts`, `Sidebar.test.ts`; `alignment` is a config key React never renders) |
 | Saved views (13) | `viewName` `saveView` `saveAsNewView` `renameView` `duplicateView` `deleteView` `setDefaultView` `defaultView` `viewModified` `noView` `builtIn` `copySuffix` `newViewName` | `src/features/i18n/locales/en.ts` | `src/features/i18n/locales/en.ts` (byte-identical) | ☑ done + tested (all 13 in `I18n.test.ts`) |
@@ -931,7 +931,7 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 | `/performance` | Performance | `apps/docs/src/pages/performance.mdx` | `apps/docs/src/routes/performance/+page.svx` | PerfBench | — | ☑ done + tested |
 | `/playground` | Playground | `apps/docs/src/pages/playground.mdx` | `apps/docs/src/routes/playground/+page.svx` | Playground | — | ☑ done + tested |
 | `/recipes` | Recipes | `apps/docs/src/pages/recipes.mdx` | `apps/docs/src/routes/recipes/+page.svx` | UrlState | — | ☑ done + tested |
-| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☑ done + tested |
+| `/theming` | Theming | `apps/docs/src/pages/theming.mdx` | `apps/docs/src/routes/theming/+page.svx` | CustomTheme, Theming | 1 | ☑ done + tested ("For the whole app" documents `DataGridThemeProvider` as React's does, no `<Soon>` since group 15: `featureStatus.test`; every example on the site runs in it) |
 | `/versioning` | Versioning & Upgrading | `apps/docs/src/pages/versioning.mdx` | `apps/docs/src/routes/versioning/+page.svx` | — | — | ☑ done + tested |
 | `/advanced/cell-editing` | Cell Editing | `apps/docs/src/pages/advanced/cell-editing.mdx` | `apps/docs/src/routes/advanced/cell-editing/+page.svx` | CellEditing, CustomEditor, RowEditing, SpreadsheetEditing | 2 | ☑ done + tested |
 | `/advanced/fill-handle` | Fill Handle | `apps/docs/src/pages/advanced/fill-handle.mdx` | `apps/docs/src/routes/advanced/fill-handle/+page.svx` | FillHandle | — | ☑ done + tested |
@@ -953,7 +953,7 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 | `/features/filtering` | Filtering | `apps/docs/src/pages/features/filtering.mdx` | `apps/docs/src/routes/features/filtering/+page.svx` | Filtering, ServerFilters | 1 | ☑ done + tested |
 | `/features/grouped-columns` | Grouped Columns | `apps/docs/src/pages/features/grouped-columns.mdx` | `apps/docs/src/routes/features/grouped-columns/+page.svx` | GroupedColumns | — | ☑ done + tested |
 | `/features/header-menu` | Header Menu | `apps/docs/src/pages/features/header-menu.mdx` | `apps/docs/src/routes/features/header-menu/+page.svx` | CellMenu, HeaderMenu | 2 | ☑ done + tested |
-| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☑ done + tested |
+| `/features/i18n-rtl` | i18n & RTL | `apps/docs/src/pages/features/i18n-rtl.mdx` | `apps/docs/src/routes/features/i18n-rtl/+page.svx` | I18nRtl | 1 | ☑ done + tested (every claim checked against group 15's tests: locale merge and `code` in `I18n.test.ts`, mirrored layout, start-pinned side and swapped arrows in `Rtl.test.ts` and `e2e/grid.spec.ts`) |
 | `/features/infinite-scroll` | Infinite Scroll | `apps/docs/src/pages/features/infinite-scroll.mdx` | `apps/docs/src/routes/features/infinite-scroll/+page.svx` | InfiniteSvelteQuery, InfiniteScroll | 3 | ☑ done + tested |
 | `/features/pagination` | Pagination | `apps/docs/src/pages/features/pagination.mdx` | `apps/docs/src/routes/features/pagination/+page.svx` | Pagination, ServerPagination | 2 | ☑ done + tested |
 | `/features/persistence` | Config Persistence | `apps/docs/src/pages/features/persistence.mdx` | `apps/docs/src/routes/features/persistence/+page.svx` | Persistence | — | ☑ done + tested |
@@ -971,9 +971,10 @@ internal link resolves, axe in light and dark; the first ten again at 390px). `a
 
 Notes on ready pages:
 
-- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Theming (`DataGridThemeProvider`, "For
-  the whole app") and Config Persistence (`bind:config`). The props and ref tables badge unfinished members `Soon`
-  (none since the shortcuts dialog landed). No page is soon since Hotkeys landed (Step C group 16).
+- Parts that aren't finished sit in `<Soon>` callouts (most link React's page): Config Persistence (`bind:config`);
+  Theming's "For the whole app" left its callout when `DataGridThemeProvider` landed (Step C group 15). The props and
+  ref tables badge unfinished members `Soon` (none since the shortcuts dialog landed). No page is soon since Hotkeys
+  landed (Step C group 16).
 - Deliberate differences, each in D44: the overview's comparison table has no MUI X column (a React-only grid); the
   Svelte Query example is `InfiniteSvelteQuery`; the Getting Started "Next.js and SSR" section is "SvelteKit and SSR";
   React's package-history paragraphs (renames, "removed in 1.0") and its "Advanced · Phase 2" heading badges are
@@ -989,7 +990,9 @@ Ticked = the file exists, `apps/docs/tests/examples.test.ts` finds it shown on a
 `<Example files>` entry, a feature-tour tab or a direct import) and finds no page naming a missing example, and
 `e2e/site.spec.ts` loads every page it is on without console errors and with axe passing in light and dark. The
 support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical copies, checked by `pnpm check:drift`
-(`docs` section of `scripts/core-drift.json`).
+(`docs` section of `scripts/core-drift.json`). As in React, every example runs inside `ExampleFrame`'s
+`DataGridThemeProvider` and reads none of the site's settings itself (`examples.test`; since Step C group 15 they no
+longer pass `colorMode` themselves); `Theming.svelte` passes its own picker's mode, as React's does.
 
 | React example | Svelte target (`apps/docs/src/examples/`) | Used on | Status |
 | --- | --- | --- | --- |
@@ -1068,7 +1071,8 @@ support files `columns.ts`, `mockApi.ts` and `toolbar.ts` are byte-identical cop
 
 Targets are under `apps/docs/`. Ticked = the file exists and a test covers it: `e2e/site.spec.ts` (every page of the
 public build under `/svelte-gridwise`, light and dark, 1400px and 390px), `e2e/site-shell.spec.ts` (coming-soon
-pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 404 in the public build),
+pages, sitemap, Soon badge, theme toggle, example settings, skip link, mobile menu, spike pages 404 in the public
+build),
 `e2e/spikes/docs-shell.spec.ts` (`/<slug>` with a 200, an example with its own source, sidebar navigation, noindex
 404) and the docs' Vitest suite (`apps/docs/tests/`). Svelte keeps shared site pieces in `src/lib/` (imported as
 `#lib/…`); the home page's sections keep React's `src/components/{landing,overview}/` paths so `market.ts` and
@@ -1078,7 +1082,7 @@ pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 40
 | --- | --- | --- |
 | `apps/docs/src/components/CodeBlock.tsx` | `src/lib/CodeBlock.svelte` (+ `src/lib/highlight.ts`, `src/lib/mdsvex/Pre.svelte`) | ☑ done + tested |
 | `apps/docs/src/components/DocLayout.tsx` | `src/routes/+layout.svelte` + `src/lib/{SideNav,Toc,Drawer}.svelte` + `src/lib/mdsvex/Page.svelte` | ☑ done + tested |
-| `apps/docs/src/components/DocsSettings.tsx` | `src/lib/exampleColorMode.ts`, `src/lib/ExampleFrame.svelte`, `src/lib/theme.svelte.ts` (the site's colour mode only) | ◐ colour mode done + tested (`site.spec` dark pass, `site-shell` theme toggle); React's theme preset and text-direction settings for every example wrap them in `DataGridThemeProvider`, which is coming soon (README; D44) |
+| `apps/docs/src/components/DocsSettings.tsx` | `src/lib/theme.svelte.ts` (colour preference and mode), `src/lib/exampleSettings.svelte.ts` (grid theme preset, stored as `docs:theme`, and direction), `src/lib/ExampleFrame.svelte` (React's `ExampleFrame`: `DataGridThemeProvider` + `dir` wrapper; `Example.svelte` puts every example in it), `src/lib/gridTheme.ts` (`gridThemeFor`) | ☑ done + tested (`site.spec` dark pass and stored-preset hiding, `site-shell` theme toggle and example settings, `examples.test` (no example reads the settings itself), `hydration.spec` (a grid in the frame hydrates to the server HTML); the stored preset is read after mount and app.html hides the prerendered examples until then, D44) |
 | `apps/docs/src/components/Example.tsx` | `src/lib/Example.svelte` (Preview/Code tabs, `files` for an example's own components, D44) | ☑ done + tested |
 | `apps/docs/src/components/InstallTabs.tsx` | `src/lib/InstallTabs.svelte` | ☑ done + tested |
 | `apps/docs/src/components/LiveExample.tsx` | `src/lib/Example.svelte` (one component for both) | ☑ done + tested |
@@ -1104,7 +1108,7 @@ pages, sitemap, Soon badge, theme toggle, skip link, mobile menu, spike pages 40
 | `apps/docs/src/components/overview/market.ts` | `src/components/overview/market.ts` (drift-checked `patch`: one oxlint comment) | ☑ done + tested |
 | `apps/docs/src/components/overview/overview.css` | `src/components/overview/overview.css` (drift-checked, `.dark ` → `[data-theme='dark'] `) | ☑ done + tested |
 | `apps/docs/src/components/site/BrandLogo.tsx` | `src/lib/site/BrandLogo.svelte` | ☑ done + tested |
-| `apps/docs/src/components/site/ExampleSettings.tsx` | — | ☐ todo: React's theme preset and RTL picker for every example needs `DataGridThemeProvider` (coming soon); examples follow the site's colour mode until then (D44) |
+| `apps/docs/src/components/site/ExampleSettings.tsx` | `src/lib/site/ExampleSettings.svelte` (in `SiteHeader.svelte` from 2xl and in `Drawer.svelte` with its label, as React) | ☑ done + tested (`site-shell.spec`: every example takes the picked theme, RTL mirrors them, the theme is remembered and the direction isn't; the menu's copy) |
 | `apps/docs/src/components/site/FrameworkIcon.tsx` | `src/components/landing/FrameworkIcon.svelte` (Svelte mark added) | ☑ done + tested |
 | `apps/docs/src/components/site/FrameworkSwitcher.tsx` | — | ☐ todo: the header has no switcher yet; the overview's Frameworks section and Getting Started link the other sites. The switcher patches for the React, Vue and Angular sites wait until this site is public (D44) |
 | `apps/docs/src/components/site/Icons.tsx` | `src/lib/site/Icon.svelte` | ☑ done + tested |

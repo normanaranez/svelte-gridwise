@@ -1,7 +1,6 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import PropsTable from '#lib/PropsTable.svelte';
-  import Soon from '#lib/Soon.svelte';
 </script>
 
 # Theming
@@ -24,17 +23,20 @@ Override a few tokens on top of a preset:
 
 ## For the whole app
 
-<Soon react="theming">
-  <p><code>DataGridThemeProvider</code> sets the theme and mode for every grid inside it in the React grid. It is coming to the Svelte grid. Until then, pass <code>theme</code> and <code>colorMode</code> to each grid, for example from one shared module, as these docs do with the site's light and dark mode.</p>
-</Soon>
+`DataGridThemeProvider` sets the theme and mode for every grid inside it:
 
 ```svelte
 <script lang="ts">
-  import { DataGrid, themes } from '@gridwise/svelte';
+  import { DataGridThemeProvider, themes } from '@gridwise/svelte';
+  import App from './App.svelte';
 </script>
 
-<DataGrid theme={themes.material} colorMode="dark" {columns} data={rows} />
+<DataGridThemeProvider theme={themes.material} colorMode="dark">
+  <App />
+</DataGridThemeProvider>
 ```
+
+A grid's own `theme` and `colorMode` props win over the provider's, and the nearest provider replaces any outer one. Its props can change: the grids inside follow. Every example on this site sits in one, which is how the site's grid theme and right-to-left settings (in the header, or the menu on smaller screens) reach them.
 
 ## Class names
 

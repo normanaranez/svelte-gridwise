@@ -1,14 +1,10 @@
 <script lang="ts">
   import { DataGrid, type SelectionState } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { fetchPeople } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
 
   let selection = $state.raw<SelectionState | null>(null);
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <!--
@@ -26,7 +22,6 @@
     selectionMode="multiple"
     checkboxSelection
     onSelectionChange={(state) => (selection = state)}
-    colorMode={colorMode.current}
   />
   <pre class="mt-2 overflow-x-auto rounded bg-zinc-100 p-2 text-xs dark:bg-zinc-900">{JSON.stringify(selection, null, 2)}</pre>
 </div>

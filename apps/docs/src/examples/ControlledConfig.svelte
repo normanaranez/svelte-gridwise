@@ -1,6 +1,5 @@
 <script lang="ts">
   import { DataGrid, type GridConfig } from '@gridwise/svelte';
-  import { exampleColorMode } from '#lib/exampleColorMode.ts';
   import { personColumns } from './columns';
   import { people } from './mockApi';
   import { allSidebarTabs, allToolbarControls } from './toolbar';
@@ -11,9 +10,6 @@
   // through `onConfigChange` with a description of what changed.
   let config = $state.raw<GridConfig | undefined>();
   let last = $state('');
-
-  // The docs site's light/dark mode.
-  const colorMode = exampleColorMode();
 </script>
 
 <div class="grid gap-3 lg:grid-cols-[1fr_280px]">
@@ -29,7 +25,6 @@
       config = next;
       last = change.type;
     }}
-    colorMode={colorMode.current}
   />
   <div class="text-xs">
     <p class="mb-1 font-semibold">Last change: {last || '—'}</p>

@@ -62,6 +62,50 @@ test.describe('site shell', () => {
     await expect(toggle).toHaveAccessibleName('Color theme: dark');
   });
 
+  test("the example settings set every example's grid theme and direction, and remember the theme", async ({ page }) => {
+    // React's ExampleSettings: in the header from 2xl (1536px), in the menu below. ExampleFrame passes the choice on
+    // through DataGridThemeProvider and a dir wrapper.
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto('/features/pinning');
+    const roots = page.locator('[data-example-demo] .dg-root');
+    await expect(roots.first()).toHaveAttribute('data-dg-theme', 'gridwise');
+    const picker = page.getByRole('combobox', { name: 'Grid theme for examples' });
+    await picker.selectOption('material');
+    await expect(roots.first()).toHaveAttribute('data-dg-theme', 'material');
+    for (const root of await roots.all()) await expect(root).toHaveAttribute('data-dg-theme', 'material');
+    // The colour mode still comes from the site.
+    await expect(roots.first()).toHaveAttribute('data-dg-mode', 'light');
+
+    const rtl = page.getByRole('button', { name: 'Right-to-left examples' });
+    await expect(rtl).toHaveAttribute('aria-pressed', 'false');
+    await rtl.click();
+    await expect(rtl).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-example-demo]').first()).toHaveAttribute('dir', 'rtl');
+    // The start-pinned column moves to the right edge.
+    const grid = page.locator('[data-example-demo]').first().getByRole('grid');
+    const header = grid.getByRole('columnheader', { name: /^First name/ });
+    const [gridBox, headerBox] = [await grid.boundingBox(), await header.boundingBox()];
+    expect(headerBox!.x + headerBox!.width).toBeGreaterThan(gridBox!.x + gridBox!.width - 40);
+
+    // As in React, the theme is stored and the direction is not.
+    await page.reload();
+    await expect(picker).toHaveValue('material');
+    await expect(roots.first()).toHaveAttribute('data-dg-theme', 'material');
+    await expect(page.locator('[data-example-demo]').first()).toHaveAttribute('dir', 'ltr');
+  });
+
+  test('the menu has the example settings, with a visible label, below 2xl', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/features/sorting');
+    await expect(page.getByRole('combobox', { name: 'Grid theme for examples' })).toBeHidden();
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(dialog.getByText('Grid theme', { exact: true })).toBeVisible();
+    await dialog.getByRole('combobox', { name: 'Grid theme for examples' }).selectOption('antd');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-example-demo] .dg-root').first()).toHaveAttribute('data-dg-theme', 'antd');
+  });
+
   test('applies a stored dark theme before the page script runs', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('docs:mode', 'dark'));
     await page.route('**/_app/**/*.js', (route) => route.abort());
