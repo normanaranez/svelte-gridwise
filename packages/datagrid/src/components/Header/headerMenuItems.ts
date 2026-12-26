@@ -1,6 +1,6 @@
 /**
  * React's `useHeaderMenuItems` (in `HeaderMenu.tsx`): the header menu entries for a column, honouring its `meta` flags.
- * A plain function of the grid context: `HeaderMenu.svelte` calls it in a `$derived`, so the entries follow the state.
+ * `onRename` adds **Rename column**. A plain function of the grid context: `HeaderMenu.svelte` calls it in a `$derived`, so the entries follow the state.
  */
 import type { RowData } from '@tanstack/svelte-table';
 import type { ContextMenuItem, GridColumn } from '../../types';
@@ -9,7 +9,12 @@ import type { MenuEntry } from '../Menu/menu';
 import { getLeafIds, TREE_COLUMN_ID } from '@gridwise/core';
 import { untrack } from 'svelte';
 
-export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TData>, column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {
+export function headerMenuItems<TData extends RowData>(
+  ui: GridUiContextValue<TData>,
+  column: GridColumn<TData>,
+  isGroup: boolean,
+  onRename?: () => void,
+): MenuEntry[] {
   const { grid, formatHotkey } = ui;
   const t = grid.locale;
   const meta = column.columnDef.meta ?? {};
@@ -44,6 +49,9 @@ export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TD
       { id: 'pinRight', label: t.pinRight, checked: pinSide === 'right', onSelect: () => grid.actions.pinColumn(id, 'right') },
       { id: 'unpin', label: t.unpin, disabled: !pinSide, onSelect: () => grid.actions.pinColumn(id, false) },
     );
+  }
+  if (onRename) {
+    items.push({ id: 'rename', label: t.renameColumn, shortcut: 'F2', separatorBefore: items.length > 0, onSelect: onRename });
   }
   const target = isGroup ? 'header' : 'cell';
   const current = isGroup ? align.headerAlign : align.align;

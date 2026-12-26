@@ -1,4 +1,4 @@
-// The site keeps React's navigation exactly: the same 46 pages, slugs, titles, sections and order (React
+// The site keeps React's navigation exactly: the same 47 pages, slugs, titles, sections and order (React
 // apps/docs/src/nav.ts at aed373c). The list is written out so a change on either side is a visible diff.
 import { nav, pageBySlug, pages, pageTitle } from '../src/nav';
 
@@ -23,6 +23,7 @@ const REACT_PAGES: [slug: string, title: string][] = [
   ['features/pinned-rows', 'Pinned Rows'],
   ['features/row-drag', 'Row Drag'],
   ['features/alignment', 'Alignment'],
+  ['features/column-renaming', 'Column Renaming'],
   ['features/column-colors', 'Column Colors'],
   ['features/sidebar', 'Columns Sidebar'],
   ['features/toolbar', 'Toolbar'],
@@ -52,8 +53,8 @@ const REACT_PAGES: [slug: string, title: string][] = [
 ];
 
 describe('nav', () => {
-  it("has React's 46 pages in React's order, with React's titles", () => {
-    expect(REACT_PAGES).toHaveLength(46);
+  it("has React's 47 pages in React's order, with React's titles", () => {
+    expect(REACT_PAGES).toHaveLength(47);
     expect(pages.map((p) => [p.slug, p.title])).toEqual(REACT_PAGES);
   });
 

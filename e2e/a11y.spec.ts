@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 // Port of React's e2e/a11y.spec.ts: axe (every rule, not only WCAG's) on the grids of React's pages, at the same slugs
 // on the e2e build (served at the root; site.spec scans the public build under its base path with the WCAG tags).
-const pages = ['/', '/features/grouped-columns', '/features/pagination', '/features/pinned-rows', '/features/column-colors', '/advanced/fill-handle', '/features/row-drag', '/features/header-menu', '/features/sidebar', '/features/toolbar', '/features/external-controls', '/features/filtering', '/features/row-selection', '/theming', '/advanced/row-grouping', '/advanced/cell-editing', '/advanced/master-detail'];
+const pages = ['/', '/features/grouped-columns', '/features/pagination', '/features/pinned-rows', '/features/column-colors', '/features/column-renaming', '/advanced/fill-handle', '/features/row-drag', '/features/header-menu', '/features/sidebar', '/features/toolbar', '/features/external-controls', '/features/filtering', '/features/row-selection', '/theming', '/advanced/row-grouping', '/advanced/cell-editing', '/advanced/master-detail'];
 
 for (const path of pages) {
   test(`no axe violations on ${path}`, async ({ page }) => {

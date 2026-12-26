@@ -9,6 +9,7 @@ import { createDebouncer } from '@tanstack/svelte-pacer';
 import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
 import {
   createDefaultConfig,
+  mergeConfig,
   migrateConfig,
   upgradeSchema,
   parseConfig,
@@ -176,11 +177,7 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
 
   const setConfig: GridConfigApi['setConfig'] = handler((partial, source = 'api') => {
     const prev = currentRef();
-    // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
-    // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
-    // Migrations are no-ops on configs already in the current format.
-    const input = upgradeSchema(partial as Record<string, unknown>);
-    const next = sanitizeConfig({ ...prev, ...input }, defaultsNow());
+    const next = mergeConfig(prev, partial, defaultsNow());
     if (source !== 'storage') pushHistory(prev);
     commit(next, { type: 'set', source });
   });
