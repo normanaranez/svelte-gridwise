@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.0.2
+
+### Patch Changes
+
+- [#44](https://github.com/normanaranez/svelte-gridwise/pull/44) [`e0b6d94`](https://github.com/normanaranez/svelte-gridwise/commit/e0b6d94eff1f39c55309cfd4b7a95e494527f37e) Thanks [@normanaranez](https://github.com/normanaranez)! - The saved-config and development-warning code now also comes from `@gridwise/core`, and the `esm-env` dependency is gone. The public API is unchanged.
+
 ## 1.0.1
 
 ### Patch Changes
