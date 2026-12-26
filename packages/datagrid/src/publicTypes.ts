@@ -12,4 +12,4 @@ export type ServerGroupsApi<TData> = Omit<ServerGroupsInternal<TData>, 'tree'>;
 export type { ServerNode } from '@gridwise/core';
 export type { ViewsApi } from './features/persistence/views.svelte';
 export type { InfiniteStatus, DataQuery } from './features/infinite/useInfiniteRows.svelte';
-export type { MigrateFn } from './features/persistence/config';
+export type { MigrateFn } from '@gridwise/core';

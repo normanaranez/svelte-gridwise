@@ -6,7 +6,7 @@
 import { createInfiniteQuery, type QueryKey } from '@tanstack/svelte-query';
 import type { ExternalDataSource, FetchPage, FetchPageResult, FilterItem, SortItem } from './types';
 import type { DataQuery } from './features/infinite/useInfiniteRows.svelte';
-import { stableStringify } from './features/persistence/config';
+import { stableStringify } from '@gridwise/core';
 import { handler, read, type MaybeGetter } from './core/getter';
 
 /** Options for `createGridInfiniteQuery`. */

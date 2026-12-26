@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src';
-import { resetWarnings } from '../../src/core/warnOnce';
+import { resetWarnings } from '@gridwise/core';
 
 interface Item {
   id: string;

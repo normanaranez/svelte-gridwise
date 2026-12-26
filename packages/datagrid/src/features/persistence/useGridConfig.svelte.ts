@@ -16,7 +16,7 @@ import {
   stableStringify,
   type ConfigDefaults,
   type MigrateFn,
-} from './config';
+} from '@gridwise/core';
 import { handler, read, type MaybeGetter } from '../../core/getter';
 
 export interface UseGridConfigOptions {

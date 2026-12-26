@@ -1,15 +1,15 @@
-@@ -1,7 +1,7 @@
+@@ -1,7 +1,6 @@
 -import { act, renderHook, waitFor } from '@testing-library/react';
 -import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig';
+-import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
+-import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
 +import { act, renderHook, waitFor } from '../renderHook.svelte';
 +import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig.svelte';
- import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
--import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
-+import { memoryStorageAdapter } from '@gridwise/core';
++import { SCHEMA, createDefaultConfig, memoryStorageAdapter } from '@gridwise/core';
  import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src';
  import { groupedLeafOrder, makeDefaults } from '../fixtures';
  
-@@ -13,7 +13,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
+@@ -13,7 +12,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
  
  function setup(options: Partial<UseGridConfigOptions> = {}) {
    const onConfigChange = vi.fn<(c: GridConfig, change: ConfigChangeMeta) => void>();
@@ -18,7 +18,7 @@
      initialProps: options,
    });
    return { ...hook, onConfigChange };
-@@ -300,6 +300,24 @@ describe('useGridConfig persistence', () => {
+@@ -300,6 +299,24 @@ describe('useGridConfig persistence', () => {
      expect(result.current.config.density).toBe('comfortable');
    });
  
@@ -43,7 +43,7 @@
    it('hydrates with defaults when the adapter rejects or holds invalid JSON', async () => {
      const rejecting: StorageAdapter = { get: () => Promise.reject(new Error('x')), set: vi.fn(), remove: vi.fn() };
      const a = setup({ storage: rejecting });
-@@ -336,12 +354,14 @@ describe('useGridConfig (controlled)', () => {
+@@ -336,12 +353,14 @@ describe('useGridConfig (controlled)', () => {
      const onConfigChange = vi.fn((c: GridConfig) => {
        config = c;
      });

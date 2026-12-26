@@ -7,7 +7,7 @@ import type { MockInstance } from 'vitest';
 import { DataGrid, type DataGridProps, type DataGridRef } from '../../src';
 import type { ComingSoonEntry } from '../../src/core/comingSoon';
 import { COMING_SOON, comingSoonMessage, warnComingSoon } from '../../src/core/comingSoon';
-import { resetWarnings } from '../../src/core/warnOnce';
+import { resetWarnings } from '@gridwise/core';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 
 const INJECTED = vi.hoisted(

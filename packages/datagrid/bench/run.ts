@@ -15,8 +15,10 @@ import {
   toCsv,
   toTsv,
   type ExportTable,
+  createDefaultConfig,
+  sanitizeConfig,
+  type ConfigDefaults,
 } from '@gridwise/core';
-import { createDefaultConfig, sanitizeConfig, type ConfigDefaults } from '../src/features/persistence/config';
 import { makePeople } from '../tests/fixtures';
 
 interface Case {

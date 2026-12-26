@@ -1,7 +1,4 @@
-/**
- * Saved views state (React's `useViews`). The pure operations live in `@gridwise/core` and, for `isViewModified`,
- * in `views.ts`; this file adds the stateful part.
- */
+/** Saved views state (React's `useViews`). The pure operations live in `@gridwise/core`; this file adds the stateful part. */
 import { untrack } from 'svelte';
 import type { GridConfig, GridConfigInput, GridView, ViewsState } from '../../types';
 import type { StorageAdapter } from '../../types';
@@ -10,6 +7,7 @@ import {
   addView,
   deleteView,
   duplicateView,
+  isViewModified,
   parseViews,
   renameView,
   saveView,
@@ -17,7 +15,6 @@ import {
   setDefaultView,
   VIEWS_KEY,
 } from '@gridwise/core';
-import { isViewModified } from './views';
 
 export * from './views';
 
