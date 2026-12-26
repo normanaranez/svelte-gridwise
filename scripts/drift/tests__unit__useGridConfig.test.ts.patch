@@ -18,7 +18,33 @@
      initialProps: options,
    });
    return { ...hook, onConfigChange };
-@@ -300,6 +299,24 @@ describe('useGridConfig persistence', () => {
+@@ -259,6 +258,25 @@ describe('useGridConfig persistence', () => {
+     expect(storage.data.has('config')).toBe(true);
+   });
+ 
++  it('stores a change still waiting to be saved when the grid unmounts', () => {
++    vi.useFakeTimers();
++    const storage = memoryStorageAdapter();
++    const set = vi.spyOn(storage, 'set');
++    const { result, unmount } = setup({ storage });
++    act(() => result.current.update(setDensity('compact'), densityChange('compact')));
++    unmount();
++    expect((JSON.parse(storage.data.get('config') ?? '{}') as GridConfig).density).toBe('compact');
++    vi.advanceTimersByTime(1000);
++    expect(set).toHaveBeenCalledTimes(1);
++  });
++
++  it('stores nothing on unmount when nothing changed', () => {
++    const storage = memoryStorageAdapter();
++    const set = vi.spyOn(storage, 'set');
++    setup({ storage }).unmount();
++    expect(set).not.toHaveBeenCalled();
++  });
++
+   it('persists undo and redo too', () => {
+     vi.useFakeTimers();
+     const storage = memoryStorageAdapter();
+@@ -300,6 +318,24 @@ describe('useGridConfig persistence', () => {
      expect(result.current.config.density).toBe('comfortable');
    });
  
@@ -43,7 +69,7 @@
    it('hydrates with defaults when the adapter rejects or holds invalid JSON', async () => {
      const rejecting: StorageAdapter = { get: () => Promise.reject(new Error('x')), set: vi.fn(), remove: vi.fn() };
      const a = setup({ storage: rejecting });
-@@ -336,12 +353,14 @@ describe('useGridConfig (controlled)', () => {
+@@ -336,12 +372,14 @@ describe('useGridConfig (controlled)', () => {
      const onConfigChange = vi.fn((c: GridConfig) => {
        config = c;
      });

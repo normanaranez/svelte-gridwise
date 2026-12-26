@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type GridColumnDef, type RowDropEvent } from '../../src';
+import DetailHost from './fixtures/DetailHost.svelte';
 
 interface Item {
   id: string;
@@ -309,4 +310,64 @@ describe('row drag with tree data', () => {
     expect(heard.some((t) => t.includes('Ada'))).toBe(false);
     expect(heard).toContain('Docs: inside Bob');
   });
+});
+
+test("a nested grid's row with an outer row's id is no drop target", async () => {
+  const onRowDrop = vi.fn();
+  render(DetailHost<Item>, {
+    columns,
+    data: items,
+    getRowId: (r: Item) => r.id,
+    height: 400,
+    rowDrag: true,
+    onRowDrop,
+    nested: { 'aria-label': 'Nested', columns, data: items, getRowId: (r: Item) => r.id, height: 200, rowDrag: true },
+  });
+  await fireEvent.click(rowEl('b').querySelector('button[aria-label="Expand row"]')!);
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  const inner = await waitFor(() => {
+    const el = nested.querySelector<HTMLElement>('[role="row"][data-row-id="c"]');
+    expect(el).not.toBeNull();
+    return el!;
+  });
+  inner.getBoundingClientRect = () => ({ top: 100, bottom: 140, height: 40, left: 0, right: 300, width: 300, x: 0, y: 100, toJSON: () => ({}) });
+  const original = document.elementFromPoint;
+  document.elementFromPoint = () => inner;
+  try {
+    await fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    await fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+    await fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
+  } finally {
+    document.elementFromPoint = original;
+  }
+  expect(onRowDrop).not.toHaveBeenCalled();
+});
+
+test("a keyboard drop puts focus on the outer row's grip, not a nested one", async () => {
+  const onRowDrop = vi.fn();
+  render(DetailHost<Item>, {
+    columns,
+    data: items,
+    getRowId: (r: Item) => r.id,
+    height: 400,
+    rowDrag: true,
+    onRowDrop,
+    nested: { 'aria-label': 'Nested', columns, data: items, getRowId: (r: Item) => r.id, height: 200, rowDrag: true },
+  });
+  await fireEvent.click(rowEl('a').querySelector('button[aria-label="Expand row"]')!);
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  // The panel of row a comes before row b, so its rows are found first.
+  const grip = [...document.querySelectorAll<HTMLElement>('[data-row-id="b"] [data-dg-drag-handle]')].find((g) => !nested.contains(g))!;
+  grip.focus();
+  await key(' ');
+  await key('Escape');
+  grip.blur();
+  await waitFor(() => expect(grip).toHaveFocus());
+});
+
+test('turning rowDrag off mid keyboard drag releases the keys', async () => {
+  const { rerender } = renderGrid();
+  await lift('a');
+  await rerender({ rowDrag: false });
+  expect(document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))).toBe(true);
 });

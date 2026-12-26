@@ -134,7 +134,11 @@ export function useGridConfig(options: MaybeGetter<UseGridConfigOptions>): GridC
       if (!adapter) return;
       void adapter.set(key, JSON.stringify(next));
     },
-    () => ({ wait: persistWait }),
+    () => ({
+      wait: persistWait,
+      // A change made just before the grid goes away is saved then, not dropped with the timer.
+      onUnmount: (debouncer) => debouncer.flush(),
+    }),
   );
 
   const commit = (next: GridConfig, change: ConfigChangeMeta) => {
