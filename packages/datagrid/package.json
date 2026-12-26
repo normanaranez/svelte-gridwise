@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/svelte",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "AG Grid-style data grid for Svelte 5 built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "svelte",
