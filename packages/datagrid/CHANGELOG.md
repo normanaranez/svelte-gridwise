@@ -1,5 +1,20 @@
 # @gridwise/svelte
 
+## 1.1.0
+
+### Minor Changes
+
+- [#47](https://github.com/normanaranez/svelte-gridwise/pull/47) [`991a34f`](https://github.com/normanaranez/svelte-gridwise/commit/991a34f370a72b307119309ed956f645d017a295) Thanks [@normanaranez](https://github.com/normanaranez)! - Users can rename columns with `columnRenaming`: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout (`config.columnLabels`) and used in menus, filters and exports, and the column's id doesn't change. Lock a column with `meta: { renamable: false }`, or rename from code with `grid.actions.renameColumn`.
+
+### Patch Changes
+
+- [#46](https://github.com/normanaranez/svelte-gridwise/pull/46) [`1a1fa4b`](https://github.com/normanaranez/svelte-gridwise/commit/1a1fa4bcaa7c4d226ab0d9728ec6e7b9d6835164) Thanks [@normanaranez](https://github.com/normanaranez)! - Bug fixes:
+  
+  - A layout change made less than 300 ms before the grid goes away is now saved. It used to be lost.
+  - With a nested grid whose row ids match the outer grid's, keyboard focus and row drops stay in the outer grid.
+  - Dropping a header on the group panel is announced as "on the group-by panel", not with the panel's internal id.
+  - A detail panel's row number, as screen readers announce it, matches its row with pinned rows and on later pages.
+
 ## 1.0.2
 
 ### Patch Changes
