@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.3.0
+
+### Minor Changes
+
+- [#51](https://github.com/normanaranez/svelte-gridwise/pull/51) [`e1065d7`](https://github.com/normanaranez/svelte-gridwise/commit/e1065d78d08fe7ab1eb982e466038311e347a66e) Thanks [@normanaranez](https://github.com/normanaranez)! - `fillHandle="series"` continues a series of numbers or dates when the fill handle is dragged: `2, 3` gives `4, 5`. `fillHandle` on its own still copies.
+
 ## 1.2.0
 
 ### Minor Changes
