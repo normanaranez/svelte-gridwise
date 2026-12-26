@@ -329,8 +329,8 @@ importers:
         specifier: 0.5.4
         version: 0.5.4(svelte@5.63.0)
       '@gridwise/core':
-        specifier: ^0.3.0
-        version: 0.3.0(bare-buffer@3.7.4)
+        specifier: ^0.4.0
+        version: 0.4.0(bare-buffer@3.7.4)
       '@tanstack/svelte-hotkeys':
         specifier: ^1.1.0
         version: 1.1.0(svelte@5.63.0)
@@ -703,8 +703,8 @@ packages:
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
-  '@gridwise/core@0.3.0':
-    resolution: {integrity: sha512-9ts6WJi9V5+bZ1H5ATN4TxQDB0rQxxVUjsu8R0BlhOPL0mlnqWLgmNk1xkXekj/azI1p/BSWJiv2yE6gg6muUw==}
+  '@gridwise/core@0.4.0':
+    resolution: {integrity: sha512-lJVw1OyuRvG/73YjzlzVSmA90ovJ+E2tvIp8I4g2CSuKTNwTfqgAOqryXT2VfrMwcSDfBZ4M0UEA+smSOA+b7w==}
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
@@ -2848,7 +2848,7 @@ snapshots:
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
-  '@gridwise/core@0.3.0(bare-buffer@3.7.4)':
+  '@gridwise/core@0.4.0(bare-buffer@3.7.4)':
     dependencies:
       write-excel-file: 4.1.21(bare-buffer@3.7.4)
     transitivePeerDependencies:
