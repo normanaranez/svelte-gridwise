@@ -5,6 +5,7 @@
  */
 import { untrack } from 'svelte';
 import type { RowData } from '@tanstack/svelte-table';
+import { isOwnElement } from '../../components/ownElement';
 import type { GridRow, RowDropEvent } from '../../types';
 import {
   blockedIds,
@@ -228,7 +229,7 @@ export function useRowDrag<TData extends RowData>(args: () => UseRowDragArgs<TDa
   const targetAt = (rowId: string, x: number, y: number): DropTarget | null => {
     const el = document.elementFromPoint?.(x, y)?.closest<HTMLElement>('[data-row-id]');
     const scroll = a().scrollRef.current;
-    if (!el || !scroll?.contains(el)) return null;
+    if (!el || !scroll || !isOwnElement(scroll, el)) return null;
     const id = el.getAttribute('data-row-id') as string;
     const rows = slotRows();
     const dragIndex = rows.findIndex((r) => r.id === rowId);

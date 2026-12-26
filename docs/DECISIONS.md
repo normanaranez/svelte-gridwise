@@ -790,3 +790,9 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **`core/warnOnce.ts`, `features/persistence/config.ts` and `isViewModified` moved a release later.** Core 0.1.0 also warned in production browser builds, where this package is silent (D43). Core 0.1.1 is silent there too, so the copies and the `esm-env` dependency are gone. One difference: on a server, a warning now depends on `NODE_ENV` when the app runs, not on how it was built.
 - **`markupParity.test.ts` allows two more differences:** words of the English locale and the tree column's id, which the check had read as classes and whose files are now in core.
 - **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`).
+
+## Fixes shared by the four grids (user, 2026-12-26)
+
+- **A pending layout save is flushed on unmount.** The pacer cancels pending calls by default, so a change made in the last 300 ms was lost. The config save passes `onUnmount: (d) => d.flush()`; the other debounced calls (filters, search, sizing callbacks) still cancel.
+- **`components/ownElement.ts` finds a grid's own rows.** A grid nested in a detail panel is inside the outer grid's scroll element and may use the same row ids, so a plain `querySelector` could return its rows.
+- **The detail panel's row number is `Row`'s `aria-rowindex`**, and a header dropped on the group panel is announced as "on the group-by panel".

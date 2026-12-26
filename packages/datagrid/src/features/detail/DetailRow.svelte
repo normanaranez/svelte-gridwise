@@ -6,6 +6,7 @@
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridRow } from '../../types';
   import { useGridUi } from '../../components/GridContext';
+  import { pageOffset } from '../../components/Body/pageOffset';
   import CellErrorBoundary from '../../components/Body/CellErrorBoundary.svelte';
   import { isSystemColumn } from '../../core/columns';
 
@@ -28,8 +29,8 @@
     return () => observer.disconnect();
   });
   const height = $derived(ui.props.detailHeight ?? 'auto');
-  // The number a screen reader announces for the row itself (Row's aria-rowindex counts the header rows).
-  const rowNumber = $derived(ui.headerRowCount + index + 1);
+  // The number a screen reader announces for the row itself (Row's aria-rowindex).
+  const rowNumber = $derived(ui.headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(grid) + index + 1);
 
   const onkeydown = (e: KeyboardEvent) => {
     // No stopPropagation here: hotkeys listen on the grid, so stopping the key would also silence a nested grid's
