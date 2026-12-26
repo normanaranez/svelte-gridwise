@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 0.3.2
+
+### Patch Changes
+
+- [#37](https://github.com/normanaranez/svelte-gridwise/pull/37) [`591883b`](https://github.com/normanaranez/svelte-gridwise/commit/591883bf5f724a0e91e69e63e8af0d8245a91e0b) Thanks [@normanaranez](https://github.com/normanaranez)! - The npm page now follows the same layout as the other GridWise packages (`@gridwise/react`, `@gridwise/vue` and `@gridwise/angular`). The table of differences in syntax from React moved to the docs site's [Getting Started](https://normanaranez.github.io/svelte-gridwise/getting-started#coming-from-react) page, and the known limits to [Versioning & Upgrading](https://normanaranez.github.io/svelte-gridwise/versioning#differences-from-react).
+
 ## 0.3.1
 
 ### Patch Changes
