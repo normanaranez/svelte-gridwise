@@ -61,6 +61,16 @@ describe('repro template', () => {
     expect(read('CONTRIBUTING.md')).toContain('[`examples/repro-template`](examples/repro-template)');
     expect(read('examples/repro-template/README.md')).toContain(stackblitz);
   });
+
+  it('every link to StackBlitz says to swap `workspace:*` for a published version, or the install fails there', () => {
+    // `workspace:*` keeps the template on the local build in CI (React's and Vue's templates do the same), and only
+    // resolves inside this monorepo, so each place that sends a reporter to StackBlitz carries the step.
+    // (`\\?`: the workflow's comment is a JS template literal, its backticks escaped.)
+    const swap = /replace \\?`"workspace:\*"\\?` for \\?`@gridwise\/svelte\\?` with the version you use/i;
+    expect(read('.github/ISSUE_TEMPLATE/bug_report.yml')).toMatch(swap);
+    expect(read('.github/workflows/needs-repro.yml')).toMatch(swap);
+    expect(read('examples/repro-template/README.md')).toMatch(swap);
+  });
 });
 
 describe('the release workflow is react-gridwise\'s and vue-gridwise\'s', () => {
@@ -76,5 +86,17 @@ describe('the release workflow is react-gridwise\'s and vue-gridwise\'s', () => 
     expect(release).toContain('uses: changesets/action@v2');
     expect(release).not.toContain('gh workflow run');
     expect(read('.github/workflows/ci.yml')).not.toContain('workflow_dispatch');
+  });
+});
+
+describe('framework switcher patches for the sibling docs sites (rule 9: they go to the owner as text)', () => {
+  const svelte = "{ id: 'svelte', name: 'Svelte', pkg: '@gridwise/svelte', docs: 'https://normanaranez.github.io/svelte-gridwise/', repo: 'https://github.com/normanaranez/svelte-gridwise' }";
+  it.each(['react', 'vue', 'angular'])('the %s-gridwise patch adds Svelte to that site\'s FRAMEWORKS with repo-relative paths', (name) => {
+    const patch = read(`docs/framework-switcher-patches/${name}-gridwise.patch`);
+    expect(patch).toContain(`+  ${svelte},`);
+    expect(patch).toMatch(/'svelte'/);
+    for (const line of patch.split('\n').filter((l) => /^(---|\+\+\+) /.test(l))) {
+      expect(line, 'git apply needs a/ and b/ paths relative to the repo root').toMatch(/^(---|\+\+\+) [ab]\/[\w.]/);
+    }
   });
 });

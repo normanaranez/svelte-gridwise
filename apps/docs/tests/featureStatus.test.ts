@@ -8,8 +8,11 @@ import { examplesIn, siblingsIn } from './exampleRefs';
 
 const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
 const comingSoon = (() => {
-  const start = readme.indexOf('\n## Coming soon\n');
-  return readme.slice(start, readme.indexOf('\n## ', start + 1));
+  // A subsection of Features since the README took react-gridwise's structure (Phase 8).
+  const start = readme.indexOf('\n### Coming soon\n');
+  if (start === -1) throw new Error('README: no "### Coming soon" section');
+  const rest = readme.slice(start + 1).search(/\n#{2,3} /);
+  return readme.slice(start, rest === -1 ? undefined : start + 1 + rest);
 })();
 /** The bold lead of each bullet in the README's Coming soon section. */
 const readmeItems = [...comingSoon.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => m[1]!.replace(/`/g, '').replace(/[:,]$/, '').trim());

@@ -665,7 +665,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   on the target, `over`, besides sliding. The sidebar tree uses React's `ring-1 ring-dg-accent`, painted on `isOver`
   in React as well. The group chips use `ring-2 ring-dg-accent`, which React doesn't have, because React marks
   nothing on a chip except by sliding. That ring is the one class difference `markupParity.test.ts` allows
-  (`features/grouping`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
+  (`features/grouping/GroupPanel.tsx`, whose chip is `GroupChip.svelte`). The drop result and the announcements are React's (`e2e/grouping.spec.ts`).
 
 - **D52 — Phase 7: views wait for their stored list before saving, also when `storage` comes after mount** *(Phase 7
   audit, 2026-12-25)*: React's `useViews` starts `loaded` as `useRef(!storage)`. A grid mounted without storage and
@@ -675,6 +675,17 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   difference stays. The config's `hydrated` flag, which has no such cost, now matches React: it is fixed at its first
   read (React's `useState(!storage)`), so storage added later loads without reporting "not hydrated"
   (`useGridConfig.test.ts` 'storage added after mount loads, and hydrated stays true…').
+
+- **D53 — Phase 8: the README has react-gridwise's structure, with this repo's own pictures** *(Phase 8, user,
+  2026-12-25)*: the README (also the npm page) has React's and Angular's header block and sections, in their order.
+  The Svelte-only parts stay, as subsections of the closest section: "Coming soon" under Features (the tests that tie
+  it to the unfinished list now read it there), and "From React to Svelte", "Known limits" and "Other GridWise
+  packages" under Documentation, as Vue's README keeps its "Coming from `@gridwise/react`". The pictures are
+  screenshots of this repo's docs site (`scripts/readme-assets.mjs`, in Playwright's Docker image), never React's.
+  React's hero and tour are animated GIFs; these are stills, because a recorder isn't part of the toolchain here.
+  Every Svelte block in the README is type-checked against the packed package by `test:pack` (`readme-example`
+  blocks also prerender; the Svelte Query block, which needs a client above it, is `readme-check`, type-checked
+  only), and `readme.test.ts` pins the sections, the header block and the pictures.
 
 ## Phase 1 spike results (2026-12-22)
 

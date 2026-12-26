@@ -7,6 +7,7 @@
   import { useGridUi } from '../GridContext';
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
   import { useDndDescribedBy } from '../../features/dnd/dndAccessibility';
+  import { useDropKeys } from '../../features/dnd/dropKeys';
   import { isSystemColumn } from '../../core/columns';
   import SortIndicator from '../../features/sort/SortIndicator.svelte';
   import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
@@ -109,19 +110,15 @@
       menuOpen = true;
     }
   };
-  // React's header handler runs before dnd-kit's document listener, so Enter on a lifted column both sorts it and drops
-  // it (the activator ignores keys mid-drag; Enter is an end key). dnd-kit/dom listens on the document in the capture
-  // phase and prevents the key, so the sort happens in a window capture listener, which runs first (Phase 7 audit M1).
-  const sortOnDrop = (el: HTMLElement) => {
-    const win = el.ownerDocument.defaultView;
-    if (!win) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target !== el || e.key !== 'Enter' || !isDragging || !canSort) return;
+  // Enter on a lifted column sorts it before dnd-kit drops it, as React's handler does (the activator ignores keys
+  // mid-drag; Enter is an end key). dnd-kit/dom prevents the key in a document capture listener, so the sort runs from
+  // the drag context's window capture listener, which comes first (`dropKeys.ts`, Phase 7 audit M1).
+  const registerDropKeys = useDropKeys();
+  const sortOnDrop = (el: HTMLElement) =>
+    registerDropKeys(el, (e) => {
+      if (e.key !== 'Enter' || !isDragging || !canSort) return;
       column.toggleSorting(undefined, e.shiftKey);
-    };
-    win.addEventListener('keydown', onKey, true);
-    return () => win.removeEventListener('keydown', onKey, true);
-  };
+    });
   const oncontextmenu = (e: MouseEvent) => {
     if (isSystem) return;
     e.preventDefault();

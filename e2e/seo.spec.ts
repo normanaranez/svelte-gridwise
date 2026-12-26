@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startDocsServer } from '../apps/docs/scripts/server.mjs';
 
 // GitHub Pages serves deep links through 404.html (HTTP 404, never indexed), so the
 // build writes one HTML file per route with its own head. `vite preview` answers any
@@ -53,4 +54,28 @@ test('a link to a route’s .html file opens the route', async ({ page }) => {
   await page.goto('/features/sorting.html');
   await expect(page).toHaveURL(/\/features\/sorting$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sorting' })).toBeVisible();
+});
+
+test('the .html rewrite keeps the query and the hash', async ({ page }) => {
+  await page.goto('/features/sorting.html?q=1#x');
+  await expect(page).toHaveURL(/\/features\/sorting\?q=1#x$/);
+  expect(new URL(page.url()).pathname).toBe('/features/sorting');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sorting' })).toBeVisible();
+});
+
+test('the .html rewrite works under the GitHub Pages base path', async ({ page }) => {
+  // The public build (built by the webServer command into build-public with DOCS_BASE=/svelte-gridwise, as site.spec).
+  const server = await startDocsServer({ root: 'build-public', port: 0, base: '/svelte-gridwise' });
+  try {
+    await page.goto(`${server.url}/features/sorting.html?q=1#x`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Sorting' })).toBeVisible();
+    const url = new URL(page.url());
+    expect(url.pathname + url.search + url.hash).toBe('/svelte-gridwise/features/sorting?q=1#x');
+    await page.goto(`${server.url}/index.html`);
+    await expect(page).toHaveTitle('GridWise — the fast, flexible Svelte data grid');
+    // React's rewrite drops `/index.html` whole, so the home page ends without a slash (GitHub Pages redirects a reload).
+    expect(new URL(page.url()).pathname).toBe('/svelte-gridwise');
+  } finally {
+    await server.close();
+  }
 });

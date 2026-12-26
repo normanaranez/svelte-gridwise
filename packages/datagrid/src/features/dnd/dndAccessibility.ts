@@ -23,15 +23,19 @@ export interface DndAnnouncerOptions {
   announce: (text: string) => void;
 }
 
+const EVENTS: DndEvent[] = ['dragstart', 'dragmove', 'dragover', 'dragend'];
+
 export class DndAnnouncer extends Plugin<DragDropManager, DndAnnouncerOptions> {
   #off: (() => void)[];
 
+  // dnd-kit hands a registered plugin new options by assigning `options`, so each event reads the live ones.
   constructor(manager: DragDropManager, options?: DndAnnouncerOptions) {
     super(manager, options);
-    this.#off = Object.entries(options?.announcements ?? {}).map(([name, get]) =>
+    this.#off = EVENTS.map((name) =>
       manager.monitor.addEventListener(name as 'dragstart', (event: unknown) => {
-        const text = (get as (e: unknown, manager: DragDropManager) => string | undefined)(event, manager);
-        if (text) options?.announce(text);
+        const get = this.options?.announcements[name] as ((e: unknown, manager: DragDropManager) => string | undefined) | undefined;
+        const text = get?.(event, manager);
+        if (text) this.options?.announce(text);
       }),
     );
   }
