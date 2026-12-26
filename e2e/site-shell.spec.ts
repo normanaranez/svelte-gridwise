@@ -33,10 +33,10 @@ test.describe('site shell', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The fast, flexible Svelte data grid');
   });
 
-  test('the sitemap lists all 46 pages, Hotkeys included, and no spike', async ({ request }) => {
+  test('the sitemap lists all 47 pages, Hotkeys included, and no spike', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);
-    expect(locs).toHaveLength(46);
+    expect(locs).toHaveLength(47);
     expect(locs.filter((l) => l.endsWith('/hotkeys'))).toHaveLength(1);
     expect(locs.filter((l) => l.includes('/spikes'))).toEqual([]);
   });

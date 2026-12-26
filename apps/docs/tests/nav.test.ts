@@ -1,4 +1,4 @@
-// The site keeps React's navigation exactly: the same 46 pages, slugs, titles, sections and order (React
+// The site keeps React's navigation exactly: the same 47 pages, slugs, titles, sections and order (React
 // apps/docs/src/nav.ts at aed373c). The list is written out so a change on either side is a visible diff.
 import { nav, pageBySlug, pages, pageTitle } from '../src/nav';
 

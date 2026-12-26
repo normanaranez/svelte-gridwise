@@ -31,7 +31,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | Source files | 108 | §8 |
 | Test files (816 tests) + 2 helpers | 56 | §9 |
 | E2E specs (103 tests) + helpers | 26 | §10 |
-| Docs pages | 46 | §11 |
+| Docs pages | 47 | §11 |
 | Examples + support files | 62 + 3 (+ 3 Svelte-only component files) | §12 |
 | Docs shell, scripts and brand files, site items | 50 + 8 | §13 |
 
@@ -917,13 +917,13 @@ Run against the Svelte docs site in `mcr.microsoft.com/playwright:v1.65.2-noble`
 
 ---
 
-## 11. Docs pages (46 pages)
+## 11. Docs pages (47 pages)
 
 Same slugs, titles, navigation order, headings and depth. Targets are SvelteKit routes (D3); structure, statuses and
 tests in D44. Ticked = the page exists, its status in `apps/docs/src/featureStatus.ts` is `ready`, and
 `e2e/site.spec.ts` loads it from the public build under `/svelte-gridwise` (200, no console or page errors, every
 internal link resolves, axe in light and dark; the first ten again at 390px). `apps/docs/tests/nav.test.ts` pins the
-46 slugs, titles, sections and order. Unfinished parts of ready pages sit in `<Soon>` callouts (the
+47 slugs, titles, sections and order. Unfinished parts of ready pages sit in `<Soon>` callouts (the
 `featureStatus` test scans every ready page for unfinished names outside one).
 
 | Slug | Title | React file | Svelte target | Examples | PropsTables | Status |
