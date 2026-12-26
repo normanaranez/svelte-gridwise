@@ -4,8 +4,16 @@
 -->
 <script lang="ts" module>
   import type { GridColumnMeta } from '../../types';
-  import type { ColumnFilterValue } from '../filter/filterFns';
-  import { toDayKey, toText } from '../filter/filterFns';
+  import {
+    formatValue,
+    getCopyValue,
+    isServerNode,
+    toDayKey,
+    toText,
+    toTsv,
+    writeClipboard,
+    type ColumnFilterValue,
+  } from '@gridwise/core';
   import { getFilterType } from '../filter/ColumnFilter.svelte';
 
   export interface CellMenuTarget {
@@ -34,10 +42,6 @@
   import { useGridUi } from '../../components/GridContext';
   import Menu from '../../components/Menu/Menu.svelte';
   import type { MenuEntry } from '../../components/Menu/menu';
-  import { formatValue } from '../../core/format';
-  import { isServerNode } from '../grouping/serverGroups';
-  import { getCopyValue } from '../export/buildExportTable';
-  import { toTsv, writeClipboard } from '../range/clipboard';
 
   let { target, onClose }: { target: CellMenuTarget | null; onClose: () => void } = $props();
 

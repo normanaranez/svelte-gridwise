@@ -9,10 +9,9 @@
   import { useGridUi } from '../../components/GridContext';
   import Icon from '../../components/Icon.svelte';
   import Checkbox from '../selection/Checkbox.svelte';
-  import { formatValue } from '../../core/format';
+  import { formatValue, isServerNode } from '@gridwise/core';
   import { SELECT_COLUMN_ID, isBlankGroupValue } from '../../core/columns';
   import { getAggregatedValue, leafRowsOf } from './useRowGrouping';
-  import { isServerNode } from './serverGroups';
   import { toggleGroupRow } from './toggleGroup';
 
   let { row, columns, first }: { row: GridRow<RowData>; columns: GridColumn<RowData>[]; first: string | undefined } = $props();

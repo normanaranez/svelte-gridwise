@@ -1,51 +1,25 @@
 /**
- * Saved views state (React's `useViews`). The pure operations live in `views.ts`, which copied modules import (D22);
- * this file adds the stateful part and re-exports them, so callers import one module.
+ * Saved views state (React's `useViews`). The pure operations live in `@gridwise/core` and, for `isViewModified`,
+ * in `views.ts`; this file adds the stateful part.
  */
 import { untrack } from 'svelte';
 import type { GridConfig, GridConfigInput, GridView, ViewsState } from '../../types';
 import type { StorageAdapter } from '../../types';
-import { parseConfig } from './config';
 import { handler, read, type MaybeGetter } from '../../core/getter';
 import {
   addView,
   deleteView,
   duplicateView,
-  isViewModified,
+  parseViews,
   renameView,
   saveView,
+  serializeViews,
   setDefaultView,
-} from './views';
+  VIEWS_KEY,
+} from '@gridwise/core';
+import { isViewModified } from './views';
 
 export * from './views';
-
-export const VIEWS_KEY = 'views';
-
-/** Only user views and the active/default ids are stored; built-ins come from props. */
-function serializeViews(state: ViewsState): string {
-  return JSON.stringify({
-    views: state.views.filter((v) => !v.readOnly),
-    activeViewId: state.activeViewId,
-    defaultViewId: state.defaultViewId,
-  });
-}
-
-function parseViews(json: string | null): Partial<ViewsState> {
-  const raw = json ? parseConfig(json) : null;
-  if (typeof raw !== 'object' || raw === null) return {};
-  const r = raw as Record<string, unknown>;
-  const views = Array.isArray(r.views)
-    ? r.views.filter(
-        (v): v is GridView =>
-          typeof v === 'object' && v !== null && typeof (v as GridView).id === 'string' && typeof (v as GridView).name === 'string',
-      )
-    : [];
-  return {
-    views,
-    activeViewId: typeof r.activeViewId === 'string' ? r.activeViewId : null,
-    defaultViewId: typeof r.defaultViewId === 'string' ? r.defaultViewId : null,
-  };
-}
 
 export interface ViewsApi {
   readonly state: ViewsState;

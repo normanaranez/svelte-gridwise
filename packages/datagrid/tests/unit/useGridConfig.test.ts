@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '../renderHook.svelte';
 import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig.svelte';
 import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
-import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
+import { memoryStorageAdapter } from '@gridwise/core';
 import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src';
 import { groupedLeafOrder, makeDefaults } from '../fixtures';
 

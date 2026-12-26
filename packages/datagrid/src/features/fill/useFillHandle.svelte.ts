@@ -6,7 +6,7 @@ import { untrack } from 'svelte';
 import type { RowData, SvelteTable } from '@tanstack/svelte-table';
 import type { GridFeatures } from '../../core/features';
 import type { EditingInternal } from '../editing/useCellEditing.svelte';
-import { fillTarget, type FillBounds } from './planFill';
+import { fillTarget, type FillBounds } from '@gridwise/core';
 
 export interface FillUi {
   /** The cell that shows the handle, or null (fill off, nothing focused, or editing). */

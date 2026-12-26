@@ -15,8 +15,7 @@
   import GroupRow from '../../features/grouping/GroupRow.svelte';
   import GroupStatusRow from '../../features/grouping/GroupStatusRow.svelte';
   import DetailRow from '../../features/detail/DetailRow.svelte';
-  import { isNearEnd } from '../../features/infinite/useInfiniteRows.svelte';
-  import { isServerNode } from '../../features/grouping/serverGroups';
+  import { isNearEnd, isServerNode } from '@gridwise/core';
 
   let { threshold }: { threshold: number } = $props();
 

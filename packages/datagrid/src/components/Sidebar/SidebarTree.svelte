@@ -3,7 +3,7 @@
   the header). A search shows matching columns (and their groups) and turns dragging off.
 -->
 <script lang="ts" module>
-  import type { ColumnNode } from '../../core/columnTree';
+  import type { ColumnNode } from '@gridwise/core';
 
   export function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): ColumnNode[] {
     return nodes.flatMap((n) => {

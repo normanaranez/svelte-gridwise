@@ -6,11 +6,15 @@ import { untrack } from 'svelte';
 import { renderComponent, type RowData } from '@tanstack/svelte-table';
 import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
-import { aggregate } from '../grouping/aggregations';
-import type { GridLocale } from '../i18n/locales/en';
+import {
+  aggregate,
+  leafDescendantsOf,
+  SET_LEAF_READER,
+  TREE_COLUMN_ID,
+  type GridLocale,
+  type TreeModel,
+} from '@gridwise/core';
 import TreeCell from './TreeCell.svelte';
-import { leafDescendantsOf, TREE_COLUMN_ID, type TreeModel } from './treeData';
-import { SET_LEAF_READER } from '../editing/overlay';
 
 /** Mutable holder so column accessors always read the latest tree. */
 export interface TreeRef<TData> {

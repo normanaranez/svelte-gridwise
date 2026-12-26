@@ -68,7 +68,7 @@ describe('package manifest', () => {
         '@tanstack/svelte-virtual',
         '@tanstack/svelte-pacer',
         '@tanstack/svelte-hotkeys',
-        'write-excel-file',
+        '@gridwise/core',
       ]),
     );
     const react = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }).filter((d) => /react|vue/.test(d));

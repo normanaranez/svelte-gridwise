@@ -4,7 +4,7 @@
   import type { GridColumn, GridRow } from '../../types';
   import { useGridUi } from '../GridContext';
   import Cell from './Cell.svelte';
-  import { cellBgColor } from '../../core/format';
+  import { cellBgColor } from '@gridwise/core';
   import type { EditingInternal } from '../../features/editing/useCellEditing.svelte';
 
   let { row, columns }: { row: GridRow<RowData>; columns: GridColumn<RowData>[] } = $props();

@@ -7,7 +7,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src';
 import type { EditingInternal } from '../../src/features/editing/useCellEditing.svelte';
-import { createEditHistory } from '../../src/features/editing/editHistory';
+import { createEditHistory } from '@gridwise/core';
 import { createDataGrid } from '../../src/core/useDataGrid.svelte';
 import { act, renderHook } from '../renderHook.svelte';
 import SpinEditor, { seen } from './fixtures/SpinEditor.svelte';

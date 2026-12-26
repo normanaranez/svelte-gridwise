@@ -7,7 +7,7 @@
   import { closestCenter } from '@dnd-kit/collision';
   import type { PinSide } from '../../types';
   import { useGridUi } from '../GridContext';
-  import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+  import { getLeafIds, type ColumnNode } from '@gridwise/core';
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
   import { useDndDescribedBy } from '../../features/dnd/dndAccessibility';
   import Icon from '../Icon.svelte';

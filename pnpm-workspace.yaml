@@ -7,6 +7,7 @@ allowBuilds:
   esbuild: true
 # The adapters ship agent `skills`; installing them is opt-in (pnpm 12 asks otherwise). Read them in node_modules.
 minimumReleaseAgeExclude:
+  - '@gridwise/core'
   - '@oxlint/binding-android-arm-eabi@1.99.0'
   - '@oxlint/binding-android-arm64@1.99.0'
   - '@oxlint/binding-darwin-arm64@1.99.0'

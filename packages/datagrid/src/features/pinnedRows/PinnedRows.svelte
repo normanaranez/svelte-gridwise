@@ -8,7 +8,7 @@
   import { createTable, FlexRender, tableFeatures, type ColumnDef, type RowData } from '@tanstack/svelte-table';
   import type { GridColumn } from '../../types';
   import { useGridUi } from '../../components/GridContext';
-  import { formatValue } from '../../core/format';
+  import { formatValue } from '@gridwise/core';
   import { isSystemColumn } from '../../core/columns';
   import { rawArray } from '../../core/raw';
 

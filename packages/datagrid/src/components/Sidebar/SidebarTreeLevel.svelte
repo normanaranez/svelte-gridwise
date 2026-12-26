@@ -1,6 +1,6 @@
 <!-- One level of the sidebar tree (React's `TreeLevel` in `SidebarTree.tsx`); its items are one sortable group. -->
 <script lang="ts">
-  import type { ColumnNode } from '../../core/columnTree';
+  import type { ColumnNode } from '@gridwise/core';
   import SidebarTreeItem from './SidebarTreeItem.svelte';
 
   let { nodes, parentId, dragDisabled }: { nodes: ColumnNode[]; parentId: string | null; dragDisabled: boolean } = $props();

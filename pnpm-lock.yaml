@@ -328,6 +328,9 @@ importers:
       '@dnd-kit/svelte':
         specifier: 0.5.4
         version: 0.5.4(svelte@5.63.0)
+      '@gridwise/core':
+        specifier: ^0.1.1
+        version: 0.1.1(bare-buffer@3.7.4)
       '@tanstack/svelte-hotkeys':
         specifier: ^1.1.0
         version: 1.1.0(svelte@5.63.0)
@@ -343,9 +346,6 @@ importers:
       esm-env:
         specifier: ^1.2.2
         version: 1.2.2
-      write-excel-file:
-        specifier: ^4.1.21
-        version: 4.1.21(bare-buffer@3.7.4)
     devDependencies:
       '@size-limit/file':
         specifier: ^14.3.0
@@ -705,6 +705,9 @@ packages:
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
+
+  '@gridwise/core@0.1.1':
+    resolution: {integrity: sha512-wJnrKvI13XFTifIjpTVCO5K6zJjf1tdPdEqZyocXX6YkcDJ7EOmX4nEwniIWGBmV71ShbsWf1HaQdwmGr4qwuw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
@@ -2847,6 +2850,14 @@ snapshots:
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
+
+  '@gridwise/core@0.1.1(bare-buffer@3.7.4)':
+    dependencies:
+      write-excel-file: 4.1.21(bare-buffer@3.7.4)
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - react-native-b4a
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 

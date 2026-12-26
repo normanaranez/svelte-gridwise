@@ -1,7 +1,7 @@
 import { act, renderHook } from '../renderHook.svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { createDataGrid, type UseDataGridOptions } from '../../src/core/useDataGrid.svelte';
-import { OVERLAY_ACCESSOR } from '../../src/features/editing/overlay';
+import { OVERLAY_ACCESSOR } from '@gridwise/core';
 import type { EditingInternal } from '../../src/features/editing/useCellEditing.svelte';
 import type { CellEditParams, GridColumnDef } from '../../src/types';
 

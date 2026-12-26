@@ -2,7 +2,7 @@
      rerender: Testing Library's rerender can re-run effects and hide a non-reactive context (CLAUDE.md). -->
 <script lang="ts">
   import { DataGrid, DataGridThemeProvider, materialTheme, type ColorMode } from '../../../src';
-  import type { ThemeInput } from '../../../src/theme/tokens';
+  import type { ThemeInput } from '@gridwise/core';
   import { flatColumns, makePeople } from '../../fixtures';
 
   let colorMode = $state<ColorMode>('light');

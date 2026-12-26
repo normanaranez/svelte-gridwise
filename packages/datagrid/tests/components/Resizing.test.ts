@@ -5,7 +5,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
-import { defaultTheme } from '../../src/theme/presets/default';
+import { defaultTheme } from '@gridwise/core';
 
 interface Item {
   id: string;

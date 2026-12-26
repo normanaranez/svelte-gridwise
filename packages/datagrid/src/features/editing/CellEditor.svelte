@@ -8,7 +8,7 @@
   import type { EditMove, GridColumnMeta, GridRow } from '../../types';
   import { useGridUi } from '../../components/GridContext';
   import type { EditingInternal } from './useCellEditing.svelte';
-  import type { EditorKind } from './parse';
+  import type { EditorKind } from './editorKind';
 
   let {
     row,

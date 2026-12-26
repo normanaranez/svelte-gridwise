@@ -19,7 +19,7 @@
   import NumberFilter from './filters/NumberFilter.svelte';
   import DateFilter from './filters/DateFilter.svelte';
   import SetFilter from './filters/SetFilter.svelte';
-  import { isColumnFilterValue, type ColumnFilterValue } from './filterFns';
+  import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
   import { stableStringify } from '../persistence/config';
 
   let { column }: { column: GridColumn<RowData> } = $props();

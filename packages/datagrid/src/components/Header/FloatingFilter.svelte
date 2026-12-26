@@ -3,7 +3,7 @@
   file of its own because each keeps its own typed text.
 -->
 <script lang="ts" module>
-  import type { ColumnFilterValue } from '../../features/filter/filterFns';
+  import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 
   function toText(v: ColumnFilterValue | undefined): string {
     if (!v) return '';
@@ -21,7 +21,6 @@
   import type { GridColumn } from '../../types';
   import { useGridUi } from '../GridContext';
   import { getFilterType } from '../../features/filter/ColumnFilter.svelte';
-  import { isColumnFilterValue } from '../../features/filter/filterFns';
   import { isSystemColumn } from '../../core/columns';
   import Icon from '../Icon.svelte';
 
