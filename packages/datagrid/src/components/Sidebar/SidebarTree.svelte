@@ -17,12 +17,13 @@
   import { useGridUi } from '../GridContext';
   import HeaderDndContext from '../../features/dnd/HeaderDndContext.svelte';
   import SidebarTreeLevel from './SidebarTreeLevel.svelte';
+  import { toSearchText } from '@gridwise/core';
 
   let { search }: { search: string } = $props();
 
   const ui = useGridUi();
-  const q = $derived(search.trim().toLowerCase());
-  const nodes = $derived(q ? filterTree(ui.grid.columnTree, (id) => ui.grid.getLabel(id).toLowerCase().includes(q)) : ui.grid.columnTree);
+  const q = $derived(toSearchText(search.trim()));
+  const nodes = $derived(q ? filterTree(ui.grid.columnTree, (id) => toSearchText(ui.grid.getLabel(id)).includes(q)) : ui.grid.columnTree);
 </script>
 
 <HeaderDndContext axis="vertical" onMove={(a, o) => ui.grid.actions.moveColumn(a, o)} getLabel={ui.grid.getLabel}>

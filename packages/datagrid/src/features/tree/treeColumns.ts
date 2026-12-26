@@ -13,6 +13,7 @@ import {
   TREE_COLUMN_ID,
   type GridLocale,
   type TreeModel,
+  exportOnly,
 } from '@gridwise/core';
 import TreeCell from './TreeCell.svelte';
 
@@ -92,9 +93,10 @@ export function createTreeColumn<TData extends RowData>(
     meta: {
       label: header,
       filterType: 'text',
-      // Exports show the hierarchy with indentation.
-      exportValue: (value: unknown, row: unknown) =>
-        `${'    '.repeat(tree.current?.depth.get(row as TData) ?? 0)}${String(value ?? '')}`,
+      // Exports show the hierarchy with indentation; copied names have none.
+      exportValue: exportOnly(
+        (value: unknown, row: unknown) => `${'    '.repeat(tree.current?.depth.get(row as TData) ?? 0)}${String(value ?? '')}`,
+      ),
     },
   };
   return shape as unknown as GridColumnDef<TData>;
