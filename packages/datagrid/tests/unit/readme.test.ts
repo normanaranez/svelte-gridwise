@@ -257,10 +257,19 @@ describe('1.0.0 (Phase 9, D55)', () => {
   });
 
   it('releases 1.0.0 with a major changeset that says nothing breaks from 0.3.2', () => {
-    const changeset = read('.changeset/release-1-0-0.md');
-    expect(changeset).toMatch(/^---\n'@gridwise\/svelte': major\n---\n/);
-    expect(changeset).toContain('No breaking changes from 0.3.2');
-    expect(changeset).toContain('@deprecated');
+    // The Version Packages PR consumes the changeset into the CHANGELOG, so check whichever holds it.
+    const pending = '.changeset/release-1-0-0.md';
+    const isPending = existsSync(new URL(`../../../../${pending}`, import.meta.url));
+    const entry = isPending
+      ? read(pending)
+      : read('packages/datagrid/CHANGELOG.md').split(/^## /m).find((s) => s.startsWith('1.0.0\n'));
+    if (isPending) {
+      expect(entry).toMatch(/^---\n'@gridwise\/svelte': major\n---\n/);
+    } else {
+      expect(entry).toContain('### Major Changes');
+    }
+    expect(entry).toContain('No breaking changes from 0.3.2');
+    expect(entry).toContain('@deprecated');
   });
 
   it('drops the 0.x wording from the contributor and security docs', () => {
