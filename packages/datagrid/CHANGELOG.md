@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.0.1
+
+### Patch Changes
+
+- [#42](https://github.com/normanaranez/svelte-gridwise/pull/42) [`6ea03e1`](https://github.com/normanaranez/svelte-gridwise/commit/6ea03e144536f0de2746a4e1a3b74c9a939b0838) Thanks [@normanaranez](https://github.com/normanaranez)! - The framework-independent logic now comes from `@gridwise/core`, a new dependency. The public API and behaviour are unchanged.
+
 ## 1.0.0
 
 ### Major Changes

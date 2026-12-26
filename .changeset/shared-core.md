@@ -1,5 +1,0 @@
----
-'@gridwise/svelte': patch
----
-
-The framework-independent logic now comes from `@gridwise/core`, a new dependency. The public API and behaviour are unchanged.
