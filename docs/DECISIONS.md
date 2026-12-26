@@ -805,3 +805,9 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **A header that is the app's own component can't be renamed** unless `meta.renamable` is `true`, because the title replaces its content.
 - **`RenameInput.svelte` takes focus after `tick()`**: the closing menu gives focus back to its button first, which would blur the text box and end the rename.
 - **The size limit for all features moved from 154 kB to 156 kB** (measured 154.37 kB, rounded up, plus 1 kB).
+
+## Dates, copying and accents (user, 2026-12-26)
+
+- **The logic is in `@gridwise/core` 0.3.0** (its D16–D19): local dates in copies, CSV and Excel; copying follows `meta.exportValue`; `min` and `max` of dates.
+- **The three searches ignore accents** (quick search, set filter list, column list) through core's `toSearchText`. Column text filters still tell accents apart, because servers copy their semantics.
+- **The tree column's `exportValue` is marked `exportOnly`**, so a copied name doesn't get the indentation that exports have.

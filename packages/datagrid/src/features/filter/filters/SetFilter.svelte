@@ -1,6 +1,6 @@
 <script lang="ts">
   import { useGridUi } from '../../../components/GridContext';
-  import type { SetFilterValue } from '@gridwise/core';
+  import { toSearchText, type SetFilterValue } from '@gridwise/core';
   import { inputClass, type FilterEditorProps } from './shared.svelte';
 
   let {
@@ -44,8 +44,8 @@
   const all = $derived(Array.isArray(options) ? options : loaded);
   const loading = $derived(!Array.isArray(options) && loadedFor !== options);
   const shown = $derived.by(() => {
-    const q = search.trim().toLowerCase();
-    return q ? all.filter((v) => v.toLowerCase().includes(q)) : all;
+    const q = toSearchText(search.trim());
+    return q ? all.filter((v) => toSearchText(v).includes(q)) : all;
   });
   // No filter value means everything is selected.
   const selected = $derived(new Set(value?.values ?? all));

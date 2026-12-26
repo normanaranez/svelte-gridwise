@@ -98,7 +98,7 @@
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/state": "0.5.4",
     "@dnd-kit/svelte": "0.5.4",
-    "@gridwise/core": "^0.2.0",
+    "@gridwise/core": "^0.3.0",
     "@tanstack/svelte-hotkeys": "^1.1.0",
     "@tanstack/svelte-pacer": "^0.2.0",
     "@tanstack/svelte-table": "^9.3.5",
