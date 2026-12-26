@@ -14,7 +14,7 @@ body:
         1. Open the repro template on StackBlitz: https://stackblitz.com/github/normanaranez/svelte-gridwise/tree/master/examples/repro-template
            (or copy [`examples/repro-template`](https://github.com/normanaranez/svelte-gridwise/tree/master/examples/repro-template) locally).
         2. In its `package.json`, replace `"workspace:*"` for `@gridwise/svelte` with the version you use
-           (e.g. `"^0.3.0"`): `workspace:` only resolves inside this monorepo, so the install fails until you do.
+           (e.g. `"^1.0.0"`): `workspace:` only resolves inside this monorepo, so the install fails until you do.
         3. Change `src/App.svelte` until it shows the bug, keeping only what's needed.
         4. Fork/save it and paste the link below.
 
@@ -25,7 +25,7 @@ body:
     attributes:
       label: "@gridwise/svelte version"
       description: Run `npm ls @gridwise/svelte` (or `pnpm why`).
-      placeholder: "0.3.1"
+      placeholder: "1.0.0"
     validations:
       required: true
   - type: input

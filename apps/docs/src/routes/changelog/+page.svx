@@ -8,6 +8,6 @@
 
 Releases are made with [Changesets](https://github.com/changesets/changesets). The full history is in `packages/datagrid/CHANGELOG.md` and on the [GitHub releases page](https://github.com/normanaranez/svelte-gridwise/releases).
 
-`@gridwise/svelte` is on 0.x: until 1.0.0, a minor release may change the API, and a patch release only fixes bugs. See <a href={href('versioning')}>Versioning &amp; Upgrading</a> for what to check when you upgrade.
+Since 1.0, minor releases only add features and patch releases only fix bugs. See <a href={href('versioning')}>Versioning &amp; Upgrading</a> for what to check when you upgrade.
 
 <PackageChangelog />

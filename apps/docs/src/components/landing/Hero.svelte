@@ -10,7 +10,7 @@
   <div class="ov-container flex flex-col items-center text-center">
     <a href={href('changelog')} class="ov-pill-badge transition-colors hover:border-gw-blue-500">
       <span class="ov-new">New</span>
-      0.1.0: the first Svelte release
+      1.0 is stable: every feature of the React grid
       <span aria-hidden="true" class="text-link">→</span>
     </a>
     <h1 id="hero-title" class="ov-title mt-6 max-w-4xl">The fast, flexible <span class="gw-gradient-text">Svelte data grid</span></h1>

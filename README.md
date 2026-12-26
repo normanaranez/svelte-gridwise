@@ -34,9 +34,9 @@ It is the Svelte member of the GridWise family, next to
 [Theming](https://normanaranez.github.io/svelte-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/svelte-gridwise/playground)
 
-> **Status:** every feature of `@gridwise/react` is implemented and tested, as the
-> [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) shows. Until
-> 1.0.0, a minor release may change the API. See [Versioning & Upgrading](https://normanaranez.github.io/svelte-gridwise/versioning), which also lists what
+> **Status:** stable. Follows semantic versioning: only a major release breaks the API. Every feature of `@gridwise/react` is
+> implemented and tested, as the [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md)
+> shows. See [Versioning & Upgrading](https://normanaranez.github.io/svelte-gridwise/versioning), which also lists what
 > still differs from React, and the [changelog](https://normanaranez.github.io/svelte-gridwise/changelog).
 
 <picture>
