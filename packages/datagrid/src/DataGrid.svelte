@@ -19,19 +19,6 @@
     const hit = target.closest(INTERACTIVE);
     return !hit || !grid.contains(hit);
   }
-
-  /**
-   * The whole pixels a scroll element's content can fill without overflowing (React's `innerWidth`). `clientWidth`
-   * rounds, sometimes up: at 150% display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858,
-   * and columns fitted to that showed a horizontal scrollbar. A block child's width is the unrounded inner width.
-   */
-  function innerWidth(el: HTMLElement): number {
-    const probe = el.appendChild(document.createElement('div'));
-    const width = probe.getBoundingClientRect().width;
-    probe.remove();
-    // No box means no layout (jsdom): fall back to the rounded width.
-    return width > 0 ? Math.floor(width) : el.clientWidth;
-  }
 </script>
 
 <script lang="ts" generics="TData extends RowData">
@@ -42,7 +29,30 @@
   import type { ViewsApi } from './features/persistence/views.svelte';
   import { createDataGrid } from './core/useDataGrid.svelte';
   import { isSystemColumn } from './core/columns';
-  import { fitWidths } from './core/columnTree';
+  import {
+    buildExportHeaderRows,
+    countVisible,
+    defaultTheme,
+    exportCsv,
+    fitWidths,
+    formatValue,
+    getCopyValue,
+    getExportValue,
+    groupInsertIndex,
+    innerWidth,
+    isServerNode,
+    mergeBounds,
+    rangeToMatrix,
+    resolveHotkeys,
+    resolveSidebarTabs,
+    resolveTheme,
+    themeToCssVars,
+    toTsv,
+    TREE_COLUMN_ID,
+    writeClipboard,
+    type ExportTable,
+    type NavigationKey,
+  } from '@gridwise/core';
   import { setGridUi, type ElementRef, type GridUiContextValue, type MutableElementRef } from './components/GridContext';
   import type { ColumnLayout } from './components/layout';
   import Header from './components/Header/Header.svelte';
@@ -55,39 +65,26 @@
   import ShortcutsDialog from './components/Overlay/ShortcutsDialog.svelte';
   import { createSelectionColumn } from './features/selection/SelectionColumn';
   import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail } from './features/detail/useMasterDetail';
-  import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
-  import { toTsv, writeClipboard } from './features/range/clipboard';
-  import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
-  import { exportCsv } from './features/export/exportCsv';
-  import type { ExportTable } from './features/export/exportModel';
-  import { isServerNode } from './features/grouping/serverGroups';
   import FilterChips from './features/filter/FilterChips.svelte';
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
   import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.svelte';
   import FooterTotals from './features/grouping/FooterTotals.svelte';
-  import { groupInsertIndex } from './features/grouping/groupInsertIndex';
   import type { DropRect } from './features/dnd/columnDrag';
-  import { countVisible } from './features/tree/treeData';
   import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
   import { useStickyStacks } from './features/pinnedRows/useStickyStacks.svelte';
   import { useThemeContext } from './theme/ThemeProvider';
-  import { resolveTheme, themeToCssVars } from './theme/tokens';
-  import { defaultTheme } from './theme/presets/default';
   import { parseConfig } from './features/persistence/config';
   import type { EditingInternal } from './features/editing/useCellEditing.svelte';
   import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.svelte';
   import { getFormatForDisplay } from '@tanstack/svelte-hotkeys';
-  import { resolveHotkeys, useGridHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+  import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
   import { useFillHandle } from './features/fill/useFillHandle.svelte';
   import { useRowDrag } from './features/rowDrag/useRowDrag.svelte';
   import PinnedRows from './features/pinnedRows/PinnedRows.svelte';
   import Pager from './features/pagination/Pager.svelte';
   import { createDragColumn } from './features/rowDrag/DragColumn';
   import RowDragPreview from './features/rowDrag/RowDragPreview.svelte';
-  import { formatValue } from './core/format';
   import { toggleGroupRow } from './features/grouping/toggleGroup';
-  import { TREE_COLUMN_ID } from './features/tree/treeData';
-  import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
   import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.svelte';
   import { useWarnOnce } from './core/warnOnce.svelte';
   import { warnComingSoonProps } from './core/comingSoon';
@@ -1096,7 +1093,7 @@
     const fileName = options.fileName ?? 'export';
     const includeHeaders = options.includeHeaders ?? true;
     if (options.format === 'xlsx') {
-      const { exportExcel } = await import('./features/export/exportExcel');
+      const { exportExcel } = await import('@gridwise/core/export-excel');
       await exportExcel(exportTable, fileName, includeHeaders);
     } else {
       exportCsv(exportTable, fileName, includeHeaders);

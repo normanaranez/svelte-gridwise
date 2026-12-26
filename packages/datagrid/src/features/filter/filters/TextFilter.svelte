@@ -1,6 +1,6 @@
 <script lang="ts">
   import { useGridUi } from '../../../components/GridContext';
-  import type { TextFilterOp, TextFilterValue } from '../filterFns';
+  import type { TextFilterOp, TextFilterValue } from '@gridwise/core';
   import Field, { inputClass, resync, type FilterEditorProps } from './shared.svelte';
 
   let { value, onChange, label }: FilterEditorProps<TextFilterValue> = $props();

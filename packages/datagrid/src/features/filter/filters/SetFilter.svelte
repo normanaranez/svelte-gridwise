@@ -1,6 +1,6 @@
 <script lang="ts">
   import { useGridUi } from '../../../components/GridContext';
-  import type { SetFilterValue } from '../filterFns';
+  import type { SetFilterValue } from '@gridwise/core';
   import { inputClass, type FilterEditorProps } from './shared.svelte';
 
   let {

@@ -25,13 +25,15 @@ export type Api = Record<string, { description: string; members: ApiMember[] }>;
 const here = dirname(fileURLToPath(import.meta.url));
 const libSrc = resolve(here, '../../../packages/datagrid/src');
 // React's list; the grid logic lives in a runes module here (useDataGrid.svelte.ts).
+// Shared logic lives in @gridwise/core; its published declarations keep the JSDoc.
+const coreTypes = resolve(here, '../../../packages/datagrid/node_modules/@gridwise/core/dist/types');
 const files = [
-  'types.ts',
-  'theme/tokens.ts',
-  'core/useDataGrid.svelte.ts',
-  'features/i18n/locales/en.ts',
-  'features/filter/filterFns.ts',
-].map((f) => resolve(libSrc, f));
+  resolve(libSrc, 'types.ts'),
+  resolve(coreTypes, 'theme/tokens.d.ts'),
+  resolve(libSrc, 'core/useDataGrid.svelte.ts'),
+  resolve(coreTypes, 'features/i18n/locales/en.d.ts'),
+  resolve(coreTypes, 'features/filter/filterFns.d.ts'),
+];
 
 const print = (node: ts.Node, sf: ts.SourceFile) => node.getText(sf).replace(/\s+/g, ' ');
 

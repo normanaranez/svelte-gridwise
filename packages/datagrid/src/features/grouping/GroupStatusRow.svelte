@@ -6,7 +6,7 @@
   import { untrack } from 'svelte';
   import type { RowData } from '@tanstack/svelte-table';
   import { useGridUi } from '../../components/GridContext';
-  import type { ServerNode } from './serverGroups';
+  import type { ServerNode } from '@gridwise/core';
 
   let { node, index, start }: { node: Extract<ServerNode, { __dgServer: 'more' }>; index: number; start: number } = $props();
 

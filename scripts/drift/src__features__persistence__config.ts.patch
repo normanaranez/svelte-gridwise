@@ -1,0 +1,6 @@
+@@ -1,4 +1,4 @@
+-import { normalizeOrder, type ColumnNode, getLeafIds, flattenTree } from '../../core/columnTree';
++import { flattenTree, getLeafIds, normalizeOrder, type ColumnNode } from '@gridwise/core';
+ import type { AlignmentConfig, Density, FilterItem, GridConfig, SortItem } from '../../types';
+ import { warnOnce } from '../../core/warnOnce';
+ 

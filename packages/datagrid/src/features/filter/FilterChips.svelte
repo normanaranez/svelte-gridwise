@@ -1,7 +1,6 @@
 <!-- React's `FilterChips.tsx`: one chip per active filter with a remove button, plus "Clear all filters". -->
 <script lang="ts" module>
-  import type { ColumnFilterValue } from './filterFns';
-  import type { GridLocale } from '../i18n/locales/en';
+  import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
 
   export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
     switch (v.kind) {
@@ -31,7 +30,6 @@
 <script lang="ts">
   import { useGridUi } from '../../components/GridContext';
   import Icon from '../../components/Icon.svelte';
-  import { isColumnFilterValue } from './filterFns';
 
   const ui = useGridUi();
   const grid = ui.grid;

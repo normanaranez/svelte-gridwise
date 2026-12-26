@@ -6,8 +6,7 @@ import type { RowData } from '@tanstack/svelte-table';
 import type { ContextMenuItem, GridColumn } from '../../types';
 import type { GridUiContextValue } from '../GridContext';
 import type { MenuEntry } from '../Menu/menu';
-import { getLeafIds } from '../../core/columnTree';
-import { TREE_COLUMN_ID } from '../../features/tree/treeData';
+import { getLeafIds, TREE_COLUMN_ID } from '@gridwise/core';
 import { untrack } from 'svelte';
 
 export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TData>, column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {

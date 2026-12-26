@@ -5,13 +5,18 @@
  * Browser-level numbers (mount, scroll FPS) are on the docs' Performance page.
  */
 import { performance } from 'node:perf_hooks';
-import { matchFilter, matchGlobal } from '../src/features/filter/filterFns';
-import { toCsv } from '../src/features/export/exportCsv';
-import { parseTsv, toTsv } from '../src/features/range/clipboard';
-import { buildColumnTree, moveColumn } from '../src/core/columnTree';
+import {
+  aggregations,
+  buildColumnTree,
+  matchFilter,
+  matchGlobal,
+  moveColumn,
+  parseTsv,
+  toCsv,
+  toTsv,
+  type ExportTable,
+} from '@gridwise/core';
 import { createDefaultConfig, sanitizeConfig, type ConfigDefaults } from '../src/features/persistence/config';
-import { aggregations } from '../src/features/grouping/aggregations';
-import type { ExportTable } from '../src/features/export/exportModel';
 import { makePeople } from '../tests/fixtures';
 
 interface Case {

@@ -49,37 +49,42 @@ import {
   type ColumnInfo,
 } from './columns';
 import {
+  countSelected,
+  createOverlayStore,
   getLeafIds,
   getPinSide,
   getRootId,
   indexTree,
+  isFilterEmpty,
+  isServerGroupOpen,
+  isServerNode,
+  mergeBounds,
+  mergeLocale,
   moveColumn as moveColumnInTree,
   orderTree,
   pinColumn as pinColumnInTree,
+  setRowsSelected,
+  setTreeRowSelected,
+  treeCheckState,
+  valuesEqual,
+  type ColumnFilterValue,
   type ColumnNode,
-} from './columnTree';
+  type GridLocale,
+  type OverlayEntry,
+} from '@gridwise/core';
 import { handler, read, type MaybeGetter } from './getter';
 import { rawArray, rawRecord } from './raw';
 import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
 import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig.svelte';
 import { useViews, type ViewsApi } from '../features/persistence/views.svelte';
 import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows.svelte';
-import { useRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection.svelte';
+import { useRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection.svelte';
 import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
 import { useServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups.svelte';
-import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
 import { useWarnOnce } from './warnOnce.svelte';
-import { mergeLocale } from '../features/i18n/LocaleProvider';
-import type { GridLocale } from '../features/i18n/locales/en';
-import { isFilterEmpty } from '../features/filter/filterFns';
 import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData.svelte';
-import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
 import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
-import type { ColumnFilterValue } from '../features/filter/filterFns';
-import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 import { useCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing.svelte';
-import { mergeBounds } from '../features/range/useCellRange';
-import { valuesEqual } from '../features/editing/parse';
 
 /** Props only the styled `<DataGrid>` reads: with `createDataGrid` you render (and size, and wire up) your own markup. */
 export type DataGridUiProps =

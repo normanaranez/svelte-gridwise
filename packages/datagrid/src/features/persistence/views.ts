@@ -1,47 +1,9 @@
+/**
+ * What stays here of React's `views.ts`: the types, and `isViewModified`, whose `upgradeSchema` warns through this
+ * package's `warnOnce` (silent in production builds, D43). The other view operations are in `@gridwise/core`.
+ */
 import type { GridConfig, GridView, ViewsState } from '../../types';
 import { configsEqual, upgradeSchema } from './config';
-
-let idCounter = 0;
-export const createViewId = (): string =>
-  `view-${Date.now().toString(36)}-${(idCounter++).toString(36)}`;
-
-/* Pure view operations (unit-tested). Built-in (read-only) views are never changed. */
-
-export function addView(state: ViewsState, name: string, config: GridConfig, id = createViewId()): ViewsState {
-  return { ...state, views: [...state.views, { id, name, config }], activeViewId: id };
-}
-
-export function saveView(state: ViewsState, id: string, config: GridConfig): ViewsState {
-  return {
-    ...state,
-    views: state.views.map((v) => (v.id === id && !v.readOnly ? { ...v, config } : v)),
-  };
-}
-
-export function renameView(state: ViewsState, id: string, name: string): ViewsState {
-  return { ...state, views: state.views.map((v) => (v.id === id && !v.readOnly ? { ...v, name } : v)) };
-}
-
-export function duplicateView(state: ViewsState, id: string, suffix = 'copy', newId = createViewId()): ViewsState {
-  const source = state.views.find((v) => v.id === id);
-  if (!source) return state;
-  const copy: GridView = { id: newId, name: `${source.name} (${suffix})`, config: source.config };
-  return { ...state, views: [...state.views, copy], activeViewId: newId };
-}
-
-export function deleteView(state: ViewsState, id: string): ViewsState {
-  const view = state.views.find((v) => v.id === id);
-  if (!view || view.readOnly) return state;
-  return {
-    views: state.views.filter((v) => v.id !== id),
-    activeViewId: state.activeViewId === id ? null : state.activeViewId,
-    defaultViewId: state.defaultViewId === id ? null : state.defaultViewId,
-  };
-}
-
-export function setDefaultView(state: ViewsState, id: string | null): ViewsState {
-  return { ...state, defaultViewId: id };
-}
 
 /**
  * Whether the config differs from what applying the active view would give. Applying merges the view over the current

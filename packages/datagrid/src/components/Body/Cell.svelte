@@ -7,7 +7,7 @@
   import type { GridCell } from '../../types';
   import { useGridUi } from '../GridContext';
   import CellErrorBoundary from './CellErrorBoundary.svelte';
-  import { formatValue } from '../../core/format';
+  import { formatValue } from '@gridwise/core';
   import { isSystemColumn } from '../../core/columns';
   import CellEditor from '../../features/editing/CellEditor.svelte';
   import type { EditingInternal } from '../../features/editing/useCellEditing.svelte';

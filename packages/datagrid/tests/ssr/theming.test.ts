@@ -3,7 +3,7 @@
 // the provider's theme, and the client's first render (same context, same props) produces the same root.
 import { render } from 'svelte/server';
 import { materialTheme } from '../../src';
-import { themeToCssVars } from '../../src/theme/tokens';
+import { themeToCssVars } from '@gridwise/core';
 import ThemedGrid from '../components/fixtures/ThemedGrid.svelte';
 
 // Attribute values are HTML-escaped (a font list's quotes become &quot;).

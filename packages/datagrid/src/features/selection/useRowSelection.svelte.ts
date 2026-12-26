@@ -1,10 +1,11 @@
 /**
- * Row selection state (React's `useRowSelection`). The pure helpers live in `useRowSelection.ts`, which copied modules
- * import (D22); this file adds the stateful part and re-exports them, so callers import one module.
+ * Row selection state (React's `useRowSelection`). The pure helpers live in `@gridwise/core` and the API type in
+ * `useRowSelection.ts`; this file adds the stateful part.
  */
 import type { SelectionMode, SelectionState } from '../../types';
 import { handler, read, type MaybeGetter } from '../../core/getter';
-import { emptySelection, selectAllAcrossPages, setRowsSelected, toggleRow, type RowSelectionApi } from './useRowSelection';
+import { emptySelection, selectAllAcrossPages, setRowsSelected, toggleRow } from '@gridwise/core';
+import type { RowSelectionApi } from './useRowSelection';
 
 export * from './useRowSelection';
 

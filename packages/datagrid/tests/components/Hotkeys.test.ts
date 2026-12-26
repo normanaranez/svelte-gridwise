@@ -8,7 +8,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef, type GridHotkeyAction } from '../../src';
-import { defaultHotkeys } from '../../src/features/hotkeys/useGridHotkeys';
+import { defaultHotkeys } from '@gridwise/core';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 import DetailHost from './fixtures/DetailHost.svelte';
 

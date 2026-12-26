@@ -1,11 +1,14 @@
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
 -import { act, renderHook, waitFor } from '@testing-library/react';
 -import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig';
 +import { act, renderHook, waitFor } from '../renderHook.svelte';
 +import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig.svelte';
  import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
- import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
+-import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
++import { memoryStorageAdapter } from '@gridwise/core';
  import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src';
+ import { groupedLeafOrder, makeDefaults } from '../fixtures';
+ 
 @@ -13,7 +13,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
  
  function setup(options: Partial<UseGridConfigOptions> = {}) {

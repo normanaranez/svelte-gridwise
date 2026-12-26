@@ -41,6 +41,8 @@ const allowed: { file: string; kind: 'classes' | 'data'; svelteOnly?: string[]; 
     svelteOnly: ['ring-2', 'ring-dg-accent'],
     reason: 'the ring on the group chip a dragged chip is over (`GroupChip.svelte`), where React slides the chips aside (D51)',
   },
+  { file: 'features/i18n/locales/en.ts', kind: 'classes', reactOnly: ['collapse', 'filter', 'grid'], reason: 'words of the English strings, not classes; the file is in `@gridwise/core` now' },
+  { file: 'features/tree/treeData.ts', kind: 'classes', reactOnly: ['dg-tree'], reason: 'the tree column\'s id, not a class; the file is in `@gridwise/core` now' },
 ];
 
 function walk(dir: string): string[] {

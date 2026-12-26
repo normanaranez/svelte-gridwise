@@ -1,6 +1,6 @@
 <script lang="ts">
   import { useGridUi } from '../../../components/GridContext';
-  import type { DateFilterOp, DateFilterValue } from '../filterFns';
+  import type { DateFilterOp, DateFilterValue } from '@gridwise/core';
   import Field, { inputClass, resync, type FilterEditorProps } from './shared.svelte';
 
   let { value, onChange, label }: FilterEditorProps<DateFilterValue> = $props();

@@ -2,7 +2,7 @@
 <script lang="ts" generics="TData extends RowData">
   import type { RowData } from '@tanstack/svelte-table';
   import type { GridRow, TreeDataCommonOptions } from '../../types';
-  import type { GridLocale } from '../i18n/locales/en';
+  import type { GridLocale } from '@gridwise/core';
   import type { TreeRef } from './treeColumns';
   import Icon from '../../components/Icon.svelte';
 

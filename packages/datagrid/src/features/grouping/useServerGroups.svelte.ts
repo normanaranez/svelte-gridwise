@@ -17,11 +17,11 @@ import {
   groupPathKey,
   isServerGroupOpen,
   isServerNode,
+  TOP_LEVEL_KEY,
   type PageState,
   type ServerGroupCache,
   type ServerNode,
-  TOP_LEVEL_KEY,
-} from './serverGroups';
+} from '@gridwise/core';
 
 /** At most this many group/row requests run at once. */
 export const MAX_IN_FLIGHT = 6;

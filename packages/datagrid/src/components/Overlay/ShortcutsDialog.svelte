@@ -7,7 +7,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { useGridUi } from '../GridContext';
   import { portal } from '../Menu/portal';
-  import { resolveHotkeys } from '../../features/hotkeys/useGridHotkeys';
+  import { resolveHotkeys } from '@gridwise/core';
   import Icon from '../Icon.svelte';
   import type { EditingInternal } from '../../features/editing/useCellEditing.svelte';
   import type { GridHotkeyAction } from '../../types';

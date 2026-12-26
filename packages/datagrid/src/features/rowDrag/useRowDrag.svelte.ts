@@ -6,10 +6,17 @@
 import { untrack } from 'svelte';
 import type { RowData } from '@tanstack/svelte-table';
 import type { GridRow, RowDropEvent } from '../../types';
-import type { GridLocale } from '../i18n/locales/en';
+import {
+  blockedIds,
+  isNoop,
+  keyboardSlots,
+  pointerPosition,
+  type DropTarget,
+  type GridLocale,
+  type SlotRow,
+} from '@gridwise/core';
 import type { ElementRef } from '../../components/GridContext';
 import type { GridVirtualizer } from '../virtual/useGridVirtualizer.svelte';
-import { blockedIds, isNoop, keyboardSlots, pointerPosition, type DropTarget, type SlotRow } from './dropSlots';
 
 export interface RowDragState {
   rowId: string;

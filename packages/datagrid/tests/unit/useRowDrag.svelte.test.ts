@@ -4,7 +4,7 @@ import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { renderHook } from '../renderHook.svelte';
 import { useRowDrag, type UseRowDragArgs } from '../../src/features/rowDrag/useRowDrag.svelte';
-import { en } from '../../src/features/i18n/locales/en';
+import { en } from '@gridwise/core';
 import type { GridRow } from '../../src/types';
 
 type Item = { id: string };

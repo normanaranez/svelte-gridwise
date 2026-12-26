@@ -3,7 +3,7 @@
 // and attribute on the rendered root, the densities and the rowHeight override.
 import { render } from '@testing-library/svelte';
 import { DataGrid, defaultDensity, defaultTheme, materialTheme, themes, type ColorMode, type DataGridProps, type Density, type GridTheme } from '../../src';
-import { themeToCssVars, tokenVar } from '../../src/theme/tokens';
+import { themeToCssVars, tokenVar } from '@gridwise/core';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 
 const renderGrid = (props: Partial<DataGridProps<Person>> = {}) =>
