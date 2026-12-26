@@ -78,3 +78,19 @@ The grid renders on the server (and when SvelteKit prerenders a page) and hydrat
 | `@gridwise/svelte/headless` | `createDataGrid` and the pure helpers, with no UI |
 | `@gridwise/svelte/svelte-query` | `createGridInfiniteQuery` |
 | `@gridwise/svelte/styles.css` | The stylesheet |
+
+## Coming from React
+
+Everything keeps its React name, so the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/) describes the same options. What changes is only how you pass them:
+
+| `@gridwise/react` | `@gridwise/svelte` |
+| --- | --- |
+| `<DataGrid ref={gridRef} />` | `<DataGrid bind:this={grid} />` |
+| `config={config} onConfigChange={setConfig}` | the same, or `bind:config` (both ways in one binding) |
+| `cell: (c) => <b>{c.getValue()}</b>` | `cell: (c) => renderSnippet(bold, c.getValue())` or `renderComponent(Bold, { value: c.getValue() })` |
+| `emptyState={<p>Nothing</p>}` | `emptyState={nothing}` (a snippet) or a plain string |
+| `renderDetail={(row) => <Detail row={row} />}` | `renderDetail={detail}` (a snippet that gets the row) |
+| `useDataGrid(options)` | `createDataGrid(() => options)` from `@gridwise/svelte/headless` |
+| `@gridwise/react/react-query` | `@gridwise/svelte/svelte-query` |
+
+`renderSnippet`, `renderComponent` and `FlexRender` are exported by `@gridwise/svelte`; import them from there, not from `@tanstack/svelte-table`, so the grid and your cells share one copy. What still differs from React is on <a href={href('versioning#differences-from-react')}>Versioning &amp; Upgrading</a>.

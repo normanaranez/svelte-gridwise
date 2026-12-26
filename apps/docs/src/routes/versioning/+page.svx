@@ -14,9 +14,17 @@ Anything the package exports: `DataGridProps` (including the snippet and callbac
 
 A minor release can add a locale key, which is a type error for a full translation typed as `GridLocale`. Build translations from the English one (`{ ...en, ...yours }`) or pass only the keys you change to `locale` (it accepts a partial), and new keys fall back to English.
 
+## Differences from React
+
+Every feature of `@gridwise/react` is implemented and tested; the [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) names the test behind each row. What still differs:
+
+- **Dragged items don't slide aside.** While a column header, a sidebar column or a group chip is dragged, the others stay put and a marker shows where it will land; React's grid slides them aside to make room. `@dnd-kit/dom` measures drop targets where they are drawn, so moving them mid-drag would move the targets too (D51 in [DECISIONS](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/DECISIONS.md)).
+
 ## Features still coming
 
-A few options are typed but not finished yet; they are listed under "Coming soon" in the [README](https://github.com/normanaranez/svelte-gridwise#coming-soon) and marked Soon on these pages. Using one changes nothing except a warning, once, in development, such as `[svelte-gridwise] "x" is coming soon and has no effect yet.` When a feature lands, a minor release turns it on and its warning goes away; code that already uses it starts to work without changes.
+Nothing right now: everything that was listed here has landed. New work is tracked in the [issues](https://github.com/normanaranez/svelte-gridwise/issues).
+
+When an option is typed but not finished yet, it is listed here and marked Soon on these pages. Using one changes nothing except a warning, once, in development, such as `[svelte-gridwise] "x" is coming soon and has no effect yet.` When a feature lands, a minor release turns it on and its warning goes away; code that already uses it starts to work without changes.
 
 ## Saved configs
 

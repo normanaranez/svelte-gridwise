@@ -1,6 +1,7 @@
 // The one list of public names (typed in `types.ts`) whose features aren't finished yet (D18, CLAUDE.md rule 14).
 // Using one warns once in development and changes nothing. A feature group removes its names when it lands; the docs
-// site's `featureStatus.ts` and the README's "Coming soon" list are checked against this list.
+// site's `featureStatus.ts` and the "Features still coming" list on its Versioning page are checked against this list,
+// and the README (the npm page, React's headings only) must name none of it (D54).
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataGridProps, DataGridRef, GridColumnMeta } from '../types';
 import { warnOnce } from './warnOnce';

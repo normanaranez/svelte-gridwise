@@ -1,8 +1,8 @@
 /**
  * Whether each docs page documents something that works today (`ready`) or something still coming (`soon`). A soon
  * page is noindex, left out of the sitemap, badged "Soon" in the nav and links React's page; an unfinished part of a
- * ready page sits in a `<Soon>` callout. Kept in step with the library's unfinished list and the README by
- * `tests/featureStatus.test.ts`; a Step C group flips its page to `ready` when it lands.
+ * ready page sits in a `<Soon>` callout. Kept in step with the library's unfinished list and the Versioning page's
+ * "Features still coming" list by `tests/featureStatus.test.ts`; a Step C group flips its page to `ready` when it lands.
  */
 import { pages } from './nav';
 
@@ -21,7 +21,7 @@ export const featureStatus: Record<string, Status> = statusesFor(SOON);
 export const statusOf = (slug: string): Status => featureStatus[slug] ?? 'ready';
 
 /**
- * Where each item of the README's "Coming soon" list is documented. Empty since `bind:config`, the last item, landed
+ * Where each item of the Versioning page's "Features still coming" list is documented. Empty since `bind:config`, the last item, landed
  * on the Config Persistence page; `featureStatus.test.ts` checks the mechanism with that entry as a sample.
  */
 export const soonParts: Record<string, string> = {};
