@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 0.3.1
+
+### Patch Changes
+
+- [#35](https://github.com/normanaranez/svelte-gridwise/pull/35) [`0903192`](https://github.com/normanaranez/svelte-gridwise/commit/09031927397bc1d0a8d76124e97b9f8e4adb5c9b) Thanks [@normanaranez](https://github.com/normanaranez)! - The npm page has a new README in the same layout as the other GridWise packages, with screenshots of the Svelte grid. Each grid now uses one key listener for column drags instead of one per header, and changed drag announcement options take effect without remounting.
+
 ## 0.3.0
 
 ### Minor Changes
