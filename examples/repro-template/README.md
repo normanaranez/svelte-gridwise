@@ -8,7 +8,7 @@ are labelled `needs-repro` and closed after 14 days.
 
 1. Open <https://stackblitz.com/github/normanaranez/svelte-gridwise/tree/master/examples/repro-template>.
 2. In `package.json`, replace `"workspace:*"` for `@gridwise/svelte` with the version you use
-   (e.g. `"^0.3.0"`) — `workspace:` only works inside this monorepo. StackBlitz reinstalls
+   (e.g. `"^1.0.0"`) — `workspace:` only works inside this monorepo. StackBlitz reinstalls
    automatically.
 3. Edit `src/App.svelte` until it shows the bug.
 4. Click **Fork**, then **Share**, and paste the link into the issue.

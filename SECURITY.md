@@ -3,12 +3,14 @@
 ## Supported versions
 
 Security fixes are released for the latest minor version of `@gridwise/svelte`.
-While the package is on `0.x`, only the most recent `0.y` release line is supported.
+Since 1.0.0, only the most recent minor of the current major is supported; the `0.x`
+releases that came before it are not.
 
 | Version             | Supported |
 | ------------------- | --------- |
-| Latest `0.x` minor  | Yes       |
-| Older `0.x` minors  | No        |
+| Latest `1.x` minor  | Yes       |
+| Older `1.x` minors  | No        |
+| `0.x`               | No        |
 
 Please upgrade to the latest release before reporting, if you can.
 

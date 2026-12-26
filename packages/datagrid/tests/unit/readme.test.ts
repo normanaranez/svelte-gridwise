@@ -241,3 +241,31 @@ describe('README', () => {
     for (const b of blocks) expect(b[1], b[0]).toBeDefined();
   });
 });
+
+describe('1.0.0 (Phase 9, D55)', () => {
+  /** Wording that only held on 0.x. */
+  const preStable = /on `?0\.x|`0\.y`|until 1\.0|before 1\.0\.0|early release|breaking changes are (also )?(released as )?`minor`/i;
+
+  it('says the API is stable in the README status note, as React and Angular do', () => {
+    const status = intro().slice(intro().indexOf('> **Status:**'));
+    expect(status).toMatch(/^> \*\*Status:\*\* stable\./);
+    expect(status).toContain('only a major release breaks the API');
+    expect(status).not.toMatch(preStable);
+    // The npm copy is the same file (prepack); when it exists locally it must not lag behind.
+    const npmCopy = new URL('../../README.md', import.meta.url);
+    if (existsSync(npmCopy)) expect(readFileSync(npmCopy, 'utf8')).toBe(readme);
+  });
+
+  it('releases 1.0.0 with a major changeset that says nothing breaks from 0.3.2', () => {
+    const changeset = read('.changeset/release-1-0-0.md');
+    expect(changeset).toMatch(/^---\n'@gridwise\/svelte': major\n---\n/);
+    expect(changeset).toContain('No breaking changes from 0.3.2');
+    expect(changeset).toContain('@deprecated');
+  });
+
+  it('drops the 0.x wording from the contributor and security docs', () => {
+    for (const file of ['SECURITY.md', 'CONTRIBUTING.md', '.changeset/README.md']) expect(read(file), file).not.toMatch(preStable);
+    expect(read('SECURITY.md')).toContain('| Latest `1.x` minor  | Yes       |');
+    expect(read('CONTRIBUTING.md')).toContain('`major` for breaking changes');
+  });
+});

@@ -700,6 +700,20 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   statuses, the coming-soon page body links it, and `readme.test.ts` fails if the README names an unfinished name, says
   "coming soon", or has any heading React's doesn't.
 
+- **D55 — 1.0.0: the API is stable** *(Phase 9, 2026-12-26)*: released after Phases 6–8 closed every library row of
+  the parity inventory and the user approved the Phase 7 audit. The changeset is `major` with no breaking change from
+  0.3.2: nothing is removed or renamed. React's 1.0 removed the names its 0.6 had deprecated; this port has no such
+  0.x rename. Its only `@deprecated` name, `toolbarControls.sidebarToggle`, is React's own 4.6 deprecation, still in
+  React 4.x's API, so it stays until the next major, as there. What changed in the docs: the Versioning page opens with
+  React's post-1.0 promise ("Since 1.0, only a major release breaks anything") and its deprecation policy (until the
+  next major, not "at least one minor"), follows React's section order, and gains "Upgrading to 1.0" (nothing to do),
+  keeping "Differences from React" and "Features still coming"; the changelog page's intro, the README status note
+  ("stable", as React's and Angular's), SECURITY.md (a 1.x table; the sibling repos still show their 0.x tables),
+  CONTRIBUTING.md and `.changeset/README.md` (`major` for breaking changes), the landing badge ("1.0 is stable", to
+  the changelog, as Vue's at its 1.0), the bug form's and repro template's version examples, and CLAUDE.md rule 14 and
+  its Changesets line. The historical records (earlier D entries, plans, the audit, CHANGELOG) stay as written.
+  Tests: `readme.test.ts` ('1.0.0 (Phase 9, D55)'), `apps/docs/tests/stableRelease.test.ts`.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

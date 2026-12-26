@@ -19,7 +19,8 @@ A Markdown file is created in this folder; commit it with your change.
 | `minor` | New, backwards-compatible features (new props, exports, themes...)  |
 | `major` | Breaking changes to the public API, CSS variables or default styles |
 
-While the package is on `0.x`, breaking changes are released as `minor`.
+Since 1.0.0 the public API follows semantic versioning: anything that breaks it is a
+`major`. A renamed prop or value keeps working, marked `@deprecated`, until the next major.
 
 Docs-only, test-only or tooling-only changes don't need a changeset. The `docs`
 app is private and ignored.
