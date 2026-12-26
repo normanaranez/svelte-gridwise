@@ -32,7 +32,7 @@ recommendation on 2026-12-22 ("approve all recommendations"), including the answ
 | `@tanstack/react-hotkeys` ^0.35 (core `@tanstack/hotkeys` 0.47) | `@tanstack/svelte-hotkeys` | ^1.1.0 (core 1.1.0) | Official adapter, a newer major than React's core. Behaviour is pinned by contract tests before use (D11) |
 | `@tanstack/react-query` (optional peer) | `@tanstack/svelte-query` (optional peer) | `>=6.0.0` (dev 6.4.12) | Official adapter. `createInfiniteQuery(() => options)` |
 | `@dnd-kit/core` 6, `sortable` 10, `modifiers` 9, `utilities` 3 | `@dnd-kit/svelte` + `@dnd-kit/dom`, `@dnd-kit/abstract`, `@dnd-kit/collision` | **exact** `0.5.4` each | Official Svelte package of the newer dnd-kit API (the generation Vue uses). Pre-1.0, so every dnd-kit package is pinned to the same exact version (D14) |
-| `write-excel-file` ^4.1 | same | ^4.1.10 | Framework-free; kept behind a lazy `import()` |
+| `write-excel-file` ^4.1 | through `@gridwise/core` | ^4.1.21 | Framework-free; kept behind a lazy `import()` |
 | Testing Library React | `@testing-library/svelte` | ^5.4.2 | Official counterpart; same queries keep assertions identical |
 | MDX + React | mdsvex | ^1.2.0 | MDX has no Svelte runtime; mdsvex is Svelte's Markdown-with-components preprocessor |
 | `typescript5` (`npm:typescript@5.9.3`, docs dev) | same | `5.9.3` | Docs only, as React's: `scripts/generate-api.ts` reads `types.ts` with the compiler API, which TypeScript 7 doesn't have. `src/generated/api.json` is committed (typecheck runs before build in CI) and a test checks it is current |
@@ -780,3 +780,13 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
   `[object Object]`. Chosen: re-export all three from `@gridwise/svelte` and document importing them from there.
 - **Q6 — `class`/`style` on `<DataGrid>`.** **Decided: none.** React has no `className`/`style` props (only `classNames.root`); Vue gets
   them for free. Chosen: none, as React.
+
+## Shared logic in `@gridwise/core` (2026-12-26)
+
+- **The framework-free modules moved to `@gridwise/core`**, which the React, Vue, Svelte and Angular packages depend on, so a fix is made once. Their tests moved too. The public API, the types and the built CSS are unchanged. What moved and why is in [`core-gridwise`](https://github.com/normanaranez/core-gridwise/blob/master/docs/DECISIONS.md).
+- **`types.ts` stays here.** Core has its own copy of the framework-free types; `coreTypes` checks that the two are identical.
+- **Files typed with TanStack Table stay here** (`core/columns.ts`, `core/features.ts`, `features/grouping/toggleGroup.ts`, …): the adapters pin `@tanstack/table-core` to different exact versions.
+- **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
+- **`core/warnOnce.ts`, `features/persistence/config.ts` and `isViewModified` stay.** Core's `warnOnce` reads `process.env`, so it also warns in production browser builds; this package's is silent there (D43).
+- **`markupParity.test.ts` allows two more differences:** words of the English locale and the tree column's id, which the check had read as classes and whose files are now in core.
+- **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`).
