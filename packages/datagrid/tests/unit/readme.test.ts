@@ -1,12 +1,14 @@
 // @vitest-environment node
 // The root README is also the npm page (`prepack` copies it into the package), so it must stand alone there.
-// Since Phase 8 it has react-gridwise's (and angular-gridwise's) structure: the same header block and sections in the
-// same order; the Svelte-only parts (what is coming, known limits, from React to Svelte, the other packages) are
-// subsections of the closest section.
+// It has react-gridwise's (and angular-gridwise's) structure: the same header block and exactly the same headings in the
+// same order (D53, D54). What used to be Svelte-only subsections lives on the docs site now: the React-to-Svelte table on
+// Getting Started, the differences from React and what is still coming on Versioning & Upgrading, and the
+// browser-test coverage in CONTRIBUTING.md.
 import { existsSync, readFileSync } from 'node:fs';
 import { COMING_SOON, type ComingSoonEntry } from '../../src/core/comingSoon';
 
-const readme = readFileSync(new URL('../../../../README.md', import.meta.url), 'utf8');
+const read = (path: string) => readFileSync(new URL(`../../../../${path}`, import.meta.url), 'utf8');
+const readme = read('README.md');
 /** Whether a section names the entry: the full name in backticks; a ref method may be written called (`openShortcuts()`). */
 const names = (text: string, { kind, name }: ComingSoonEntry) =>
   new RegExp(`\`${name.replace(/\./g, '\\.')}${kind === 'ref' ? '(\\(\\))?' : ''}\``).test(text);
@@ -20,7 +22,22 @@ const section = (title: string) => {
   return readme.slice(start, next === -1 ? undefined : start + match![0].length + next);
 };
 const intro = () => readme.slice(0, readme.indexOf('\n## '));
-const headings = (level: 2 | 3) => [...readme.matchAll(new RegExp(`^${'#'.repeat(level)} (.+)$`, 'gm'))].map((m) => m[1]!);
+/** Every heading, `#` to `###`, outside fenced code (`# or` in the install block is a shell comment). */
+const allHeadings = () => readme.replace(/^```[\s\S]*?^```/gm, '').match(/^#{1,3} .+$/gm) ?? [];
+/** A `##` section of a markdown file other than the README, up to the next `##` heading. */
+const sectionOf = (text: string, title: string) => {
+  const start = text.indexOf(`\n## ${title}\n`);
+  expect(start, `section "${title}"`).not.toBe(-1);
+  const next = text.indexOf('\n## ', start + 1);
+  return text.slice(start, next === -1 ? undefined : next);
+};
+const versioning = () => read('apps/docs/src/routes/versioning/+page.svx');
+const browserCoverage = () => {
+  const testing = sectionOf(read('CONTRIBUTING.md'), 'Testing');
+  const start = testing.indexOf('**What the browser tests cover.**');
+  expect(start, 'CONTRIBUTING.md: what the browser tests cover').not.toBe(-1);
+  return testing.slice(start, testing.indexOf('\n- ', start));
+};
 
 describe('README', () => {
   it('uses only absolute links, which also work on npm', () => {
@@ -34,13 +51,10 @@ describe('README', () => {
     }
   });
 
-  it('lists every unfinished name under "Coming soon", and none under "Features"', () => {
-    const soon = section('Coming soon');
-    const now = section('Features');
-    for (const entry of COMING_SOON) {
-      expect(names(soon, entry), entry.name).toBe(true);
-      expect(names(now, entry), entry.name).toBe(false);
-    }
+  it('advertises no unfinished name: the README has no coming-soon list, as React\'s has none (D54)', () => {
+    // What is still coming is listed on the docs site's Versioning page (featureStatus.test.ts ties it to the list).
+    for (const entry of COMING_SOON) expect(names(readme, entry), entry.name).toBe(false);
+    expect(readme).not.toMatch(/coming soon/i);
   });
 
   it('finds an unfinished name the way the list check above reads it', () => {
@@ -61,9 +75,8 @@ describe('README', () => {
     expect(section('Install')).toContain(`Svelte ${min} or newer`);
   });
 
-  it('lists the keyboard and accessibility pass as done: not coming, not a known limit', () => {
-    expect(section('Coming soon')).not.toContain('Keyboard and accessibility pass');
-    expect(section('Known limits')).not.toContain("Keyboard navigation and accessibility aren't finished");
+  it('lists the keyboard and accessibility pass as done', () => {
+    expect(readme).not.toContain("Keyboard navigation and accessibility aren't finished");
     expect(section('Features')).toContain('Hotkeys');
   });
 
@@ -82,35 +95,32 @@ describe('README', () => {
     expect(now).toContain('`DataGridThemeProvider`');
     expect(now).toContain('`locale`');
     expect(now).toContain('`dir="rtl"`');
-    expect(section('Coming soon')).not.toContain('DataGridThemeProvider');
-    expect(section('Known limits')).not.toContain("Arrow keys in right-to-left layouts aren't verified yet");
+    expect(readme).not.toContain("Arrow keys in right-to-left layouts aren't verified yet");
   });
 
-  it('lists bind:config as a feature, and nothing as coming soon (Q1)', () => {
+  it('lists bind:config as a feature (Q1)', () => {
     expect(section('Features')).toContain('`bind:config`');
-    const soon = section('Coming soon');
-    expect(soon).not.toContain('bind:config');
-    expect(soon.match(/^- /gm)).toBeNull();
     // The intro no longer promises features that are still coming.
     expect(intro()).not.toMatch(/still coming|not in it yet/);
   });
 
   it('no longer lists what the Phase 6 grid e2e checks as open: column pointer drags, the fill handle, fitColumns refits', () => {
-    const limits = section('Known limits');
+    const limits = browserCoverage();
     expect(limits).not.toContain('`fitColumns` refitting when the grid resizes');
     expect(limits).not.toMatch(/dragging columns[^.]*with the keyboard only/);
     expect(limits).not.toMatch(/the fill handle with\s+simulated pointer events/);
   });
 
   it('no longer lists what the Phase 6 feature e2e checks as open: chip and row pointer drags, sticky scroll padding', () => {
-    const limits = section('Known limits');
+    const limits = browserCoverage();
     expect(limits).not.toMatch(/Pointer dragging of group-panel chips/);
     expect(limits).not.toMatch(/row drag with simulated pointer/);
     expect(limits).not.toContain('the scroll padding under sticky rows');
   });
 
-  it('heads the browser-test limit by what is still untested, not "few browser tests" (Phase 6 ported every React e2e spec)', () => {
-    const limits = section('Known limits');
+  it('heads the browser-test coverage by what is tested, not "few browser tests" (Phase 6 ported every React e2e spec)', () => {
+    const limits = browserCoverage();
+    expect(limits).toContain('jsdom');
     expect(limits).not.toMatch(/Few browser/);
     // Phase 7: the sidebar tree's pointer drag has its e2e (`e2e/grid.spec.ts`), so it is no longer a limit.
     expect(limits).not.toMatch(/Sidebar column pointer drags aren't browser-tested/);
@@ -123,11 +133,15 @@ describe('README', () => {
     expect(intro()).not.toMatch(/early release/i);
     expect(intro()).not.toContain('not every detail of the parity is tested');
     expect(intro()).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
-    expect(section('Known limits')).not.toMatch(/parity checks are still open/);
+    expect(sectionOf(versioning(), 'Differences from React')).not.toMatch(/parity checks are still open/);
   });
 
-  it('names what still differs from React in Known limits: dragged items do not slide aside (D51)', () => {
-    expect(section('Known limits')).toMatch(/\*\*Dragged items don't slide aside\.\*\*/);
+  it('names what still differs from React on the Versioning page: dragged items do not slide aside (D51)', () => {
+    const differences = sectionOf(versioning(), 'Differences from React');
+    expect(differences).toMatch(/\*\*Dragged items don't slide aside\.\*\*/);
+    expect(differences).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/DECISIONS.md');
+    // The README links the page rather than repeating the list.
+    expect(intro()).toContain('https://normanaranez.github.io/svelte-gridwise/versioning');
   });
 
   it('names the parity checks still open while docs/FEATURE_PARITY.md has library rows not done', () => {
@@ -138,43 +152,52 @@ describe('README', () => {
     if (open.length === 0) return;
     // Every feature is implemented (the unfinished list is empty), but not every parity row is tested yet.
     expect(intro()).not.toContain('Every feature of `@gridwise/react` is in this release;');
-    expect(section('Known limits')).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
+    expect(sectionOf(versioning(), 'Differences from React')).toContain('https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md');
   });
 
-  it('has react-gridwise\'s sections, in its order (Phase 8)', () => {
+  it('has exactly react-gridwise\'s headings, in its order, and nothing more (D54)', () => {
     // React's README at aed373c (CI has no React checkout); angular-gridwise's has the same.
-    expect(headings(2)).toEqual([
-      'Features',
-      'How it compares',
-      'What it looks like',
-      'Install',
-      'Quick start',
-      'Theming',
-      'Documentation',
-      'Developing this project',
-      'Contributing',
-      'Support this project',
-      'License',
+    expect(allHeadings()).toEqual([
+      '# @gridwise/svelte',
+      '### A quick tour',
+      '## Features',
+      '## How it compares',
+      '## What it looks like',
+      '## Install',
+      '## Quick start',
+      '### Server-side infinite loading',
+      '### Imperative API',
+      '## Theming',
+      '## Documentation',
+      '## Developing this project',
+      '### Layout',
+      '### Scripts',
+      '## Contributing',
+      '## Support this project',
+      '## License',
     ]);
-    // React's subsections, in order, with the Svelte-only ones in their closest section.
-    expect(headings(3)).toEqual([
-      'A quick tour',
-      'Coming soon',
-      'Server-side infinite loading',
-      'Imperative API',
-      'From React to Svelte',
-      'Known limits',
-      'Other GridWise packages',
-      'Layout',
-      'Scripts',
-    ]);
-    expect(readme.indexOf('\n### A quick tour\n')).toBeLessThan(readme.indexOf('\n## Features\n'));
-    expect(readme.indexOf('\n### Coming soon\n')).toBeGreaterThan(readme.indexOf('\n## Features\n'));
-    expect(readme.indexOf('\n### Coming soon\n')).toBeLessThan(readme.indexOf('\n## How it compares\n'));
-    for (const sub of ['From React to Svelte', 'Known limits', 'Other GridWise packages']) {
-      expect(readme.indexOf(`\n### ${sub}\n`), sub).toBeGreaterThan(readme.indexOf('\n## Documentation\n'));
-      expect(readme.indexOf(`\n### ${sub}\n`), sub).toBeLessThan(readme.indexOf('\n## Developing this project\n'));
+  });
+
+  it('keeps the React-to-Svelte table on the Getting Started page, with the note on where to import renderSnippet', () => {
+    const page = sectionOf(read('apps/docs/src/routes/getting-started/+page.svx'), 'Coming from React');
+    for (const row of [
+      '| `@gridwise/react` | `@gridwise/svelte` |',
+      '`<DataGrid bind:this={grid} />`',
+      '`bind:config`',
+      '`cell: (c) => renderSnippet(bold, c.getValue())`',
+      '`emptyState={nothing}`',
+      '`renderDetail={detail}`',
+      '`createDataGrid(() => options)`',
+      '`@gridwise/svelte/svelte-query`',
+    ]) {
+      expect(page, row).toContain(row);
     }
+    expect(page).toMatch(/`renderSnippet`, `renderComponent` and `FlexRender` are exported by `@gridwise\/svelte`/);
+  });
+
+  it('names the other GridWise packages in its family sentence, as angular-gridwise\'s does, not in a table', () => {
+    expect(intro()).toMatch(/It is the Svelte member of the GridWise family, next to/);
+    expect(readme).not.toContain('| Package | For | Docs |');
   });
 
   it('opens with React\'s header block: the logo, the title, the badges and the docs link, pointed at this package', () => {

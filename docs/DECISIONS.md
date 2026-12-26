@@ -687,6 +687,19 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   blocks also prerender; the Svelte Query block, which needs a client above it, is `readme-check`, type-checked
   only), and `readme.test.ts` pins the sections, the header block and the pictures.
 
+- **D54 — The README has exactly react-gridwise's headings; the Svelte-only subsections moved to the docs site**
+  *(user, 2026-12-26; supersedes D53's Svelte-only subsections)*: the npm page must match the React, Vue and Angular
+  ones, so the README's heading list equals React's, with no subsection of its own, and each section follows React's
+  paragraph for paragraph (Angular's adaptations where a framework needs one: a family sentence naming the other
+  packages, a Snippets bullet like Angular's Templates, an SSR bullet like its `ng add`). Nothing was dropped: "From
+  React to Svelte" is the Getting Started page's "Coming from React" section; "Known limits" became "Differences from
+  React" on Versioning & Upgrading (D51), and its browser-test coverage paragraph moved to CONTRIBUTING.md's Testing
+  section, since it is for contributors; "Other GridWise packages" is the family sentence the intro already had;
+  "Coming soon" is the Versioning page's "Features still coming" (React has no such list, being complete). The guards
+  moved with it: `featureStatus.test.ts` ties that page's list to the unfinished list (`comingSoon.ts`) and the soon
+  statuses, the coming-soon page body links it, and `readme.test.ts` fails if the README names an unfinished name, says
+  "coming soon", or has any heading React's doesn't.
+
 ## Phase 1 spike results (2026-12-22)
 
 All eight spikes pass. Every row's evidence ran in CI's form (unit three times, e2e `--repeat-each=3` in the Playwright

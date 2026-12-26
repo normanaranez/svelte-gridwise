@@ -97,6 +97,15 @@ its behaviour.
   Run them with `pnpm test:e2e:docker` (Playwright in the Docker image CI uses; pass spec files
   to run fewer), or install browsers with `pnpm exec playwright install --with-deps` and run
   `pnpm test:e2e` (add `--ui` to debug).
+- **What the browser tests cover.** Everything is tested in a simulated DOM (jsdom). In a real browser, a
+  basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
+  errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
+  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, and so are
+  sorting, column drags (pointer and keyboard, across pinned zones and in the sidebar column tree), resizing,
+  pinning, cell editing, copy and paste, the cell menu, the fill handle, column colours, `fitColumns`, row grouping
+  (headers dropped on the group panel, chips dragged by pointer and keyboard, with their announcements),
+  master-detail, pagination, pinned rows, row drag, tree data and the views panel, and each of the six theme presets
+  is compared with screenshots in light and dark.
 - Changes to keyboard handling, focus or ARIA attributes should be checked with a screen reader
   where possible, and must keep axe scans clean.
 - Performance-sensitive changes (rendering, virtualization, filtering) should note before/after

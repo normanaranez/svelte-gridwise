@@ -1,5 +1,6 @@
 // Page statuses (Step B): a page is `ready` when what it documents works, `soon` when it doesn't yet. They must agree
-// with the library's unfinished list and with the README's "Coming soon" list (CLAUDE.md rule 14).
+// with the library's unfinished list and with the "Features still coming" list on the Versioning page (CLAUDE.md rule 14).
+// That list lived in the README until the README took exactly react-gridwise's headings, which have none (D54).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { COMING_SOON, type ComingSoonEntry } from '../../../packages/datagrid/src/core/comingSoon';
 import { featureStatus, reactUrl, soonParts, statusesFor, statusOf } from '../src/featureStatus';
@@ -7,15 +8,16 @@ import { pages } from '../src/nav';
 import { examplesIn, siblingsIn } from './exampleRefs';
 
 const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+const versioning = readFileSync(new URL('../src/routes/versioning/+page.svx', import.meta.url), 'utf8');
+/** The Versioning page's "Features still coming" section, up to the next `##` heading. */
 const comingSoon = (() => {
-  // A subsection of Features since the README took react-gridwise's structure (Phase 8).
-  const start = readme.indexOf('\n### Coming soon\n');
-  if (start === -1) throw new Error('README: no "### Coming soon" section');
-  const rest = readme.slice(start + 1).search(/\n#{2,3} /);
-  return readme.slice(start, rest === -1 ? undefined : start + 1 + rest);
+  const start = versioning.indexOf('\n## Features still coming\n');
+  if (start === -1) throw new Error('versioning/+page.svx: no "## Features still coming" section');
+  const next = versioning.indexOf('\n## ', start + 1);
+  return versioning.slice(start, next === -1 ? undefined : next);
 })();
-/** The bold lead of each bullet in the README's Coming soon section. */
-const readmeItems = [...comingSoon.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => m[1]!.replace(/`/g, '').replace(/[:,]$/, '').trim());
+/** The bold lead of each bullet in that section. */
+const listedItems = [...comingSoon.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => m[1]!.replace(/`/g, '').replace(/[:,]$/, '').trim());
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -96,10 +98,10 @@ const SAMPLE: ComingSoonEntry[] = [
   { kind: 'ref', name: 'openShortcuts' },
 ];
 
-/** The README items with no page of their own in `parts` (an item's page must exist). */
+/** The listed items with no page of their own in `parts` (an item's page must exist). */
 const unplaced = (items: readonly string[], parts: Record<string, string>) =>
   items.filter((item) => !(item in parts) || !pages.some((p) => p.slug === parts[item]));
-/** The soon pages no README item points to. */
+/** The soon pages no listed item points to. */
 const unlisted = (statuses: Record<string, string>, parts: Record<string, string>) =>
   Object.entries(statuses)
     .filter(([slug, status]) => status === 'soon' && !Object.values(parts).includes(slug))
@@ -113,13 +115,13 @@ describe('featureStatus', () => {
   });
 
   it('marks Hotkeys ready now that the keyboard and accessibility pass has landed', () => {
-    expect(readmeItems).not.toContain('Keyboard and accessibility pass');
+    expect(listedItems).not.toContain('Keyboard and accessibility pass');
     expect(soonParts).not.toHaveProperty('Keyboard and accessibility pass');
     expect(statusOf('hotkeys')).toBe('ready');
   });
 
   it('documents DataGridThemeProvider on the Theming page now that it has landed (Step C group 15)', () => {
-    expect(readmeItems).not.toContain('DataGridThemeProvider');
+    expect(listedItems).not.toContain('DataGridThemeProvider');
     expect(soonParts).not.toHaveProperty('DataGridThemeProvider');
     const theming = pageSources('theming')!;
     expect(soonBlocks(theming)).toEqual([]);
@@ -127,7 +129,7 @@ describe('featureStatus', () => {
   });
 
   it('documents bind:config on the Config Persistence page now that it has landed (Q1)', () => {
-    expect(readmeItems).not.toContain('bind:config');
+    expect(listedItems).not.toContain('bind:config');
     expect(soonParts).not.toHaveProperty('bind:config');
     const persistence = pageSources('features/persistence')!;
     expect(soonBlocks(persistence)).toEqual([]);
@@ -136,9 +138,21 @@ describe('featureStatus', () => {
     expect(readExample('BindConfig')).toContain('bind:config');
   });
 
-  it('has nothing coming soon: no README item, no <Soon> part, no soon page', () => {
-    expect(readmeItems).toEqual([]);
+  it('has nothing coming soon: no listed item, no <Soon> part, no soon page', () => {
+    expect(listedItems).toEqual([]);
     expect(soonParts).toEqual({});
+    expect(comingSoon).toMatch(/Nothing right now/);
+  });
+
+  it('lists every unfinished name on the Versioning page, and the README advertises none (D54)', () => {
+    for (const { name } of COMING_SOON) expect(mentions(comingSoon, name).length, name).toBeGreaterThan(0);
+    for (const { name } of COMING_SOON) expect(mentions(readme, name), name).toEqual([]);
+    // The README has react-gridwise's headings only, so no list of its own to keep in step.
+    expect(readme).not.toMatch(/^#{2,3} Coming soon$/m);
+    // The coming-soon page body points at this list, on the site, not at the README.
+    const body = readFileSync(new URL('../src/lib/ComingSoon.svelte', import.meta.url), 'utf8');
+    expect(body).not.toMatch(/README/);
+    expect(body).toContain("href('versioning#features-still-coming')");
   });
 
   it('has no soon page: what is still coming sits in <Soon> callouts on ready pages', () => {
@@ -158,15 +172,15 @@ describe('featureStatus', () => {
     for (const { name } of SAMPLE) expect(names).not.toContain(name);
   });
 
-  it('places every README "Coming soon" item on a page: a soon page, or a ready page that says it is coming', () => {
-    expect(unplaced(readmeItems, soonParts)).toEqual([]);
+  it('places every "Features still coming" item on a page: a soon page, or a ready page that says it is coming', () => {
+    expect(unplaced(listedItems, soonParts)).toEqual([]);
     // The list is empty since bind:config landed; its entry stands in for the next item.
     expect(unplaced(['bind:config'], SAMPLE_PARTS)).toEqual([]);
     expect(unplaced(['bind:config'], {})).toEqual(['bind:config']);
     expect(unplaced(['bind:config'], { 'bind:config': 'no/such-page' })).toEqual(['bind:config']);
   });
 
-  it('has a soon page only for something the README lists as coming', () => {
+  it('has a soon page only for something the Versioning page lists as coming', () => {
     expect(unlisted(featureStatus, soonParts)).toEqual([]);
     // With the sample: a soon page that is some item's page passes; any other soon page doesn't.
     expect(unlisted(statusesFor(['features/persistence']), SAMPLE_PARTS)).toEqual([]);
@@ -179,7 +193,7 @@ describe('featureStatus', () => {
   });
 
   it('puts every unfinished name a ready page mentions inside a <Soon> block', () => {
-    const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
+    const names = [...COMING_SOON.map((e) => e.name), ...listedItems];
     // Empty since bind:config landed; the self-tests below run the scan with a sample.
     const offenders: string[] = [];
     for (const page of pages) {
@@ -197,7 +211,7 @@ describe('featureStatus', () => {
   });
 
   it('puts no unfinished name in an example a ready page renders, outside its comments', () => {
-    const names = [...COMING_SOON.map((e) => e.name), ...readmeItems];
+    const names = [...COMING_SOON.map((e) => e.name), ...listedItems];
     const offenders: string[] = [];
     for (const page of pages) {
       if (statusOf(page.slug) !== 'ready') continue;

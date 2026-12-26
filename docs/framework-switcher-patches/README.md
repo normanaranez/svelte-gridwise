@@ -1,6 +1,10 @@
 # Framework switcher patches
 
-GridWise now ships for four frameworks, but the React, Vue and Angular docs sites list only three. These patches add
+**Applied** (2026-12-26): react-gridwise#73, vue-gridwise#34 and angular-gridwise#23 merged these patches, so all four
+docs sites link each other; each repo's `e2e/frameworks.spec.ts` covers its Svelte link. The patches stay here as the
+record of what was proposed.
+
+GridWise ships for four frameworks; when these were written, the React, Vue and Angular docs sites listed only three. These patches add
 Svelte (`@gridwise/svelte`, <https://normanaranez.github.io/svelte-gridwise/>) to each sibling site's framework list,
 header switcher, landing "One grid, N frameworks" section and getting-started "Using …?" note, plus the tests that
 list the frameworks. Svelte goes last in every list, as it does on this site, and uses the same Svelte mark as

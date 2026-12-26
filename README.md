@@ -34,12 +34,10 @@ It is the Svelte member of the GridWise family, next to
 [Theming](https://normanaranez.github.io/svelte-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/svelte-gridwise/playground)
 
-> **Status:** every feature of `@gridwise/react` is implemented and tested; the
-> [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) names the
-> test behind each row, and [Known limits](#known-limits) lists what still differs. Until 1.0.0, a minor release may
-> change the API; every change is in the
-> [changelog](https://github.com/normanaranez/svelte-gridwise/blob/master/packages/datagrid/CHANGELOG.md). See
-> [Versioning & Upgrading](https://normanaranez.github.io/svelte-gridwise/versioning).
+> **Status:** every feature of `@gridwise/react` is implemented and tested, as the
+> [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) shows. Until
+> 1.0.0, a minor release may change the API. See [Versioning & Upgrading](https://normanaranez.github.io/svelte-gridwise/versioning), which also lists what
+> still differs from React, and the [changelog](https://normanaranez.github.io/svelte-gridwise/changelog).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/svelte-gridwise/master/.github/assets/live-dark.png">
@@ -60,55 +58,43 @@ click away.
 
 ## Features
 
-Each of these is covered by the package's tests:
-
-- **Three data modes:** client-side `data`; server-side infinite loading with `fetchPage`; an external loader (such as
-  Svelte Query, through `@gridwise/svelte/svelte-query`) with `dataSource`. Loading, empty and error states, as text
-  or snippets.
-- **Fast with big data:** row and column virtualization, optional dynamic row heights, `scrollToRow`.
-- **Pagination:** client-side and server-side (`totalCount` or cursors), with a pager.
-- **Sorting and filtering:** multi-column sort; text, number, date and set filters; floating filters, filter chips and
-  a quick search; on the client or the server.
-- **Columns:** grouped headers, reorder, resize, autosize, fit to width, pin left or right, show and hide, alignment,
-  column colours, a header menu and a cell menu.
-- **Toolbar and sidebar:** quick search, undo/redo, density and export controls (`toolbarControls`); a sidebar with
-  Columns, Filters and Views panels; your own controls through the grid's methods.
-- **Selection:** single or multiple rows with checkboxes, select-all across pages, cell ranges, copy as TSV (with
-  headers if you like).
-- **Cell editing:** text, number, date, select, checkbox and custom editor components; validation; async saves; row
-  editing; paste from Excel or Sheets; fill handle; Delete clears; undo and redo.
-- **Row grouping and aggregation:** group panel, sum/average/min/max/count per group and in footer totals, lazy and
-  paged server-side grouping with `fetchGroups`.
-- **Tree data:** rows from paths, nested children or parent ids, with parent aggregates and tree-aware filtering and
-  selection.
-- **Master-detail:** expand a row into a panel with anything in it, including a nested grid.
-- **Row drag:** reorder rows by pointer or keyboard, including into tree parents.
-- **Pinned rows:** rows fixed at the top or bottom.
-- **Export:** CSV and Excel (`.xlsx`) of selected, loaded or all rows.
-- **Persistence and saved views:** save the layout, sort and filters to `localStorage`, `sessionStorage` or your own
-  backend; saved views; a versioned config with migrations; a controlled `config` prop with `onConfigChange`, or
-  `bind:config` to keep the layout in your own state both ways. Layouts are interchangeable with the React, Vue and
-  Angular grids.
-- **Theming:** CSS-variable tokens, light and dark mode, three densities, and presets matching Material, Ant Design,
-  Bootstrap, Chakra and shadcn/ui; `DataGridThemeProvider` sets the theme and colour mode for every grid inside it (a
-  grid's own props win). See the [Theming docs](https://normanaranez.github.io/svelte-gridwise/theming).
-- **International:** every text translatable through `locale` (merged over the English defaults, with `code` for
-  number and date formats), and right-to-left layouts with `dir="rtl"`: mirrored layout, pinned columns and column
-  resizing, and swapped left and right arrow keys.
-- **Keyboard and accessibility:** full keyboard use: arrow keys, Home, End, PageUp, PageDown, Mod+Home and Mod+End
-  (Shift+arrows extend a range), Enter/F2 and typing to edit, every default shortcut (copy, paste, select all, search,
-  filter, alignment, pinning, the sidebar, undo/redo, export, fill down, detail panels), each one off and all but
-  paste rebindable through `hotkeys`, and a keyboard shortcuts dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`).
-  ARIA `grid`/`treegrid` roles with row and column counts, sort and selection states, and screen-reader
-  announcements. See the [Hotkeys docs](https://normanaranez.github.io/svelte-gridwise/hotkeys).
-- **Headless:** `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection, clipboard, export and
-  storage helpers without any markup.
-- **SSR:** renders on the server and hydrates in SvelteKit.
-
-### Coming soon
-
-Nothing right now: everything that was listed here has landed. New work is tracked in the
-[issues](https://github.com/normanaranez/svelte-gridwise/issues).
+- **Fast with big data** — row and column virtualization, optional dynamic row heights.
+- **Three data modes** — client-side `data`, server-side infinite loading via `fetchPage`, or an
+  external loader (e.g. Svelte Query) via `dataSource`.
+- **Sorting & filtering** — multi-column sort; text, number, date and set filters; floating
+  filters and a global quick filter; client- or server-side.
+- **Columns** — grouped headers, drag-to-reorder, resize, pin left/right, show/hide, per-column
+  alignment, a header menu and a sidebar with Columns, Filters and Views panels.
+- **Selection** — single/multiple row selection with checkboxes, select-all across pages,
+  cell range selection and clipboard copy.
+- **Tree data** — hierarchical rows from paths (`getDataPath`), nested `getChildren` or
+  `getParentId`, with automatic parent rows, parent aggregates, tree-aware filtering and selection,
+  and `treegrid` keyboard navigation.
+- **Export** — CSV and Excel (`.xlsx`) export of selected, loaded or all rows.
+- **Persistence & views** — save column layout, sort and filters to `localStorage`,
+  `sessionStorage` or your own backend through a storage adapter; saved views; undo/redo;
+  versioned config with migrations; `bind:config` to keep the layout in your own state.
+- **Theming** — CSS-variable based tokens, light/dark mode, three densities, and presets
+  matching Material, Ant Design, Bootstrap, Chakra and shadcn/ui; `DataGridThemeProvider` themes
+  every grid inside it.
+- **Accessible & international** — keyboard navigation, configurable hotkeys and a shortcuts
+  dialog (`Shift+/`, `toolbarControls.shortcuts`, `openShortcuts()`; see [Hotkeys](https://normanaranez.github.io/svelte-gridwise/hotkeys)),
+  ARIA grid semantics, localizable strings (`locale`) and RTL support (`dir="rtl"`).
+- **Row grouping & aggregation** — group by any columns from the group bar, header menu or
+  sidebar; sum/avg/min/max/count per group and in footer totals; tri-state group selection;
+  lazy, paged server-side grouping with `fetchGroups`.
+- **Cell editing** — text, number, date, select, checkbox and custom editors; validation;
+  async saves with saving and error states; paste from Excel or Sheets, clear a range, and
+  undo/redo; a row editing mode.
+- **Master-detail** — expand a row into a panel with anything in it (a form, a chart, a nested
+  grid) through a `renderDetail` snippet; one or many open at once, per-row `hasDetail`, and keyboard
+  access in and out of the panel.
+- **Snippets** — `toolbar`, `emptyState`, `loadingState`, `errorState` and `renderDetail`
+  replace parts of the grid with your own markup.
+- **Svelte Query adapter** — `@gridwise/svelte/svelte-query` for cached infinite loading.
+- **Headless** — `@gridwise/svelte/headless` exposes `createDataGrid` and the filter, selection,
+  clipboard, export and persistence helpers without any markup.
+- **SvelteKit and SSR** — renders on the server, prerenders and hydrates.
 
 ## How it compares
 
@@ -329,49 +315,6 @@ The full documentation, with a live Svelte example and its source on every page,
 - [Features](https://normanaranez.github.io/svelte-gridwise/features/infinite-scroll) · [Tree data](https://normanaranez.github.io/svelte-gridwise/features/tree-data) · [Theming](https://normanaranez.github.io/svelte-gridwise/theming) · [Hotkeys](https://normanaranez.github.io/svelte-gridwise/hotkeys) · [Headless](https://normanaranez.github.io/svelte-gridwise/headless) · [Performance](https://normanaranez.github.io/svelte-gridwise/performance)
 
 The docs site lives in [`apps/docs`](https://github.com/normanaranez/svelte-gridwise/tree/master/apps/docs) and runs locally with `pnpm dev`.
-
-### From React to Svelte
-
-Everything keeps its React name, so the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/)
-describes the same options. What changes is only how you pass them:
-
-| `@gridwise/react` | `@gridwise/svelte` |
-| --- | --- |
-| `<DataGrid ref={gridRef} />` | `<DataGrid bind:this={grid} />` |
-| `config={config} onConfigChange={setConfig}` | the same, or `bind:config` (both ways in one binding) |
-| `cell: (c) => <b>{c.getValue()}</b>` | `cell: (c) => renderSnippet(bold, c.getValue())` or `renderComponent(Bold, { value: c.getValue() })` |
-| `emptyState={<p>Nothing</p>}` | `emptyState={nothing}` (a snippet) or a plain string |
-| `renderDetail={(row) => <Detail row={row} />}` | `renderDetail={detail}` (a snippet that gets the row) |
-| `useDataGrid(options)` | `createDataGrid(() => options)` from `@gridwise/svelte/headless` |
-| `@gridwise/react/react-query` | `@gridwise/svelte/svelte-query` |
-
-`renderSnippet`, `renderComponent` and `FlexRender` are exported by `@gridwise/svelte`; import them from there, not
-from `@tanstack/svelte-table`, so the grid and your cells share one copy.
-
-### Known limits
-
-- **Dragged items don't slide aside.** While a column header, a sidebar column or a group chip is dragged, the others
-  stay put and a marker shows where it will land; React's grid slides them aside to make room. `@dnd-kit/dom`
-  measures drop targets where they are drawn, so moving them mid-drag would move the targets too (D51 in
-  [DECISIONS](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/DECISIONS.md)).
-- **Tested in jsdom and in a real browser.** Everything is tested in a simulated DOM (jsdom). In a real browser, a
-  basic grid's hydration is checked, every page of the docs site is loaded with its live examples (no console
-  errors, axe passing in light and dark), and keyboard navigation through a large virtualized grid, the shortcuts
-  dialog, right-to-left layouts (arrow keys, pinned columns, resizing) and the grid's ARIA are tested, and so are
-  sorting, column drags (pointer and keyboard, across pinned zones and in the sidebar column tree), resizing,
-  pinning, cell editing, copy and paste, the cell menu, the fill handle, column colours, `fitColumns`, row grouping
-  (headers dropped on the group panel, chips dragged by pointer and keyboard, with their announcements),
-  master-detail, pagination, pinned rows, row drag, tree data and the views panel, and each of the six theme presets
-  is compared with screenshots in light and dark.
-
-### Other GridWise packages
-
-| Package | For | Docs |
-| --- | --- | --- |
-| [`@gridwise/react`](https://www.npmjs.com/package/@gridwise/react) | React 18+ | <https://normanaranez.github.io/react-gridwise/> |
-| [`@gridwise/vue`](https://www.npmjs.com/package/@gridwise/vue) | Vue 3.5+ | <https://normanaranez.github.io/vue-gridwise/> |
-| [`@gridwise/angular`](https://www.npmjs.com/package/@gridwise/angular) | Angular 22+ | <https://normanaranez.github.io/angular-gridwise/> |
-| [`@gridwise/svelte`](https://www.npmjs.com/package/@gridwise/svelte) | Svelte 5.56+ | <https://normanaranez.github.io/svelte-gridwise/> |
 
 ## Developing this project
 

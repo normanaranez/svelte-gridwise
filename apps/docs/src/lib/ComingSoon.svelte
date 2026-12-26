@@ -1,7 +1,7 @@
 <script lang="ts">
   import { pageBySlug } from '../nav';
   import { reactUrl } from '../featureStatus';
-  import { README_COMING_SOON } from './site';
+  import { href } from './href';
 
   /**
    * The body of a coming-soon page: says the feature isn't in the Svelte grid yet and links React's page, labelled as
@@ -23,7 +23,7 @@
       <a href={reactUrl(slug)} class="font-medium text-link underline underline-offset-[3px]">See it in the React docs</a>
     </li>
     <li>
-      <a href={README_COMING_SOON} class="font-medium text-link underline underline-offset-[3px]">What else is coming (README)</a>
+      <a href={href('versioning#features-still-coming')} class="font-medium text-link underline underline-offset-[3px]">What else is coming</a>
     </li>
   </ul>
 </section>
