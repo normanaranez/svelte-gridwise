@@ -8,11 +8,12 @@
   import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/columnDrag';
   import { useDndDescribedBy } from '../../features/dnd/dndAccessibility';
   import { useDropKeys } from '../../features/dnd/dropKeys';
-  import { isSystemColumn } from '../../core/columns';
+  import { isRenamable, isSystemColumn } from '../../core/columns';
   import SortIndicator from '../../features/sort/SortIndicator.svelte';
   import ResizeHandle from '../../features/resize/ResizeHandle.svelte';
   import Popover from '../Menu/Popover.svelte';
   import HeaderMenu from './HeaderMenu.svelte';
+  import RenameInput from './RenameInput.svelte';
   import ColumnFilter from '../../features/filter/ColumnFilter.svelte';
   import Icon from '../Icon.svelte';
   import { stopEvents } from '../../core/stopEvents';
@@ -49,6 +50,13 @@
   let filterButton = $state<HTMLButtonElement | null>(null);
   let menuButton = $state<HTMLButtonElement | null>(null);
   let menuOpen = $state(false);
+  let renaming = $state(false);
+  const renamable = $derived(isRenamable(ui.grid.getColumnInfo(id)));
+  const canRename = $derived(!!ui.props.columnRenaming && renamable);
+  const renamed = $derived(renamable && !!ui.grid.config.columnLabels?.[id]);
+  const startRename = () => {
+    renaming = true;
+  };
 
   // System columns never register, so dnd-kit adds nothing to them (React doesn't spread its attributes either).
   const sortable = createSortable({
@@ -99,7 +107,10 @@
     // While the column is dragged (keyboard or pointer) Enter is `sortOnDrop`'s, which has already sorted it once, and a
     // keyboard drag's other keys are dnd-kit's (it prevents them).
     if (e.defaultPrevented || isDragging) return;
-    if (e.key === 'Enter' && canSort) {
+    if (e.key === 'F2' && canRename) {
+      e.preventDefault();
+      startRename();
+    } else if (e.key === 'Enter' && canSort) {
       e.preventDefault();
       column.toggleSorting(undefined, e.shiftKey);
     } else if (e.key === 'ArrowDown' && e.altKey && canFilter) {
@@ -154,9 +165,13 @@
 >
   {#if over}<span aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent"></span>{/if}
   <div class="flex min-w-0 flex-1 items-center gap-1 {justify[headerAlign]}">
-    <span class="truncate {textAlign[headerAlign]}">
-      {#if !header.isPlaceholder}<FlexRender {header} />{/if}
-    </span>
+    {#if renaming}
+      <RenameInput {id} onClose={() => (renaming = false)} />
+    {:else}
+      <span class="truncate {textAlign[headerAlign]}">
+        {#if header.isPlaceholder}{:else if renamed}{label}{:else}<FlexRender {header} />{/if}
+      </span>
+    {/if}
     <SortIndicator direction={sorted} index={sortIndex} multi={multiSort} />
   </div>
   {#if filtered}
@@ -164,7 +179,7 @@
       <Icon name="filter" fill="currentColor" width={12} height={12} />
     </span>
   {/if}
-  {#if canFilter || !isSystem}
+  {#if !renaming && (canFilter || !isSystem)}
     <span
       class="absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 {menuOpen ||
       filterOpen
@@ -217,7 +232,7 @@
     />
   {/if}
 </div>
-<HeaderMenu {column} {isGroup} anchor={menuButton} open={menuOpen} onClose={() => (menuOpen = false)} />
+<HeaderMenu {column} {isGroup} anchor={menuButton} open={menuOpen} onClose={() => (menuOpen = false)} onRename={canRename ? startRename : undefined} />
 <Popover
   open={filterOpen}
   anchor={filterButton}

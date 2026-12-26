@@ -14,7 +14,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `packages/datagrid/src/DataGrid.svelte` | The styled component: layout, keyboard navigation, export, ref API (exports used through `bind:this`) |
 | `packages/datagrid/src/features/<area>/` | One folder per feature, mirroring React's folders |
 | `packages/datagrid/tests/{unit,components,contracts,ssr,types}` | Vitest + Testing Library Svelte (jsdom); `contracts/` pins the official Svelte libraries' behaviour |
-| `apps/docs/` | Docs site (SvelteKit + adapter-static + mdsvex, D3; structure D44): React's 46 pages as `src/routes/<slug>/+page.svx`, nav in `src/nav.ts`, `ready`/`soon` statuses in `src/featureStatus.ts`, shared pieces in `src/lib/` (`#lib/…`), tests in `apps/docs/tests/` |
+| `apps/docs/` | Docs site (SvelteKit + adapter-static + mdsvex, D3; structure D44): React's 47 pages as `src/routes/<slug>/+page.svx`, nav in `src/nav.ts`, `ready`/`soon` statuses in `src/featureStatus.ts`, shared pieces in `src/lib/` (`#lib/…`), tests in `apps/docs/tests/` |
 | `apps/docs/src/examples/*.svelte` | Live examples; the docs show each file's own source (`<Example name files>`) |
 | `examples/repro-template/` | Vite + Svelte app for bug reproductions (private, Changesets-ignored; the bug template and needs-repro link it) |
 | `e2e/` | Playwright: `site.spec` crawls every docs page of the public build (links, console, axe light/dark), `site-shell.spec`, `spikes/` (Phase 1 spike pages, built only with `VITE_DOCS_SPIKES=1`) |

@@ -42,6 +42,12 @@ const allowed: { file: string; kind: 'classes' | 'data'; svelteOnly?: string[]; 
     reason: 'the ring on the group chip a dragged chip is over (`GroupChip.svelte`), where React slides the chips aside (D51)',
   },
   { file: 'features/i18n/locales/en.ts', kind: 'classes', reactOnly: ['collapse', 'filter', 'grid'], reason: 'words of the English strings, not classes; the file is in `@gridwise/core` now' },
+  {
+    file: 'components/Header/RenameInput.svelte',
+    kind: 'classes',
+    svelteOnly: ['w-full', 'min-w-0', 'cursor-text', 'rounded', 'border', 'border-dg-accent', 'bg-dg-bg', 'px-1', 'py-0.5', 'text-dg-text', 'outline-none', 'select-text', 'blur'],
+    reason: 'React\'s `RenameInput.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves (`blur` is an event name)',
+  },
   { file: 'features/tree/treeData.ts', kind: 'classes', reactOnly: ['dg-tree'], reason: 'the tree column\'s id, not a class; the file is in `@gridwise/core` now' },
 ];
 

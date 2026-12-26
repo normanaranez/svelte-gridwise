@@ -43,6 +43,7 @@ import {
   buildTreeFromDefs,
   getDefaultAlignment,
   indexColumnDefs,
+  isRenamable,
   isSystemColumn,
   asShape,
   prepareColumnDefs,
@@ -63,6 +64,7 @@ import {
   moveColumn as moveColumnInTree,
   orderTree,
   pinColumn as pinColumnInTree,
+  setColumnLabel,
   setRowsSelected,
   setTreeRowSelected,
   treeCheckState,
@@ -187,7 +189,12 @@ export interface GridActions {
   setGrouping: (grouping: string[]) => void;
   /** Sets the width of the given columns, in pixels. Other columns keep theirs. */
   setColumnSizes: (sizes: Record<string, number>) => void;
-  /** Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. */
+  /**
+   * Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without
+   * `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`).
+   */
+  renameColumn: (id: string, label: string | undefined) => void;
+  /** Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. */
   resetColumn: (id: string) => void;
   /** Resets the whole layout, like `ref.resetConfig()`. */
   resetColumns: () => void;
@@ -219,7 +226,7 @@ export interface DataGridInstance<TData extends RowData> {
   readonly columnIndex: Map<string, ColumnNode>;
   /** A column's definition details (label, meta, parent group), or undefined for an unknown id. */
   getColumnInfo: (id: string) => ColumnInfo | undefined;
-  /** A column's plain-text label: `meta.label`, else a string `header`, else the id. */
+  /** A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. */
   getLabel: (id: string) => string;
   /** Loading state and actions for the rows. */
   readonly data: DataState;
@@ -1054,7 +1061,10 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
       for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);
     });
   });
-  const getLabel = (id: string) => columnInfo.get(id)?.label ?? id;
+  const getLabel = (id: string) => {
+    const info = columnInfo.get(id);
+    return (isRenamable(info) ? config.columnLabels?.[id] : undefined) ?? info?.label ?? id;
+  };
 
   // React rebuilds `actions` when its inputs change. Here the readers (canMoveColumn, getPinSide, getAlign) read
   // tracked, so a template or $derived that calls them stays current; the mutating actions are `handler`s, so calling
@@ -1145,6 +1155,16 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
         { type: 'align', columnId: id, target, from: prev[key], to: align },
       );
     }),
+    renameColumn: handler((id, label) => {
+      const info = columnInfo.get(id);
+      if (!isRenamable(info)) return;
+      update((c) => setColumnLabel(c, id, label, info.label), {
+        type: 'rename',
+        columnId: id,
+        from: config.columnLabels?.[id] ?? info.label,
+        to: label?.trim() || info.label,
+      });
+    }),
     setVisibility: handler((ids, visible) => {
       const index = indexNow();
       const leafIds = ids.flatMap((id) => {
@@ -1194,7 +1214,7 @@ export function createDataGrid<TData extends RowData>(options: MaybeGetter<UseDa
             delete alignment[x];
           }
           return {
-            ...c,
+            ...ids.reduce((next, x) => setColumnLabel(next, x), c),
             columnSizing: sizing,
             columnVisibility: visibility,
             alignment,

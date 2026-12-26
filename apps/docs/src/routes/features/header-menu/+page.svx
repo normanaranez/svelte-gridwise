@@ -1,12 +1,13 @@
 <script lang="ts">
   import Example from '#lib/Example.svelte';
   import Kbd from '#lib/Kbd.svelte';
+  import { href } from '#lib/href.ts';
   import PropsTable from '#lib/PropsTable.svelte';
 </script>
 
 # Header Menu
 
-Each header has a menu (the ⋮ button, <Kbd>Shift</Kbd>+<Kbd>F10</Kbd>, or the context-menu key) with sort, filter, pin, alignment, autosize, hide and reset. Items are hidden when the column's meta turns the feature off.
+Each header has a menu (the ⋮ button, <Kbd>Shift</Kbd>+<Kbd>F10</Kbd>, or the context-menu key) with sort, filter, pin, alignment, autosize, hide and reset, and rename with <a href={href('features/column-renaming')}><code>columnRenaming</code></a>. Items are hidden when the column's meta turns the feature off.
 
 `getContextMenuItems` returns the menu to show. It receives the default items, so you can keep, reorder, remove or add to them.
 

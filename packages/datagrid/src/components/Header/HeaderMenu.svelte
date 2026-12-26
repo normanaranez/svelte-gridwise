@@ -12,17 +12,20 @@
     anchor,
     open,
     onClose,
+    onRename,
   }: {
     column: GridColumn<TData>;
     isGroup: boolean;
     anchor: HTMLElement | null;
     open: boolean;
     onClose: () => void;
+    /** Starts renaming the column; left out when it can't be renamed. */
+    onRename: (() => void) | undefined;
   } = $props();
 
   const ui = useGridUi<TData>();
   // React mounts the menu only while open; here it stays mounted (portal.ts), so build the entries only while open.
-  const items = $derived(open ? headerMenuItems(ui, column, isGroup) : []);
+  const items = $derived(open ? headerMenuItems(ui, column, isGroup, onRename) : []);
 </script>
 
 <Menu
