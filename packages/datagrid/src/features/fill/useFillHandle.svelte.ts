@@ -37,10 +37,10 @@ const ids = (min: number, max: number, list: readonly { id: string }[] | readonl
 export function useFillHandle<TData extends RowData>(
   table: SvelteTable<GridFeatures, TData>,
   editing: EditingInternal<TData>,
-  enabled: () => boolean,
+  mode: () => boolean | 'series' | undefined,
 ): FillUi {
   let drag = $state.raw<Drag | null>(null);
-  const on = $derived(enabled() && editing.hasEditableColumns && !editing.active);
+  const on = $derived(!!mode() && editing.hasEditableColumns && !editing.active);
   // `getRangeContext` reads the table untracked (it serves actions); the handle follows the focus, the range and the rows.
   const ctx = $derived.by(() => {
     if (!on && !drag) return undefined;
@@ -84,7 +84,7 @@ export function useFillHandle<TData extends RowData>(
         const c = ctx;
         drag = null;
         if (!d?.target || !c) return;
-        const filled = editing.fill(d.source, d.target);
+        const filled = editing.fill(d.source, d.target, mode() === 'series');
         const first = filled && c.rows[filled.minRowIndex];
         const last = filled && c.rows[filled.maxRowIndex];
         const firstColumn = filled && c.columnIds[filled.minColumnIndex];

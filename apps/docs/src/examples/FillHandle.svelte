@@ -26,6 +26,7 @@
   }));
 
   // Select a cell (or a block), then drag the small square at its corner down or across to copy it.
+  // 'series' makes numbers and dates go on: select the hours 2 and 3 and drag to get 4, 5, 6.
   // Ctrl/Cmd+D fills the selection down from its first row. Ctrl/Cmd+Z undoes a whole fill.
   let rows = $state.raw(initial);
   const onCellsEdit = (edits: CellEditParams<Task>[]) => {
@@ -41,7 +42,7 @@
   data={rows}
   getRowId={(r) => r.id}
   height={420}
-  fillHandle
+  fillHandle="series"
   {onCellsEdit}
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}

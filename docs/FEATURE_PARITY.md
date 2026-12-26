@@ -125,7 +125,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `rowDrag` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`RowDrag.test.ts`, `RowDragUi.test.ts`) |
 | `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | callback prop, same name and args | `src/DataGrid.svelte` | ☑ done + tested (`RowDrag.test.ts`) |
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`RowDrag.test.ts`, `RowDragUi.test.ts` pointer) |
-| `fillHandle` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`FillHandle.test.ts`; `EditingUi.test.ts` class slot) |
+| `fillHandle` | `boolean \| 'series'` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`FillHandle.test.ts`; `EditingUi.test.ts` class slot) |
 | `loadMoreThreshold` | `number` |  | 10 | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`) |
 | `getRowId` | `(row: TData, index: number) => string` | ✔ |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`DataGridBehaviour.test.ts` (CellErrorBoundary)) |
 | `manualSorting` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`PublicProps.test.ts`) |
@@ -844,7 +844,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/EditingDataModes.test.tsx` | 6 | `tests/components/EditingDataModes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (6/6) |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | `tests/components/EditingReviewFixes.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (9/9) |
 | `tests/components/ExternalControls.test.tsx` | 8 | `tests/components/ExternalControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (8/8) |
-| `tests/components/FillHandle.test.tsx` | 18 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (18/18) |
+| `tests/components/FillHandle.test.tsx` | 25 | `tests/components/FillHandle.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (25/25) |
 | `tests/components/FitColumns.test.tsx` | 7 | `tests/components/FitColumns.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (7/7) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `tests/components/HeadlessHistory.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (3/3) |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `tests/components/InfiniteCursor.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (1/1, both cursor kinds) |

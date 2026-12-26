@@ -799,7 +799,7 @@
     return () => el.removeEventListener('paste', onPaste);
   });
 
-  const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+  const fill = useFillHandle(table, editing, () => props.fillHandle);
   // Stable, so the grips don't re-run when the drag arguments are rebuilt.
   const isDroppable = (row: GridRow<TData>) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original);
   const rowDrag = useRowDrag<TData>(() => {
