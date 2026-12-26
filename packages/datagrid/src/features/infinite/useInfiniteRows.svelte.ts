@@ -1,7 +1,7 @@
 /** Server pages loaded on demand (React's `useInfiniteRows`). */
 import { untrack } from 'svelte';
 import type { FetchPage, FilterItem, SortItem } from '../../types';
-import { sameCursor, stableStringify } from '../persistence/config';
+import { sameCursor, stableStringify } from '@gridwise/core';
 import { read, type MaybeGetter } from '../../core/getter';
 
 export interface DataQuery {

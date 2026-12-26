@@ -71,10 +71,13 @@ import {
   type ColumnNode,
   type GridLocale,
   type OverlayEntry,
+  CONFIG_VERSION,
+  sanitizeConfig,
+  stableStringify,
+  type ConfigDefaults,
 } from '@gridwise/core';
 import { handler, read, type MaybeGetter } from './getter';
 import { rawArray, rawRecord } from './raw';
-import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
 import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig.svelte';
 import { useViews, type ViewsApi } from '../features/persistence/views.svelte';
 import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows.svelte';

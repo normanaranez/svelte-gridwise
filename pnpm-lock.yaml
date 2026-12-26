@@ -343,9 +343,6 @@ importers:
       '@tanstack/svelte-virtual':
         specifier: ^3.14.4
         version: 3.14.4(svelte@5.63.0)
-      esm-env:
-        specifier: ^1.2.2
-        version: 1.2.2
     devDependencies:
       '@size-limit/file':
         specifier: ^14.3.0

@@ -24,7 +24,7 @@ export type {
 export { isRowSelected, toggleRow, setRowsSelected, selectAllAcrossPages, countSelected } from '@gridwise/core';
 export { toTsv, parseTsv } from '@gridwise/core';
 export { toCsv } from '@gridwise/core';
-export { configsEqual, CONFIG_VERSION } from './features/persistence/config';
+export { configsEqual, CONFIG_VERSION } from '@gridwise/core';
 export { localStorageAdapter, sessionStorageAdapter, noopStorageAdapter, memoryStorageAdapter } from '@gridwise/core';
 export { en } from '@gridwise/core';
 export { TREE_COLUMN_ID } from '@gridwise/core';

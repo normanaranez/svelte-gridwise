@@ -4,7 +4,7 @@
 // and the README (the npm page, React's headings only) must name none of it (D54).
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataGridProps, DataGridRef, GridColumnMeta } from '../types';
-import { warnOnce } from './warnOnce';
+import { warnOnce } from '@gridwise/core';
 
 type Props = DataGridProps<RowData>;
 

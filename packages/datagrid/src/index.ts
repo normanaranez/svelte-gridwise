@@ -23,7 +23,7 @@ export { en } from '@gridwise/core';
 export { mergeLocale } from '@gridwise/core';
 
 export { localStorageAdapter, sessionStorageAdapter, noopStorageAdapter, memoryStorageAdapter } from '@gridwise/core';
-export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
+export { CONFIG_VERSION, configsEqual } from '@gridwise/core';
 
 export { defaultHotkeys } from '@gridwise/core';
 export { aggregations } from '@gridwise/core';

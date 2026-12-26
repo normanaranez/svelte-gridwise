@@ -787,6 +787,6 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **`types.ts` stays here.** Core has its own copy of the framework-free types; `coreTypes` checks that the two are identical.
 - **Files typed with TanStack Table stay here** (`core/columns.ts`, `core/features.ts`, `features/grouping/toggleGroup.ts`, …): the adapters pin `@tanstack/table-core` to different exact versions.
 - **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
-- **`core/warnOnce.ts`, `features/persistence/config.ts` and `isViewModified` stay.** Core's `warnOnce` reads `process.env`, so it also warns in production browser builds; this package's is silent there (D43).
+- **`core/warnOnce.ts`, `features/persistence/config.ts` and `isViewModified` moved a release later.** Core 0.1.0 also warned in production browser builds, where this package is silent (D43). Core 0.1.1 is silent there too, so the copies and the `esm-env` dependency are gone. One difference: on a server, a warning now depends on `NODE_ENV` when the app runs, not on how it was built.
 - **`markupParity.test.ts` allows two more differences:** words of the English locale and the tree column's id, which the check had read as classes and whose files are now in core.
 - **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`).

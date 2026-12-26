@@ -1,6 +1,5 @@
 import type { GridColumnDef } from '../src';
-import { buildColumnTree, type ColumnLike } from '@gridwise/core';
-import { CONFIG_VERSION, type ConfigDefaults } from '../src/features/persistence/config';
+import { buildColumnTree, type ColumnLike, CONFIG_VERSION, type ConfigDefaults } from '@gridwise/core';
 
 export interface Person {
   id: string;

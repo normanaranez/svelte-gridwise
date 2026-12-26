@@ -9,9 +9,9 @@ import { untrack } from 'svelte';
 import type { ExpandedState } from '@tanstack/svelte-table';
 import type { FetchGroups, FetchPage, GroupResult } from '../../types';
 import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows.svelte';
-import { sameCursor, stableStringify } from '../persistence/config';
-import { read, type MaybeGetter } from '../../core/getter';
 import {
+  sameCursor,
+  stableStringify,
   buildServerTree,
   emptyCache,
   groupPathKey,
@@ -22,6 +22,7 @@ import {
   type ServerGroupCache,
   type ServerNode,
 } from '@gridwise/core';
+import { read, type MaybeGetter } from '../../core/getter';
 
 /** At most this many group/row requests run at once. */
 export const MAX_IN_FLIGHT = 6;

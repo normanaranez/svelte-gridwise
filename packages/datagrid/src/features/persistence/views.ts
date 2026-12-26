@@ -1,20 +1,5 @@
-/**
- * What stays here of React's `views.ts`: the types, and `isViewModified`, whose `upgradeSchema` warns through this
- * package's `warnOnce` (silent in production builds, D43). The other view operations are in `@gridwise/core`.
- */
-import type { GridConfig, GridView, ViewsState } from '../../types';
-import { configsEqual, upgradeSchema } from './config';
-
-/**
- * Whether the config differs from what applying the active view would give. Applying merges the view over the current
- * config and then `normalize`s it (filling in columns added since the view was saved), so this does the same.
- */
-export function isViewModified(state: ViewsState, config: GridConfig, normalize: (c: GridConfig) => GridConfig = (c) => c): boolean {
-  const active = state.views.find((v) => v.id === state.activeViewId);
-  if (!active) return false;
-  const applied = normalize({ ...config, ...upgradeSchema(active.config as Record<string, unknown>) } as GridConfig);
-  return !configsEqual(applied, config);
-}
+/** What stays here of React's `views.ts`: the type. The operations are in `@gridwise/core`. */
+import type { GridView, ViewsState } from '../../types';
 
 export interface ViewsApi {
   state: ViewsState;

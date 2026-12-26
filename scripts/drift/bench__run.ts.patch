@@ -1,4 +1,4 @@
-@@ -1,17 +1,22 @@
+@@ -1,17 +1,24 @@
  /**
 - * Hot paths on 100k rows, with time budgets. `pnpm --filter @gridwise/react bench`
 + * Hot paths on 100k rows, with time budgets. `pnpm --filter @gridwise/svelte bench`
@@ -11,6 +11,9 @@
 -import { toCsv } from '../src/features/export/exportCsv';
 -import { parseTsv, toTsv } from '../src/features/range/clipboard';
 -import { buildColumnTree, moveColumn } from '../src/core/columnTree';
+-import { createDefaultConfig, sanitizeConfig, type ConfigDefaults } from '../src/features/persistence/config';
+-import { aggregations } from '../src/features/grouping/aggregations';
+-import type { ExportTable } from '../src/features/export/exportModel';
 +import {
 +  aggregations,
 +  buildColumnTree,
@@ -21,10 +24,10 @@
 +  toCsv,
 +  toTsv,
 +  type ExportTable,
++  createDefaultConfig,
++  sanitizeConfig,
++  type ConfigDefaults,
 +} from '@gridwise/core';
- import { createDefaultConfig, sanitizeConfig, type ConfigDefaults } from '../src/features/persistence/config';
--import { aggregations } from '../src/features/grouping/aggregations';
--import type { ExportTable } from '../src/features/export/exportModel';
  import { makePeople } from '../tests/fixtures';
  
  interface Case {

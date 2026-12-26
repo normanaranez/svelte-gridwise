@@ -7,7 +7,7 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, createDataGrid, type DataGridInstance, type DataGridProps, type FetchPageParams, type FetchPageResult, type GridColumnDef, type UseDataGridOptions } from '../../src';
 import { act, renderHook } from '../renderHook.svelte';
-import { resetWarnings } from '../../src/core/warnOnce';
+import { resetWarnings } from '@gridwise/core';
 
 interface Item {
   id: string;

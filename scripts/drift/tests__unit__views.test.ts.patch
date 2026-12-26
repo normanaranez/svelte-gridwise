@@ -1,4 +1,4 @@
-@@ -1,22 +1,7 @@
+@@ -1,239 +1,18 @@
 -import { act, renderHook, waitFor } from '@testing-library/react';
 -import {
 -  addView,
@@ -11,23 +11,30 @@
 -  setDefaultView,
 -  useViews,
 -} from '../../src/features/persistence/views';
-+import { act, renderHook, waitFor } from '../renderHook.svelte';
-+import { memoryStorageAdapter } from '@gridwise/core';
-+import { isViewModified, useViews } from '../../src/features/persistence/views.svelte';
- import { createDefaultConfig } from '../../src/features/persistence/config';
+-import { createDefaultConfig } from '../../src/features/persistence/config';
 -import {
 -  localStorageAdapter,
 -  memoryStorageAdapter,
 -  noopStorageAdapter,
 -  sessionStorageAdapter,
 -} from '../../src/features/persistence/storageAdapters';
++import { act, renderHook, waitFor } from '../renderHook.svelte';
++import { memoryStorageAdapter, createDefaultConfig } from '@gridwise/core';
++import { useViews } from '../../src/features/persistence/views.svelte';
  import type { GridConfig, GridConfigInput, GridView, ViewsState } from '../../src';
  import { makeDefaults } from '../fixtures';
  
-@@ -31,92 +16,6 @@ const state = (over: Partial<ViewsState> = {}): ViewsState => ({
-   ...over,
- });
- 
+ const base: GridConfig = createDefaultConfig(makeDefaults());
+ const compact: GridConfig = { ...base, density: 'compact' };
+-const builtIn: GridView = { id: 'builtin', name: 'Built-in', config: base, readOnly: true };
+-const mine: GridView = { id: 'mine', name: 'Mine', config: base };
+-const state = (over: Partial<ViewsState> = {}): ViewsState => ({
+-  views: [builtIn, mine],
+-  activeViewId: null,
+-  defaultViewId: null,
+-  ...over,
+-});
+-
 -describe('createViewId', () => {
 -  it('returns unique ids', () => {
 -    const ids = new Set(Array.from({ length: 50 }, () => createViewId()));
@@ -114,13 +121,42 @@
 -  });
 -});
 -
- describe('isViewModified', () => {
-   it('is false with no active view', () => {
-     expect(isViewModified(state(), compact)).toBe(false);
-@@ -153,87 +52,12 @@ describe('isViewModified', () => {
-   });
- });
- 
+-describe('isViewModified', () => {
+-  it('is false with no active view', () => {
+-    expect(isViewModified(state(), compact)).toBe(false);
+-  });
+-
+-  it('compares the active view config with the current config', () => {
+-    expect(isViewModified(state({ activeViewId: 'mine' }), base)).toBe(false);
+-    expect(isViewModified(state({ activeViewId: 'mine' }), compact)).toBe(true);
+-  });
+-
+-  it('ignores the sidebar state', () => {
+-    expect(isViewModified(state({ activeViewId: 'mine' }), { ...base, sidebarOpen: !base.sidebarOpen })).toBe(false);
+-  });
+-
+-  it('a view that leaves out a field is not modified by that field', () => {
+-    const { density: _d, globalFilter: _g, ...partial } = base;
+-    const lean: GridView = { id: 'lean', name: 'Lean', config: partial };
+-    const s = { ...state({ activeViewId: 'lean' }), views: [lean] };
+-    expect(isViewModified(s, compact)).toBe(false);
+-    expect(isViewModified(s, { ...compact, columnOrder: [...compact.columnOrder].reverse() })).toBe(true);
+-  });
+-
+-  it('a view saved before a column was added is not modified once applied', () => {
+-    const older = { ...base, columnOrder: base.columnOrder.slice(0, -1) };
+-    const s = { ...state({ activeViewId: 'old' }), views: [{ id: 'old', name: 'Old', config: older }] };
+-    // Applying fills the new column back in, as sanitizeConfig does.
+-    const normalize = (c: GridConfig) => ({ ...c, columnOrder: base.columnOrder });
+-    expect(isViewModified(s, base, normalize)).toBe(false);
+-    expect(isViewModified(s, compact, normalize)).toBe(true);
+-  });
+-
+-  it('is false when the active id no longer exists', () => {
+-    expect(isViewModified(state({ activeViewId: 'ghost' }), compact)).toBe(false);
+-  });
+-});
+-
 -describe('storage adapters', () => {
 -  afterEach(() => {
 -    localStorage.clear();
@@ -195,7 +231,7 @@
 -    expect(noopStorageAdapter.get('k')).toBeNull();
 -  });
 -});
--
+ 
  describe('useViews', () => {
    const setup = (storage = memoryStorageAdapter(), config: GridConfig = base) => {
      const applyConfig = vi.fn<(c: GridConfigInput) => void>();
@@ -206,7 +242,7 @@
        { initialProps: { config } },
      );
      return { ...hook, storage, applyConfig };
-@@ -249,6 +73,29 @@ describe('useViews', () => {
+@@ -249,6 +28,29 @@ describe('useViews', () => {
      expect(stored.activeViewId).toBe(result.current.state.activeViewId);
    });
  

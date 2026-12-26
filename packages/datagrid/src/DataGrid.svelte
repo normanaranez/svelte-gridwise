@@ -52,6 +52,7 @@
     writeClipboard,
     type ExportTable,
     type NavigationKey,
+    parseConfig,
   } from '@gridwise/core';
   import { setGridUi, type ElementRef, type GridUiContextValue, type MutableElementRef } from './components/GridContext';
   import type { ColumnLayout } from './components/layout';
@@ -73,7 +74,6 @@
   import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
   import { useStickyStacks } from './features/pinnedRows/useStickyStacks.svelte';
   import { useThemeContext } from './theme/ThemeProvider';
-  import { parseConfig } from './features/persistence/config';
   import type { EditingInternal } from './features/editing/useCellEditing.svelte';
   import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.svelte';
   import { getFormatForDisplay } from '@tanstack/svelte-hotkeys';
