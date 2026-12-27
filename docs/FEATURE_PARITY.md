@@ -194,6 +194,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `groupPanelSize` | `'small' \| 'medium' \| 'large'` |  | 'small' | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`RowGrouping.test.ts`) |
 | `groupPanelHeight` | `number` |  | 40 | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`RowGrouping.test.ts`) |
 | `showFooterTotals` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ServerGrouping.test.ts` 'footer combines top-level aggregates…'; `ColumnColors.test.ts`; pinned bottom rows join it with group 13) |
+| `showSelectionSummary` | `boolean` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`SelectionSummary.test.ts`, e2e `sums up the selected cells`) |
 | `fetchGroups` | `FetchGroups` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done (`ServerGrouping.test.ts` 36/36) |
 | `groupDefaultExpanded` | `number` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`RowGrouping.test.ts`) |
 | `treeData` | `TreeDataOptions<TData>` |  |  | prop; `column.renderLabel` is `Snippet<[row, label: string]>` | `src/DataGrid.svelte` | ☑ done (`TreeData.test.ts` 9/9: the three input styles; `TreeDataUi.test.ts`: `renderLabel` snippet, column options, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`) |
