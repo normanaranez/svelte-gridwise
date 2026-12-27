@@ -327,7 +327,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   Set-filter loading is derived (`loadedFor !== options`), with the abort in the effect cleanup, and its options track
   only React's `useMemo` deps (the rest untracked), so ticking an open server list doesn't reload it. The operator
   selects write the applied operator back after a change (`resync`), as React's controlled select snaps back when an
-  operator picked before any value leaves the filter empty. With `showToolbar={false}` the `toolbar` snippet gets a
+  operator picked before any value leaves the filter empty (replaced 2026-12-27: see "Filter editor draft"). With `showToolbar={false}` the `toolbar` snippet gets a
   default toolbar that renders nothing (React passes `null`). The toolbar is built now with search, undo/redo and
   density so the search twins run; views (group 7), export (6), the shortcuts button and the shortcut hints in button
   titles (16) arrive with their features. The filter button now renders, so autosize's measured header controls match
@@ -831,3 +831,22 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **It isn't a live region** (`aria-live="off"` inside the status bar): it changes with every cell a range grows by, which a screen reader would read out each time. The text can still be read by moving to it.
 - **The size limit for all features moved from 156 kB to 158 kB** (measured 156.01 kB, rounded up, plus 1 kB).
 - **`SelectionSummary.svelte` is on the markup check's list of allowed differences**: React's component is newer than the pinned commit.
+
+## Filter editor draft (user, 2026-12-27)
+
+From the approved design for two-condition filters in `core-gridwise` (step 1).
+
+- **The filter editor keeps a draft.** The grid stores only finished filters, so a condition chosen before its value was lost: the menu jumped back to the default one, as React's did. `ColumnFilter` now holds what the user entered and sends the grid only a changed filter. The draft goes when the filter changes from elsewhere, when the popup closes and when its sidebar section is collapsed.
+- **Sidebar filter sections no longer follow the filter both ways.** A section opens when its column gets a filter; after that only the user closes it. Before, emptying the value closed the section in the middle of an edit.
+- **`resync` is gone**, and with it the rule from phase 7 that the menu shows the operator the grid applies. The two tests in `Filters.test.ts` that expected the menu to jump back now expect the chosen operator to stay.
+
+## Two conditions in one filter (user, 2026-12-27)
+
+- **`filterConditions` is 1 by default**, so nothing changes on upgrade. The format, matching and texts are in `@gridwise/core` 0.7.0 (its D23), and the design is in its `docs/superpowers/specs`.
+- **The option only controls what the editor offers.** A filter that already has `more` is always applied, described and editable; otherwise a saved view could filter by something nobody can see.
+- **A column with its own `filterFn` isn't offered a second condition** when the grid filters, because the function doesn't know `more`. With server filtering and tree data the function isn't used.
+- **An offered block nobody has touched has no "Remove condition"**: there is nothing to remove.
+- **The popup is placed again when its size changes**, because the editor grows while it is open.
+- **While it is open, the popup keeps its side of the header as long as it fits there**, so typing in a filter list doesn't make it jump.
+- **Text still waiting in the floating filter is dropped when a filter with several conditions arrives**, because it would erase the other conditions.
+- **The headless size limit moved from 55 kB to 57 kB** (measured 55.003 kB, rounded up, plus 1 kB); the limit for all features stays 158 kB (measured 157.71 kB).

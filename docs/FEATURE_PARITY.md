@@ -146,6 +146,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `cellSelection` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ApiRenames.test.ts`, `Selection.test.ts`) |
 | `copyHeaders` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Selection.test.ts`) |
 | `floatingFilters` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Filters.test.ts` floating filters) |
+| `filterConditions` | `1 \| 2` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`FilterConditions.test.ts`, e2e `filter-conditions.spec.ts`) |
 | `showToolbar` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Toolbar.test.ts`) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ToolbarControls.test.ts` 5/5; export: `Export.test.ts`; shortcuts button and title hints: `ShortcutsDialog.test.ts`) |
 | `theme` | `ThemeInput` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`PublicProps.test.ts` (CSS variables per colour mode, `data-dg-theme`)) |
@@ -812,7 +813,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/unit/columnTree.test.ts` | 58 | `tests/unit/columnTree.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/columns.test.ts` | 21 | `tests/unit/columns.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/config.test.ts` | 35 | `tests/unit/config.test.ts` | copy, byte-identical | ☑ done + tested |
-| `tests/unit/describeFilter.test.ts` | 1 | `tests/unit/describeFilter.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (1/1, copied; drift patch) |
+| `tests/unit/describeFilter.test.ts` | 2 | `tests/unit/describeFilter.test.ts` | copy; swap `renderHook`/import for the Svelte helper | ☑ done + tested (2/2, copied; drift patch) |
 | `tests/unit/dropSlots.test.ts` | 8 | `tests/unit/dropSlots.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/editOverlay.test.ts` | 3 | `tests/unit/editOverlay.test.ts` | copy, byte-identical | ☑ done + tested |
 | `tests/unit/editParse.test.ts` | 16 | `tests/unit/editParse.test.ts` | copy, byte-identical | ☑ done + tested |
@@ -861,6 +862,8 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/RowGrouping.test.tsx` | 26 | `tests/components/RowGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (26/26) |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `tests/components/ServerGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (36/36) |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (18/18) |
+| `tests/components/FilterDraft.test.tsx` | 15 | `tests/components/FilterDraft.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (15/15) |
+| `tests/components/FilterConditions.test.tsx` | 21 | `tests/components/FilterConditions.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (21/21) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `tests/components/ToolbarControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (5/5) |
 | `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (9/9) |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (8/8) |

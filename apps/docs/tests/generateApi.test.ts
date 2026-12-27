@@ -40,6 +40,10 @@ describe('generate-api', () => {
     expect(member('ToolbarControls', 'search')?.deprecated).toBeUndefined();
   });
 
+  it('lists the members an interface inherits', () => {
+    expect(api.NumberFilterValue?.members.map((m) => m.name)).toEqual(['op', 'value', 'valueTo', 'kind', 'join', 'more']);
+  });
+
   it('is deterministic, and the committed api.json is current', () => {
     expect(renderApi(generateApi())).toBe(renderApi(api));
     const committed = readFileSync(new URL('../src/generated/api.json', import.meta.url), 'utf8');

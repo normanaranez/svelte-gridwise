@@ -54,6 +54,12 @@ const allowed: { file: string; kind: 'classes' | 'data'; svelteOnly?: string[]; 
     svelteOnly: ['dg-selection-summary', 'flex', 'flex-wrap', 'gap-x-4', 'justify-end', 'px-2'],
     reason: 'React\'s `SelectionSummary.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves',
   },
+  {
+    file: 'features/filter/ColumnFilter.tsx',
+    kind: 'classes',
+    svelteOnly: ['grid', 'gap-1', 'items-center'],
+    reason: 'React\'s `ColumnFilter.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves (`grid` is the name of the built-in filter function)',
+  },
   { file: 'features/tree/treeData.ts', kind: 'classes', reactOnly: ['dg-tree'], reason: 'the tree column\'s id, not a class; the file is in `@gridwise/core` now' },
 ];
 

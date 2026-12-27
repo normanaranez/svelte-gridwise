@@ -41,12 +41,15 @@
   let el = $state<HTMLDivElement | null>(null);
   let pos = $state.raw<{ top: number; left: number } | null>(null);
 
+  let place: (() => void) | undefined;
+
   // React's layout effect: place before paint, again next frame (the popover's own size is known then), and on
   // resize and any scroll.
   $effect.pre(() => {
     if (!open || !anchor) return;
     const a = anchor;
-    const place = () => {
+    let above = false;
+    const run = () => {
       const r = a.getBoundingClientRect();
       const w = el?.offsetWidth ?? 220;
       const h = el?.offsetHeight ?? 200;
@@ -55,18 +58,33 @@
       let left = alignEnd ? r.right - w : r.left;
       let top = r.bottom + 4;
       left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
-      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+      // Keep the side while the popover fits there, so it doesn't jump when its content changes.
+      if (above ? r.top - h - 4 < 8 : top + h > window.innerHeight - 8) above = top + h > window.innerHeight - 8;
+      if (above) top = Math.max(8, r.top - h - 4);
       pos = { top, left };
     };
-    place();
-    const raf = requestAnimationFrame(place);
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
+    place = run;
+    run();
+    const raf = requestAnimationFrame(() => {
+      // Its real size is known now: choose the side again.
+      above = false;
+      run();
+    });
+    window.addEventListener('resize', run);
+    window.addEventListener('scroll', run, true);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', run);
+      window.removeEventListener('scroll', run, true);
     };
+  });
+
+  // The content can grow while it is open (a second filter condition).
+  $effect(() => {
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const resize = new ResizeObserver(() => place?.());
+    resize.observe(el);
+    return () => resize.disconnect();
   });
 
   // Focus in on open, back to the anchor on close.

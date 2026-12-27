@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/svelte",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "AG Grid-style data grid for Svelte 5 built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "svelte",
@@ -98,7 +98,7 @@
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/state": "0.5.4",
     "@dnd-kit/svelte": "0.5.4",
-    "@gridwise/core": "^0.6.0",
+    "@gridwise/core": "^0.7.0",
     "@tanstack/svelte-hotkeys": "^1.1.0",
     "@tanstack/svelte-pacer": "^0.2.0",
     "@tanstack/svelte-table": "^9.3.5",
