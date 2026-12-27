@@ -43,7 +43,7 @@ describe('README', () => {
   it('uses only absolute links, which also work on npm', () => {
     const targets = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]!);
     expect(targets.length).toBeGreaterThan(0);
-    for (const t of targets) expect(t, t).toMatch(/^(https:\/\/|#)/);
+    for (const t of targets) expect(t, t).toMatch(/^(https:\/\/|mailto:|#)/);
     // In-page anchors point at headings that exist.
     for (const t of targets.filter((x) => x.startsWith('#'))) {
       const slugs = [...readme.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]!.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'));
@@ -173,13 +173,14 @@ describe('README', () => {
       '### Layout',
       '### Scripts',
       '## Contributing',
+      '## Priority support and custom features',
       '## Support this project',
       '## License',
     ]);
   });
 
-  it('keeps the React-to-Svelte table on the Getting Started page, with the note on where to import renderSnippet', () => {
-    const page = sectionOf(read('apps/docs/src/routes/getting-started/+page.svx'), 'Coming from React');
+  it('keeps the React-to-Svelte table on the Versioning page, with the note on where to import renderSnippet', () => {
+    const page = sectionOf(read('apps/docs/src/routes/versioning/+page.svx'), 'Coming from React');
     for (const row of [
       '| `@gridwise/react` | `@gridwise/svelte` |',
       '`<DataGrid bind:this={grid} />`',

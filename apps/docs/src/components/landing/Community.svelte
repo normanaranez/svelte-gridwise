@@ -3,7 +3,7 @@
   import { asset } from '$app/paths';
   import { href } from '#lib/href.ts';
   import Icon from '#lib/site/Icon.svelte';
-  import { BMC_URL, GITHUB_URL, SPONSOR_URL } from '#lib/site.ts';
+  import { BMC_URL, CONTACT_URL, GITHUB_URL, SPONSOR_URL } from '#lib/site.ts';
   import Reveal from './Reveal.svelte';
 </script>
 
@@ -43,6 +43,13 @@
             <img src={asset('brand/bmc-qr.png')} alt="" width="112" height="112" loading="lazy" class="size-28" />
           </a>
         </div>
+      </div>
+      <div class="relative mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-8">
+        <div>
+          <p class="font-bold text-heading">Need priority support or a custom feature?</p>
+          <p class="mt-1 text-sm break-words text-fg-muted">Tell me what you need and by when.</p>
+        </div>
+        <a href={CONTACT_URL} class="ov-btn ov-btn-secondary"><Icon name="mail" /> Contact me</a>
       </div>
     </Reveal>
   </div>

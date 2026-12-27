@@ -8,6 +8,10 @@ Please [open an issue](https://github.com/normanaranez/svelte-gridwise/issues/ne
 
 Ask in [GitHub Discussions](https://github.com/normanaranez/svelte-gridwise/discussions).
 
+## Priority support and custom features
+
+Need priority support or a custom feature? [Contact me](mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Svelte) and say what you need and by when.
+
 ## Contributing code
 
 See `CONTRIBUTING.md` in the repository for setup, tests and the release process. In short, with Node 24 and pnpm:
