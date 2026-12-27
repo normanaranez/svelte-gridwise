@@ -245,7 +245,7 @@ test.describe('RTL in a real browser', () => {
     const grid = await openExample(page, '/features/i18n-rtl', 'I18nRtl');
     const target = header(grid, 'lastName');
     const before = (await box(target)).width;
-    const handle = grid.getByRole('separator', { name: 'Resize Last name' });
+    const handle = grid.getByRole('separator', { name: 'تغيير عرض Last name' });
     const h = await box(handle);
     // In RTL the handle sits on the column's left edge (its end).
     expect(Math.abs(h.x + h.width / 2 - (await box(target)).x)).toBeLessThan(8);
@@ -326,4 +326,14 @@ test.describe('column drags across the grid', () => {
     await drag(page, aside.getByRole('button', { name: 'Move Email', exact: true }), aside.getByRole('button', { name: 'Move Name', exact: true }), 0.5);
     await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
   });
+});
+
+test('a ready-made language covers the toolbar, menus and row count', async ({ page }) => {
+  await openExample(page, '/features/i18n-rtl', 'I18nRtl');
+  const root = exampleSection(page, 'I18nRtl').locator('.dg-root');
+  await expect(root.getByPlaceholder('ابحث في كل الأعمدة…')).toBeVisible();
+  await expect(root.getByText('الصفوف: ٣٠٠ من ٣٠٠')).toBeVisible();
+  await root.getByRole('button', { name: /^قائمة العمود/ }).first().click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'فرز تصاعدي' })).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'تثبيت في البداية' })).toBeVisible();
 });
