@@ -861,6 +861,7 @@ tests swap `@testing-library/react` for `@testing-library/svelte` (same queries,
 | `tests/components/RowGrouping.test.tsx` | 26 | `tests/components/RowGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (26/26) |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `tests/components/ServerGrouping.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (36/36) |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `tests/components/SidebarTabs.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (18/18) |
+| `tests/components/FilterDraft.test.tsx` | 15 | `tests/components/FilterDraft.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (15/15) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `tests/components/ToolbarControls.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done + tested (5/5) |
 | `tests/components/TreeData.test.tsx` | 9 | `tests/components/TreeData.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (9/9) |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `tests/components/ViewsPanel.test.ts` | twin: `@testing-library/svelte`, same names and assertions | ☑ done (8/8) |
