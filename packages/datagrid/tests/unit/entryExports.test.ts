@@ -21,7 +21,7 @@ test('the headless entry exports the documented runtime API', () => {
       'createDataGrid', 'matchFilter', 'matchText', 'matchNumber', 'matchDate', 'matchSet', 'matchGlobal',
       'isRowSelected', 'toggleRow', 'setRowsSelected', 'selectAllAcrossPages', 'countSelected', 'toTsv', 'parseTsv',
       'toCsv', 'configsEqual', 'CONFIG_VERSION', 'localStorageAdapter', 'sessionStorageAdapter', 'noopStorageAdapter',
-      'memoryStorageAdapter', 'en', 'TREE_COLUMN_ID',
+      'memoryStorageAdapter', 'ar', 'de', 'en', 'es', 'fr', 'ja', 'TREE_COLUMN_ID',
     ].sort(),
   );
 });

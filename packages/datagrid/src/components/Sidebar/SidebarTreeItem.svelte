@@ -80,7 +80,7 @@
       tabindex="0"
       aria-disabled={disabled}
       aria-pressed={isDragging ? 'true' : undefined}
-      aria-roledescription="sortable"
+      aria-roledescription={t.columnItemRoleDescription}
       aria-describedby={describedBy()}
     >
       <Icon name="grip" />
@@ -103,9 +103,11 @@
     />
     <span class="flex-1 truncate {isGroup ? 'font-semibold' : ''}">{label}</span>
     {#if node.parentId === null && meta.pinnable !== false}
+      <!-- Longer texts in other languages would squeeze the column's name out. -->
       <select
         aria-label="{t.pin} {label}"
         class="h-6 rounded-dg border border-dg-input-border bg-dg-input px-1 text-xs"
+        style:max-width="96px"
         value={pinSide || ''}
         onchange={(e) => grid.actions.pinColumn(node.id, (e.currentTarget.value || false) as PinSide | false)}
       >

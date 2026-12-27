@@ -26,7 +26,7 @@ test('the main entry exports the documented runtime API', () => {
     [
       // React's list with `createDataGrid` for `useDataGrid` (D1) and the TanStack renderers (Q5).
       'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
-      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
+      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'ar', 'de', 'en', 'es', 'fr', 'ja', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'createDataGrid', 'FlexRender', 'renderSnippet', 'renderComponent',
     ].sort(),

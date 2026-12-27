@@ -11,6 +11,7 @@
   import DndLiveRegion from './DndLiveRegion.svelte';
   import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
   import { getDragData, type DropRect } from './columnDrag';
+  import { useGridUi } from '../../components/GridContext';
 
   let {
     onMove,
@@ -24,6 +25,8 @@
     children: Snippet;
   } = $props();
 
+  const ui = useGridUi();
+  const t = $derived(ui.grid.locale);
   let activeId = $state<string | null>(null);
   const label = (id: unknown) => getLabel(String(id));
 
@@ -68,25 +71,25 @@
       announcements: {
         dragstart: ({ operation }: OperationEvent) => {
           leftHome = false;
-          return `Picked up column ${label(operation.source?.id)}.`;
+          return t.columnDragPickedUp(label(operation.source?.id));
         },
         dragover: ({ operation }: OperationEvent) => {
           const { source, target } = operation;
           const name = label(source?.id);
           if (!leftHome && target && target.id === source?.id) return undefined;
           leftHome = true;
-          if (!target) return `Column ${name} is no longer over a drop target.`;
-          if (getDragData(target.data) === null) return `Column ${name} is over the group-by panel.`;
+          if (!target) return t.columnDragNoTarget(name);
+          if (getDragData(target.data) === null) return t.columnDragOverGroupPanel(name);
           return sameParent(source?.data, target.data)
-            ? `Column ${name} is over ${label(target.id)}.`
-            : `Column ${name} cannot move outside its group.`;
+            ? t.columnDragOver(name, label(target.id))
+            : t.columnDragOutsideGroup(name);
         },
         dragend: ({ operation, canceled }: OperationEvent & { canceled: boolean }) => {
           const name = label(operation.source?.id);
-          if (canceled) return `Moving column ${name} was cancelled.`;
-          if (!operation.target) return `Drop cancelled.`;
-          if (getDragData(operation.target.data) === null) return `Dropped column ${name} on the group-by panel.`;
-          return `Dropped column ${name} at ${label(operation.target.id)}.`;
+          if (canceled) return t.columnDragCancelled(name);
+          if (!operation.target) return t.columnDropCancelled;
+          if (getDragData(operation.target.data) === null) return t.columnDroppedOnGroupPanel(name);
+          return t.columnDropped(name, label(operation.target.id));
         },
       },
     }),
@@ -118,7 +121,7 @@
   <DndLiveRegion
     {describedById}
     liveRegionId="DndLiveRegion-{uid}"
-    instructions="To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel."
+    instructions={t.columnDragInstructions}
     {announcement}
   />
   <DragOverlay dropAnimation={null}>

@@ -1,1 +1,1 @@
-export * from '../../src/headless';
+export { createDataGrid } from '../../src/headless';

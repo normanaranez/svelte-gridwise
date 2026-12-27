@@ -56,6 +56,7 @@ A row is ticked only when a test covers it (CLAUDE.md, rule 12).
 | `defaultDensity` | constant | `src/theme/tokens.ts` | same | same | ☑ done + tested |
 | `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | `src/theme/tokens.ts` | same | same | ☑ done + tested (`entryExports.test.ts`) |
 | `en` | locale | `src/features/i18n/locales/en.ts` | same (byte-identical) | same | ☑ done + tested |
+| `de`, `fr`, `es`, `ja`, `ar` | locales | `@gridwise/core` | `@gridwise/core` | same | ☑ done + tested (`Locales.test.ts`) |
 | `mergeLocale` | function | `src/features/i18n/LocaleProvider.tsx` | `src/features/i18n/LocaleProvider.ts` (D22) | same | ☑ done + tested |
 | `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | `src/features/persistence/storageAdapters.ts` | same (byte-identical) | same | ☑ done (`Persistence.test.ts` with `memoryStorageAdapter`; the Phase 3 `views`/`useGridConfig` twins) |
 | `CONFIG_VERSION`, `configsEqual` | config | `src/features/persistence/config.ts` | same (byte-identical) | same | ☑ done + tested |

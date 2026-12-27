@@ -817,3 +817,10 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **`fillHandle` takes `'series'`**; `true` still copies, so nothing changes on upgrade. The rules are in `@gridwise/core` 0.4.0 (its D20).
 - **`Mod+D` always copies**, as in Excel.
 - **The size limits stay** (measured 155.44 of 156 kB, headless 54.97 of 55 kB).
+
+## Ready-made languages (user, 2026-12-27)
+
+- **`de`, `fr`, `es`, `ja` and `ar` are re-exported from `@gridwise/core` 0.5.0** (its D21), next to `en`, from the main and headless entries.
+- **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
+- **The headless size is measured for `createDataGrid` alone**, as React and Vue measure theirs (54.5 kB; the limit stays 55 kB). It bundled every export of the entry, which now includes five languages that only apps importing them load (about 2 kB each).
+- **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.

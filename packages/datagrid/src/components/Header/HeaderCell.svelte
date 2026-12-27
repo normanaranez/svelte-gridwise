@@ -142,7 +142,7 @@
   {@attach !isSystem && sortOnDrop}
   role="columnheader"
   tabindex="0"
-  aria-roledescription={isSystem ? undefined : 'sortable column header'}
+  aria-roledescription={isSystem ? undefined : ui.grid.locale.columnHeaderRoleDescription}
   aria-describedby={isSystem ? undefined : describedBy()}
   aria-disabled={isSystem ? undefined : dragDisabled}
   aria-colindex={colIndex}
