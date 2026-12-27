@@ -207,27 +207,30 @@ describe('inputs follow the committed filter', () => {
     expect(input).toHaveValue('');
   });
 
-  it('picking an operator before typing a value leaves the dropdown on the operator the grid applies', async () => {
+  it('an operator picked before typing a value stays, and the value typed next uses it', async () => {
     renderGrid();
     const dialog = await openFilter('First name');
     const select = within(dialog).getByRole('combobox', { name: 'First name Condition' });
     await userEvent.selectOptions(select, 'equals');
-    // An empty text filter is dropped (isFilterEmpty), so the applied operator is still the default.
-    expect(select).toHaveValue('contains');
+    // The grid drops an empty filter (isFilterEmpty); the editor keeps the operator as a draft.
+    expect(select).toHaveValue('equals');
+    expect(rowIds()).toHaveLength(8);
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'First name Value' }), 'First4');
+    expect(rowIds()).toEqual(['4']);
   });
 
-  it('the number and date dropdowns snap back the same way', async () => {
+  it('the number and date dropdowns keep the operator the same way', async () => {
     renderGrid({ columns: [...flatColumns, { accessorKey: 'joined', header: 'Joined', meta: { dataType: 'date' } }] });
     let dialog = await openFilter('Age');
     const num = within(dialog).getByRole('combobox', { name: 'Age Condition' });
     await userEvent.selectOptions(num, 'between');
-    expect(num).toHaveValue('equals');
-    expect(within(dialog).queryByRole('spinbutton', { name: 'Age To' })).toBeNull();
+    expect(num).toHaveValue('between');
+    expect(within(dialog).getByRole('spinbutton', { name: 'Age To' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     dialog = await openFilter('Joined');
     const date = within(dialog).getByRole('combobox', { name: 'Joined Condition' });
     await userEvent.selectOptions(date, 'before');
-    expect(date).toHaveValue('on');
+    expect(date).toHaveValue('before');
   });
 });
 
