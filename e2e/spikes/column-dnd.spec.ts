@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mockRepoStats } from '../helpers';
 
 // Spike S2: @dnd-kit/svelte 0.5 column drag keeps React's rules (6px threshold, Space lifts and Enter sorts,
 // horizontal axis lock, sibling-only drops, Escape cancels, announcements) with Svelte owning the DOM. The page records
@@ -19,6 +20,8 @@ async function drag(page: Page, from: string, dx: number, dy = 0) {
 
 test.describe('column drag spike', () => {
   test.beforeEach(async ({ page }) => {
+    // The header's live counts: when GitHub doesn't answer, the network never goes idle.
+    await mockRepoStats(page);
     await page.goto('/spikes/column-dnd');
     await expect(header(page, 'Name')).toBeVisible();
     // Wait for hydration: the sortables register on the client.
