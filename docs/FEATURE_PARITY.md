@@ -148,6 +148,7 @@ arguments (no `createEventDispatcher`). `ReactNode` and render-prop members beco
 | `floatingFilters` | `boolean` |  | false | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Filters.test.ts` floating filters) |
 | `filterConditions` | `1 \| 2` |  | 1 | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`FilterConditions.test.ts`, e2e `filter-conditions.spec.ts`) |
 | `dateFilterPresets` | `DateFilterPreset[]` |  | `['today', 'last7Days', 'thisMonth']` | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`DatePresets.test.ts`, e2e `date-presets.spec.ts`) |
+| `exportDefaults` | `Partial<ExportOptions>` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ExportOptions.test.ts`, e2e `export-options.spec.ts`) |
 | `showToolbar` | `boolean` |  | true | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`Toolbar.test.ts`) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`ToolbarControls.test.ts` 5/5; export: `Export.test.ts`; shortcuts button and title hints: `ShortcutsDialog.test.ts`) |
 | `theme` | `ThemeInput` |  |  | prop, same name and default | `src/DataGrid.svelte` | ☑ done + tested (`PublicProps.test.ts` (CSS variables per colour mode, `data-dg-theme`)) |

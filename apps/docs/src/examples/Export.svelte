@@ -14,15 +14,18 @@
 <!--
   Exports use the current column order, visibility, sorting and filters.
   Grouped headers become merged cells in Excel. Use the toolbar's Export menu
-  or call `exportData` on the grid (bind:this).
+  or call `exportData` on the grid (bind:this). `exportDefaults` names the file and the sheet for both.
 -->
 <div>
   <div class="mb-2 flex gap-2">
-    <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'csv', fileName: 'people' })}>
+    <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'csv' })}>
       Download CSV
     </button>
-    <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'xlsx', fileName: 'people' })}>
+    <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'xlsx' })}>
       Download Excel
+    </button>
+    <button type="button" class={button} onclick={() => void grid?.exportData({ format: 'csv', columns: ['lastName', 'salary'], csvDelimiter: ';', csvDecimal: ',' })}>
+      Download names and salaries
     </button>
   </div>
   <DataGrid
@@ -34,5 +37,6 @@
     selectionMode="multiple"
     toolbarControls={allToolbarControls}
     sidebar={allSidebarTabs}
+    exportDefaults={{ fileName: 'people', sheetName: 'People' }}
   />
 </div>
