@@ -1,6 +1,6 @@
 <script lang="ts">
   import { href } from './href';
-  import { BMC_URL, GITHUB_URL, LIB_VERSION, NPM_URL, SPONSOR_URL } from './site';
+  import { BMC_URL, CONTACT_URL, GITHUB_URL, LIB_VERSION, NPM_URL, SPONSOR_URL } from './site';
   import BrandLogo from './site/BrandLogo.svelte';
   import Icon from './site/Icon.svelte';
 
@@ -30,6 +30,7 @@
     {
       title: 'Support',
       links: [
+        { label: 'Priority support', url: CONTACT_URL },
         { label: 'Sponsor on GitHub', url: SPONSOR_URL },
         { label: 'Buy me a coffee', url: BMC_URL },
         { label: 'npm package', url: NPM_URL },
@@ -65,7 +66,7 @@
               {#if l.slug !== undefined}
                 <a href={href(l.slug)} class={linkClass}>{l.label}</a>
               {:else}
-                <a href={l.url} target="_blank" rel="noreferrer" class={linkClass}>{l.label}</a>
+                <a href={l.url} target={l.url?.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer" class={linkClass}>{l.label}</a>
               {/if}
             </li>
           {/each}

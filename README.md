@@ -14,6 +14,7 @@
 [![docs](https://img.shields.io/badge/docs-live%20demo-3355ff)](https://normanaranez.github.io/svelte-gridwise/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-♥-ea4aaa?logo=github)](https://github.com/sponsors/normanaranez)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/normanaranez)
+[![Contact me](https://img.shields.io/badge/Priority%20support-contact%20me-10b981?logo=maildotru&logoColor=white)](mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Svelte)
 
 An AG Grid-style data grid for Svelte 5, built on [TanStack Table](https://tanstack.com/table),
 [TanStack Virtual](https://tanstack.com/virtual), [dnd-kit](https://dndkit.com) and Tailwind CSS. Ships a
@@ -362,6 +363,12 @@ Contributions are welcome! Please read [CONTRIBUTING.md](https://github.com/norm
 - Found a bug? Open an [issue](https://github.com/normanaranez/svelte-gridwise/issues) with a minimal reproduction — start from
   [`examples/repro-template`](https://github.com/normanaranez/svelte-gridwise/tree/master/examples/repro-template).
 - Security issue? See [SECURITY.md](https://github.com/normanaranez/svelte-gridwise/blob/master/SECURITY.md) — please don't open a public issue.
+
+## Priority support and custom features
+
+**Need priority support or a custom feature? [Contact me](mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Svelte)** and say what you need and by when.
+Bug reports and questions are always welcome in [Issues](https://github.com/normanaranez/svelte-gridwise/issues)
+and [Discussions](https://github.com/normanaranez/svelte-gridwise/discussions).
 
 ## Support this project
 
