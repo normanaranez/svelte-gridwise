@@ -28,14 +28,27 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/svelte`; the component is `<DataGrid>`. Repo `github.com/normanaranez/svelte-gridwise`, docs `https://normanaranez.github.io/svelte-gridwise/`.
 
-Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`, as in react-gridwise: pending changesets open the Version Packages PR from `changeset-release/master` (as in React and Vue, the repo doesn't let Actions open PRs, so the release run fails at that step and the PR is opened from the owner's account with `gh pr create --head changeset-release/master --title "chore: version packages"`; its CI then runs as any PR's); merging that PR publishes to npm (`pnpm release`, provenance, `NPM_TOKEN` secret), so it needs the user's yes (D18).
+Default branch: `master`; work happens on `develop`. Releases come from Changesets via `.github/workflows/release.yml`, on `master` only (see [Branches and releases](#branches-and-releases)).
+
+## Branches and releases
+
+Features and fixes collect on `develop`. `master` is what is released: every push to it can publish to npm, and deploys the docs site (user, 2026-12-27).
+
+- **Branch from `develop`** for every feature and fix, and open the PR into `develop`.
+- **Never open a PR into `master`, or merge or push to `master`, unless the user explicitly says "release" in their current message.** "Done", "merge it" and "looks good" do not mean release.
+- **When the user says "release"**, open one PR from `develop` into `master`:
+  1. On an up-to-date `develop` with green CI, run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages` and commit the result as `chore: version packages`. It uses up the changesets, so that merging the PR publishes at once. Merged with changesets still pending, `release.yml` would only prepare another PR into `master`.
+  2. The PR lists all unreleased changes and the expected next version.
+  3. Don't merge it: the user does, **with a merge commit, not a squash**, so that the individual commits are kept.
+  4. Until it is merged, merge nothing else into `develop`. If something must go in, run step 1 again and update the PR.
+- **After the release**, check that npm has the new version and the docs are deployed, then merge `master` back into `develop` and push, so that they stay in sync.
 
 ## Rules (always)
 
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` members, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `@gridwise/core`'s `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry), locale keys, CSS variables, `classNames` slots, default hotkeys, snippet and callback prop signatures. Show the TypeScript signature and a usage example, and wait for a yes.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`. Standing exception (user, 2026-12-22): when a phase is finished and the full check is green, commit it, push the branch, open the PR and squash-merge it, then stop for review. Except: `docs.yml` deploys the public docs site on every push to `master`, so a PR that touches the paths it deploys on (`apps/docs/`, `packages/datagrid/`, `pnpm-lock.yaml`, `docs.yml` itself) is opened but not merged until the user says yes to deploying it (rule 14). Since 2026-12-25 (user: "if you are done with the phase go with the next one, no need to ask me again") a finished phase's PR is merged once CI is green (the docs site is already public) and the next phase starts without asking. Releases, tags and npm publishes (merging a Version Packages PR) still need a yes.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`) from `develop`, never directly on `master`. Standing exception (user, 2026-12-22 and 2026-12-25, limited to `develop` on 2026-12-27): when a phase is finished and its PR's CI is green, merge it into `develop` and start the next phase without asking. Releases, tags and npm publishes still need the user.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it. If a push fails on authentication, say so; never ask for a token.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix. Never delete, skip or loosen a test to get to green.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change.
