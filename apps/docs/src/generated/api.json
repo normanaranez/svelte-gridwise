@@ -1078,6 +1078,18 @@
     "description": "Pagination state and actions, returned by `createDataGrid` as `grid.pagination` (null without `pagination`).",
     "members": [
       {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based page number."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "Rows per page."
+      },
+      {
         "name": "pageCount",
         "type": "number | undefined",
         "optional": false,
@@ -3739,6 +3751,18 @@
     "description": "",
     "members": [
       {
+        "name": "op",
+        "type": "TextFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
         "name": "kind",
         "type": "'text'",
         "optional": false,
@@ -3785,6 +3809,24 @@
     "description": "",
     "members": [
       {
+        "name": "op",
+        "type": "NumberFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "valueTo",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      },
+      {
         "name": "kind",
         "type": "'number'",
         "optional": false,
@@ -3830,6 +3872,24 @@
   "DateFilterValue": {
     "description": "",
     "members": [
+      {
+        "name": "op",
+        "type": "DateFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": "ISO date string `YYYY-MM-DD`."
+      },
+      {
+        "name": "valueTo",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
       {
         "name": "kind",
         "type": "'date'",

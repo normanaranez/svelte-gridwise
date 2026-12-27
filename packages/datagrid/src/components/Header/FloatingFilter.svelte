@@ -43,8 +43,13 @@
     untrack(() => (typed = null));
   });
 
+  // An input holds one condition: typing would erase the others.
+  const several = $derived(value && value.kind !== 'set' && value.more?.length ? value : undefined);
+
   const commit = createDebouncer(
     (s: string) => {
+      // Text typed before a filter with several conditions arrived would erase them.
+      if (several) return;
       const v = value;
       if (type === 'number') {
         const n = s.trim() === '' ? undefined : Number(s);
@@ -59,8 +64,6 @@
     { wait: 250 },
   );
 
-  // An input holds one condition: typing would erase the others.
-  const several = $derived(value && value.kind !== 'set' && value.more?.length ? value : undefined);
   const label = $derived(`${grid.locale.filter} ${grid.getLabel(column.id)}`);
   const inert = $derived(isSystemColumn(column.id) || !column.getCanFilter());
 </script>
