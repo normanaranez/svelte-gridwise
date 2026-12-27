@@ -21,6 +21,7 @@
   import type { GridColumn } from '../../types';
   import { useGridUi } from '../GridContext';
   import { getFilterType } from '../../features/filter/ColumnFilter.svelte';
+  import { describeFilter } from '../../features/filter/FilterChips.svelte';
   import { isSystemColumn } from '../../core/columns';
   import Icon from '../Icon.svelte';
 
@@ -58,6 +59,8 @@
     { wait: 250 },
   );
 
+  // An input holds one condition: typing would erase the others.
+  const several = $derived(value && value.kind !== 'set' && value.more?.length ? value : undefined);
   const label = $derived(`${grid.locale.filter} ${grid.getLabel(column.id)}`);
   const inert = $derived(isSystemColumn(column.id) || !column.getCanFilter());
 </script>
@@ -70,7 +73,7 @@
     class="flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header px-1 {ui.classNames.filterCell ?? ''}"
     style:width="{column.getSize()}px"
   >
-    {#if type === 'set'}
+    {#if type === 'set' || several}
       <button
         type="button"
         class="flex h-6 w-full items-center gap-1 truncate rounded-dg border border-dg-input-border bg-dg-input px-1.5 text-start text-dg-muted"
@@ -78,7 +81,7 @@
         onclick={() => ui.setFilterOpenFor(column.id)}
       >
         <Icon name="filter" />
-        <span class="truncate">{toText(value)}</span>
+        <span class="truncate">{several ? describeFilter(several, grid.locale) : toText(value)}</span>
       </button>
     {:else}
       <input

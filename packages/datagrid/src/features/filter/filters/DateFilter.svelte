@@ -3,7 +3,8 @@
   import type { DateFilterOp, DateFilterValue } from '@gridwise/core';
   import Field, { inputClass, type FilterEditorProps } from './shared.svelte';
 
-  let { value, onChange, label }: FilterEditorProps<DateFilterValue> = $props();
+  /** `presets={false}` leaves out the preset buttons; the menu still has them. */
+  let { value, onChange, label, presets = true }: FilterEditorProps<DateFilterValue> & { presets?: boolean } = $props();
 
   const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];
   const ui = useGridUi();
@@ -24,18 +25,20 @@
 </script>
 
 <div class="flex flex-col gap-2">
-  <div class="flex flex-wrap gap-1" role="group" aria-label={label}>
-    {#each PRESETS as p (p)}
-      <button
-        type="button"
-        aria-pressed={op === p}
-        onclick={() => onChange({ kind: 'date', op: p })}
-        class="rounded-dg border px-2 py-0.5 text-xs {op === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border'}"
-      >
-        {ops.find(([o]) => o === p)?.[1]}
-      </button>
-    {/each}
-  </div>
+  {#if presets}
+    <div class="flex flex-wrap gap-1" role="group" aria-label={label}>
+      {#each PRESETS as p (p)}
+        <button
+          type="button"
+          aria-pressed={op === p}
+          onclick={() => onChange({ kind: 'date', op: p })}
+          class="rounded-dg border px-2 py-0.5 text-xs {op === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border'}"
+        >
+          {ops.find(([o]) => o === p)?.[1]}
+        </button>
+      {/each}
+    </div>
+  {/if}
   <Field label={t.filterOperator}>
     <select class={inputClass} value={op} aria-label="{label} {t.filterOperator}" onchange={(e) => set({ op: e.currentTarget.value as DateFilterOp })}>
       {#each ops as [o, l] (o)}<option value={o}>{l}</option>{/each}
