@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.5.0
+
+### Minor Changes
+
+- [#55](https://github.com/normanaranez/svelte-gridwise/pull/55) [`88c84b6`](https://github.com/normanaranez/svelte-gridwise/commit/88c84b6cf02a0914a42c88d00ce504cdb4857345) Thanks [@normanaranez](https://github.com/normanaranez)! - `showSelectionSummary` shows the average, count, minimum, maximum and sum of the selected cells below the grid, as in Excel. It is off by default.
+
 ## 1.4.0
 
 ### Minor Changes
