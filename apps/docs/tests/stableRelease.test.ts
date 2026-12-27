@@ -20,6 +20,7 @@ describe('1.0.0 on the docs site', () => {
       '## Saved configs',
       '## Deprecations',
       '## Upgrading to 1.0',
+      '## Coming from React',
       '## Differences from React',
       '## Features still coming',
     ]);

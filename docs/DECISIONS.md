@@ -692,7 +692,8 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   ones, so the README's heading list equals React's, with no subsection of its own, and each section follows React's
   paragraph for paragraph (Angular's adaptations where a framework needs one: a family sentence naming the other
   packages, a Snippets bullet like Angular's Templates, an SSR bullet like its `ng add`). Nothing was dropped: "From
-  React to Svelte" is the Getting Started page's "Coming from React" section; "Known limits" became "Differences from
+  React to Svelte" is the "Coming from React" section on Versioning & Upgrading (moved there from Getting Started on
+  2026-12-27, so that the four Getting Started pages have the same sections); "Known limits" became "Differences from
   React" on Versioning & Upgrading (D51), and its browser-test coverage paragraph moved to CONTRIBUTING.md's Testing
   section, since it is for contributors; "Other GridWise packages" is the family sentence the intro already had;
   "Coming soon" is the Versioning page's "Features still coming" (React has no such list, being complete). The guards

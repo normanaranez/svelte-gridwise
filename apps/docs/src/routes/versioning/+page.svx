@@ -26,6 +26,22 @@ From 1.0, a renamed prop or value keeps working, marked `@deprecated` so your ed
 
 Nothing to change: 1.0.0 has the same API as 0.3.2, with nothing removed or renamed. One name is deprecated: `toolbarControls.sidebarToggle`, which does nothing since React's grid moved the sidebar's button to its own strip (React 4.6), keeps working with a development warning until the next major release, as it does in React.
 
+## Coming from React
+
+Everything keeps its React name, so the [`@gridwise/react` documentation](https://normanaranez.github.io/react-gridwise/) describes the same options. What changes is only how you pass them:
+
+| `@gridwise/react` | `@gridwise/svelte` |
+| --- | --- |
+| `<DataGrid ref={gridRef} />` | `<DataGrid bind:this={grid} />` |
+| `config={config} onConfigChange={setConfig}` | the same, or `bind:config` (both ways in one binding) |
+| `cell: (c) => <b>{c.getValue()}</b>` | `cell: (c) => renderSnippet(bold, c.getValue())` or `renderComponent(Bold, { value: c.getValue() })` |
+| `emptyState={<p>Nothing</p>}` | `emptyState={nothing}` (a snippet) or a plain string |
+| `renderDetail={(row) => <Detail row={row} />}` | `renderDetail={detail}` (a snippet that gets the row) |
+| `useDataGrid(options)` | `createDataGrid(() => options)` from `@gridwise/svelte/headless` |
+| `@gridwise/react/react-query` | `@gridwise/svelte/svelte-query` |
+
+`renderSnippet`, `renderComponent` and `FlexRender` are exported by `@gridwise/svelte`; import them from there, not from `@tanstack/svelte-table`, so the grid and your cells share one copy. What still differs is under [Differences from React](#differences-from-react).
+
 ## Differences from React
 
 Every feature of `@gridwise/react` is implemented and tested; the [parity inventory](https://github.com/normanaranez/svelte-gridwise/blob/master/docs/FEATURE_PARITY.md) names the test behind each row. What still differs:
