@@ -824,3 +824,10 @@ Carried into Phase 4: dnd-kit's client-only ARIA in server HTML (D14), cell erro
 - **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
 - **The headless size is measured for `createDataGrid` alone**, as React and Vue measure theirs (54.5 kB; the limit stays 55 kB). It bundled every export of the entry, which now includes five languages that only apps importing them load (about 2 kB each).
 - **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.
+
+## Selection summary (user, 2026-12-27)
+
+- **`showSelectionSummary` is off by default**, so nothing changes on upgrade. What counts and how it is worded are in `@gridwise/core` 0.6.0 (its D22).
+- **It isn't a live region** (`aria-live="off"` inside the status bar): it changes with every cell a range grows by, which a screen reader would read out each time. The text can still be read by moving to it.
+- **The size limit for all features moved from 156 kB to 158 kB** (measured 156.24 kB, rounded up, plus 1 kB).
+- **`SelectionSummary.svelte` is on the markup check's list of allowed differences**: React's component is newer than the pinned commit.

@@ -18,6 +18,7 @@
   height={420}
   cellSelection
   copyHeaders
+  showSelectionSummary
   toolbarControls={allToolbarControls}
   sidebar={allSidebarTabs}
 />

@@ -48,6 +48,12 @@ const allowed: { file: string; kind: 'classes' | 'data'; svelteOnly?: string[]; 
     svelteOnly: ['w-full', 'min-w-0', 'cursor-text', 'rounded', 'border', 'border-dg-accent', 'bg-dg-bg', 'px-1', 'py-0.5', 'text-dg-text', 'outline-none', 'select-text', 'blur'],
     reason: 'React\'s `RenameInput.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves (`blur` is an event name)',
   },
+  {
+    file: 'features/selection/SelectionSummary.svelte',
+    kind: 'classes',
+    svelteOnly: ['dg-selection-summary', 'flex', 'flex-wrap', 'gap-x-4', 'justify-end', 'px-2'],
+    reason: 'React\'s `SelectionSummary.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves',
+  },
   { file: 'features/tree/treeData.ts', kind: 'classes', reactOnly: ['dg-tree'], reason: 'the tree column\'s id, not a class; the file is in `@gridwise/core` now' },
 ];
 

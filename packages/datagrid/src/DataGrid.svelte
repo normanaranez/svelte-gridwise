@@ -71,6 +71,7 @@
   import HeaderDndContext from './features/dnd/HeaderDndContext.svelte';
   import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.svelte';
   import FooterTotals from './features/grouping/FooterTotals.svelte';
+  import SelectionSummary from './features/selection/SelectionSummary.svelte';
   import type { DropRect } from './features/dnd/columnDrag';
   import { useGridVirtualizer } from './features/virtual/useGridVirtualizer.svelte';
   import { useStickyStacks } from './features/pinnedRows/useStickyStacks.svelte';
@@ -1362,6 +1363,7 @@
     <span>
       {grid.pagination ? grid.locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined) : footerCount(grid.tree, rows.length, data.totalCount, grid.locale)}
     </span>
+    {#if props.showSelectionSummary}<SelectionSummary />{/if}
     <span>
       {data.status === 'loadingMore' ? grid.locale.loadingMore : ''}{grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : ''}
     </span>
