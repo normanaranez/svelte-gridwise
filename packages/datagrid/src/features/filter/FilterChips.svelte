@@ -1,6 +1,6 @@
 <!-- React's `FilterChips.tsx`: one chip per active filter with a remove button, plus "Clear all filters". -->
 <script lang="ts" module>
-  import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
+  import { dateFilterTexts, dateOpNeedsValue, isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
   import { splitConditions } from './conditions';
 
   export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
@@ -22,9 +22,10 @@
         return `${sym[op as keyof typeof sym]} ${v.value ?? ''}`;
       }
       case 'date': {
-        const ops = { on: t.filterOn, before: t.filterBefore, after: t.filterAfter, between: t.filterBetween, today: t.filterToday, last7Days: t.filterLast7Days, thisMonth: t.filterThisMonth, blank: t.filterBlank, notBlank: t.filterNotBlank };
+        const text = dateFilterTexts(t)[v.op];
         if (v.op === 'between') return `${v.value ?? ''} – ${v.valueTo ?? ''}`;
-        return v.value ? `${ops[v.op].toLowerCase()} ${v.value}` : ops[v.op];
+        // A preset can still hold the date entered before it was chosen.
+        return v.value && dateOpNeedsValue(v.op) ? `${text.toLowerCase()} ${v.value}` : text;
       }
       case 'set':
         return v.values.length > 3 ? `${v.values.slice(0, 3).join(', ')} +${v.values.length - 3}` : v.values.join(', ');
