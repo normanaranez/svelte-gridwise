@@ -1,7 +1,7 @@
 <!--
   React's `ColumnFilter.tsx`: the filter editor for one column, chosen by `meta.filterType`. The grid stores only
   finished filters, so the editor keeps what the user entered (a condition without its value) as a draft.
-  `active={false}` (a collapsed sidebar section) drops the draft.
+  `active={false}` (a collapsed sidebar section) drops the draft. A filter with several conditions shows one block for each.
 -->
 <script lang="ts" module>
   import type { FilterType, GridColumnMeta } from '../../types';
@@ -23,7 +23,8 @@
   import NumberFilter from './filters/NumberFilter.svelte';
   import DateFilter from './filters/DateFilter.svelte';
   import SetFilter from './filters/SetFilter.svelte';
-  import { isColumnFilterValue, isFilterEmpty, type ColumnFilterValue, stableStringify } from '@gridwise/core';
+  import { joinConditions, splitConditions, type ConditionFilter } from './conditions';
+  import { isColumnFilterValue, isFilterEmpty, normalizeFilter, type ColumnFilterValue, type FilterJoin, stableStringify } from '@gridwise/core';
 
   let { column, active = true }: { column: GridColumn<RowData>; active?: boolean } = $props();
 
@@ -40,7 +41,7 @@
   const onChange = (v: ColumnFilterValue | undefined) => grid.actions.setColumnFilter(column.id, v);
 
   /** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
-  const filterKey = (v: ColumnFilterValue | undefined) => (isFilterEmpty(v) ? '' : stableStringify(v));
+  const filterKey = (v: ColumnFilterValue | undefined) => stableStringify((v && normalizeFilter(v)) ?? '');
   const key = $derived(filterKey(value));
   let draft = $state.raw<{ value: ColumnFilterValue | undefined; sent: string } | null>(null);
   // Compared when the filter changes, not on every update: an app may apply its `config` prop later.
@@ -60,6 +61,35 @@
     const last = draft ? draft.sent : key;
     draft = { value: v, sent };
     if (sent !== last) onChange(v);
+  };
+  const DEFAULT_CONDITION = {
+    text: { kind: 'text', op: 'contains' },
+    number: { kind: 'number', op: 'equals' },
+    date: { kind: 'date', op: 'on' },
+  } as const satisfies Record<string, ConditionFilter>;
+  let root: HTMLElement;
+  const radioName = $props.id();
+  const joined = $derived(shown && shown.kind !== 'set' && shown.kind === type ? shown : undefined);
+  const join = $derived<FilterJoin>(joined?.join === 'or' ? 'or' : 'and');
+  /** The conditions to show; undefined for one that isn't there yet. */
+  const blocks = $derived.by((): (ConditionFilter | undefined)[] => {
+    const conditions = joined ? splitConditions(joined) : [];
+    // An app's own filterFn doesn't know a second condition. A server and tree data don't use it.
+    const customFn = column.columnDef.filterFn !== 'grid' && !grid.table.options.manualFiltering;
+    const offered = ui.props.filterConditions === 2 && !customFn && conditions.length === 1 && !isFilterEmpty(conditions[0]);
+    return offered || !conditions.length ? [...conditions, undefined] : conditions;
+  });
+  const conditionLabel = (index: number) => (index ? `${label} ${t.filterConditionNumber(index + 1)}` : label);
+  const setCondition = (index: number, v: ConditionFilter | undefined) =>
+    onEdit(joinConditions(blocks.flatMap((c, i) => (i === index ? (v ?? []) : (c ?? []))), join));
+  const setJoin = (next: FilterJoin) => {
+    const kind = type;
+    if (kind !== 'set') onEdit(joinConditions(blocks.map((c) => c ?? DEFAULT_CONDITION[kind]), next));
+  };
+  const removeCondition = (index: number) => {
+    // Every block has one menu.
+    root.querySelectorAll('select')[index - 1]?.focus();
+    setCondition(index, undefined);
   };
   const onClear = () => {
     draft = null;
@@ -100,15 +130,43 @@
   });
 </script>
 
-<div class="flex w-64 flex-col gap-2 p-2">
+{#snippet editor(condition: ConditionFilter | undefined, i: number)}
   {#if type === 'text'}
-    <TextFilter value={shown?.kind === 'text' ? shown : undefined} onChange={onEdit} {label} />
+    <TextFilter value={condition?.kind === 'text' ? condition : undefined} onChange={(v) => setCondition(i, v)} label={conditionLabel(i)} />
   {:else if type === 'number'}
-    <NumberFilter value={shown?.kind === 'number' ? shown : undefined} onChange={onEdit} {label} />
-  {:else if type === 'date'}
-    <DateFilter value={shown?.kind === 'date' ? shown : undefined} onChange={onEdit} {label} />
+    <NumberFilter value={condition?.kind === 'number' ? condition : undefined} onChange={(v) => setCondition(i, v)} label={conditionLabel(i)} />
   {:else}
+    <DateFilter value={condition?.kind === 'date' ? condition : undefined} onChange={(v) => setCondition(i, v)} label={conditionLabel(i)} presets={i === 0} />
+  {/if}
+{/snippet}
+
+<div bind:this={root} class="flex w-64 flex-col gap-2 p-2">
+  {#if type === 'set'}
     <SetFilter value={value?.kind === 'set' ? value : undefined} {onChange} {label} {options} />
+  {:else}
+    {@render editor(blocks[0], 0)}
+    {#if blocks.length > 1}
+      <div role="radiogroup" aria-label="{label} {t.filterJoin}" class="flex gap-2 text-xs">
+        {#each ['and', 'or'] as const as j (j)}
+          <label class="flex items-center gap-1">
+            <input type="radio" name={radioName} checked={join === j} onchange={() => setJoin(j)} />
+            {j === 'and' ? t.filterAnd : t.filterOr}
+          </label>
+        {/each}
+      </div>
+    {/if}
+    {#each blocks.slice(1) as condition, i (i)}
+      <div role="group" aria-label={conditionLabel(i + 1)} class="flex flex-col gap-2">
+        {@render editor(condition, i + 1)}
+        {#if condition}
+          <div class="flex justify-end">
+            <button type="button" class="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover" onclick={() => removeCondition(i + 1)}>
+              {t.filterRemoveCondition}
+            </button>
+          </div>
+        {/if}
+      </div>
+    {/each}
   {/if}
   <div class="flex justify-end">
     <button
