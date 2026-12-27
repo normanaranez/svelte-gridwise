@@ -1,5 +1,13 @@
 # @gridwise/svelte
 
+## 1.4.0
+
+### Minor Changes
+
+- [#53](https://github.com/normanaranez/svelte-gridwise/pull/53) [`db5a952`](https://github.com/normanaranez/svelte-gridwise/commit/db5a9520e94d796b8f21fddb0144780089f0ba14) Thanks [@normanaranez](https://github.com/normanaranez)! - Ready-made languages: import `de`, `fr`, `es`, `ja` or `ar` and pass it as `locale`. The screen-reader texts for dragging columns, which were always English, are now locale strings too.
+  
+  The pin menu in the columns sidebar has a maximum width, so long texts no longer squeeze out the column names.
+
 ## 1.3.0
 
 ### Minor Changes
