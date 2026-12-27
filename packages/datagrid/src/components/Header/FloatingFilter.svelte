@@ -3,13 +3,13 @@
   file of its own because each keeps its own typed text.
 -->
 <script lang="ts" module>
-  import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
+  import { dateOpNeedsValue, isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 
   function toText(v: ColumnFilterValue | undefined): string {
     if (!v) return '';
     if (v.kind === 'text') return v.value ?? '';
     if (v.kind === 'number') return v.value === undefined ? '' : String(v.value);
-    if (v.kind === 'date') return v.value ?? '';
+    if (v.kind === 'date') return (dateOpNeedsValue(v.op) && v.value) || '';
     return v.values.join(', ');
   }
 </script>
@@ -56,7 +56,7 @@
         const op = v?.kind === 'number' ? v.op : 'equals';
         grid.actions.setColumnFilter(column.id, n === undefined ? undefined : { kind: 'number', op, value: n });
       } else if (type === 'date') {
-        grid.actions.setColumnFilter(column.id, s ? { kind: 'date', op: v?.kind === 'date' ? v.op : 'on', value: s } : undefined);
+        grid.actions.setColumnFilter(column.id, s ? { kind: 'date', op: v?.kind === 'date' && dateOpNeedsValue(v.op) ? v.op : 'on', value: s } : undefined);
       } else {
         grid.actions.setColumnFilter(column.id, s ? { kind: 'text', op: v?.kind === 'text' ? v.op : 'contains', value: s } : undefined);
       }
