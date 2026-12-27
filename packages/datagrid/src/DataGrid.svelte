@@ -34,6 +34,7 @@
     countVisible,
     defaultTheme,
     exportCsv,
+    filterSelected,
     fitWidths,
     formatValue,
     getCopyValue,
@@ -42,6 +43,7 @@
     innerWidth,
     isServerNode,
     mergeBounds,
+    mergeExportOptions,
     rangeToMatrix,
     resolveHotkeys,
     resolveSidebarTabs,
@@ -53,6 +55,7 @@
     type ExportTable,
     type NavigationKey,
     parseConfig,
+    pickExportColumns,
   } from '@gridwise/core';
   import { ownElement } from './components/ownElement';
   import { setGridUi, type ElementRef, type GridUiContextValue, type MutableElementRef } from './components/GridContext';
@@ -1026,11 +1029,12 @@
   let exportAbort: AbortController | null = null;
 
   // React's `exportData`: reads the columns, rows, selection and config as they are when it is called (untracked).
-  const runExport = async (options: ExportOptions): Promise<void> => {
+  const runExport = async (given: ExportOptions): Promise<void> => {
+    const options = untrack(() => mergeExportOptions(given, props.exportDefaults));
     const snap = untrack(() => {
       const isServer = data.isServer;
       const scope = options.scope ?? (isServer ? 'loaded' : 'all');
-      const cols = navColumns.filter((c) => c.columnDef.meta?.exportable !== false);
+      const cols = pickExportColumns(navColumns, grid.table.getAllLeafColumns().filter((c) => !isSystemColumn(c.id)), options.columns);
       const leaves = cols.map((c) => {
         const path: { id: string; label: string }[] = [];
         let cur = grid.columnIndex.get(c.id);
@@ -1040,7 +1044,11 @@
         }
         return { id: c.id, path };
       });
-      const fetchAll = scope === 'all' && isServer ? props.fetchAllForExport : undefined;
+      // "Select all" across pages: the selected rows include ones that are not loaded. A group's or a tree's are not fetched:
+      // the selection can't tell which of them were unticked with their group or parent.
+      const allSelected = scope === 'selected' && grid.selection.state.mode === 'all';
+      const fetchSelected = allSelected && !grid.serverGroups && !grid.tree;
+      const fetchAll = (scope === 'all' || fetchSelected) && isServer ? props.fetchAllForExport : undefined;
       // With fetchAllForExport the rows arrive below; otherwise they are the rows shown now.
       let originals: TData[] | null = null;
       if (fetchAll) originals = null;
@@ -1054,11 +1062,13 @@
         cols,
         leaves,
         labels: cols.map((c) => grid.getLabel(c.id)),
+        allSelected,
         fetchAll,
         originals,
         query: { sorting: config.sorting, columnFilters: config.columnFilters, globalFilter: config.globalFilter ?? '' },
         selection: grid.selection.state,
         getRowId: props.getRowId,
+        isRowSelectable: props.isRowSelectable,
       };
     });
     const { scope, cols, leaves } = snap;
@@ -1081,13 +1091,12 @@
         exportAbort = null;
       }
       if (controller.signal.aborted) return;
-      if (snap.selection.mode === 'all' && options.scope === 'selected') {
-        const excluded = new Set(snap.selection.excludedIds);
-        originals = originals.filter((o, i) => !excluded.has(snap.getRowId(o, i)));
-      }
+      if (snap.allSelected) originals = filterSelected(originals, snap.selection, snap.getRowId);
     } else {
       originals = snap.originals as TData[];
     }
+    const selectable = snap.isRowSelectable;
+    if (snap.allSelected && selectable) originals = originals.filter((o) => untrack(() => selectable(o)));
 
     // Untracked too: the values, formatters and sizes read here must not subscribe an app effect that called this.
     const rowsIn = originals;
@@ -1100,9 +1109,9 @@
     const includeHeaders = options.includeHeaders ?? true;
     if (options.format === 'xlsx') {
       const { exportExcel } = await import('@gridwise/core/export-excel');
-      await exportExcel(exportTable, fileName, includeHeaders);
+      await exportExcel(exportTable, fileName, includeHeaders, options.sheetName);
     } else {
-      exportCsv(exportTable, fileName, includeHeaders);
+      exportCsv(exportTable, fileName, includeHeaders, { delimiter: options.csvDelimiter, decimal: options.csvDecimal });
     }
     untrack(() => props.onExport)?.({ ...options, scope });
   };
