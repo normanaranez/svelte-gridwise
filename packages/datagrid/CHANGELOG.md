@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.6.1
+
+### Patch Changes
+
+- [#61](https://github.com/normanaranez/svelte-gridwise/pull/61) [`2f0d5cf`](https://github.com/normanaranez/svelte-gridwise/commit/2f0d5cf4f7c84803327e521cc6f7f29865dca355) Thanks [@normanaranez](https://github.com/normanaranez)! - Chips for a filter with two conditions read correctly in Spanish ("u Hoy") and Arabic ("and" written together with the next word).
+
 ## 1.6.0
 
 ### Minor Changes
