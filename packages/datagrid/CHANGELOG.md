@@ -1,5 +1,15 @@
 # @gridwise/svelte
 
+## 1.6.0
+
+### Minor Changes
+
+- [#59](https://github.com/normanaranez/svelte-gridwise/pull/59) [`53d63de`](https://github.com/normanaranez/svelte-gridwise/commit/53d63de7f29bacae04df277947d7daf50b9857d4) Thanks [@normanaranez](https://github.com/normanaranez)! - `filterConditions={2}` lets users filter a text, number or date column by two conditions joined by "and" or "or", such as "greater than 30 and less than 50". Off by default. Filters keep the extra conditions in `join` and `more`; a server has to handle them before you turn this on for a server grid. The filter popup also stays inside the window when its content grows.
+
+### Patch Changes
+
+- [#58](https://github.com/normanaranez/svelte-gridwise/pull/58) [`a2d526a`](https://github.com/normanaranez/svelte-gridwise/commit/a2d526acd3549bbbd3d28cc7c77a2aa0d1d627f0) Thanks [@normanaranez](https://github.com/normanaranez)! - Filter editors keep a condition chosen before its value. "Greater than" used to jump back to "Equals" until a value was typed. Sections in the sidebar's Filters tab also stay open when you empty their value; they open when a filter arrives, and after that only you close them.
+
 ## 1.5.0
 
 ### Minor Changes
