@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// GridWise ships for React, Vue, Angular and Svelte, each with its own docs site and the same pages.
+// GridWise ships for React, Vue, Angular, Svelte and Solid, each with its own docs site and the same pages.
 // React's spec, seen from the Svelte site: this site's entry is Svelte, and React joins Vue and Angular as the others.
 
 test('the header switches to the same page in another framework', async ({ page }) => {
@@ -17,6 +17,7 @@ test('the header switches to the same page in another framework', async ({ page 
   await expect(switcher.getByRole('link', { name: /React/ })).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/features/sorting');
   await expect(switcher.getByRole('link', { name: /Vue/ })).toHaveAttribute('href', 'https://normanaranez.github.io/vue-gridwise/features/sorting');
   await expect(switcher.getByRole('link', { name: /Angular/ })).toHaveAttribute('href', 'https://normanaranez.github.io/angular-gridwise/features/sorting');
+  await expect(switcher.getByRole('link', { name: /Solid/ })).toHaveAttribute('href', 'https://normanaranez.github.io/solid-gridwise/features/sorting');
 
   // Clicking the list's own text (not a link) keeps it open.
   await switcher.getByText('GridWise for').click();
@@ -53,13 +54,14 @@ test('the switcher is in the menu on small screens', async ({ page }) => {
 
 test('the overview lists every supported framework with its package and docs', async ({ page }) => {
   await page.goto('/');
-  const section = page.getByRole('region', { name: 'One grid, four frameworks' });
+  const section = page.getByRole('region', { name: 'One grid, five frameworks' });
   await section.scrollIntoViewIfNeeded();
   for (const [name, pkg, docs] of [
     ['React', '@gridwise/react', 'https://normanaranez.github.io/react-gridwise/getting-started'],
     ['Vue', '@gridwise/vue', 'https://normanaranez.github.io/vue-gridwise/getting-started'],
     ['Angular', '@gridwise/angular', 'https://normanaranez.github.io/angular-gridwise/getting-started'],
     ['Svelte', '@gridwise/svelte', '/getting-started'],
+    ['Solid', '@gridwise/solid', 'https://normanaranez.github.io/solid-gridwise/getting-started'],
   ]) {
     const card = section.getByRole('listitem').filter({ hasText: pkg });
     await expect(card.getByRole('heading', { name })).toBeVisible();
@@ -68,9 +70,10 @@ test('the overview lists every supported framework with its package and docs', a
   }
 });
 
-test('getting started points React, Vue and Angular users to their docs', async ({ page }) => {
+test('getting started points React, Vue, Angular and Solid users to their docs', async ({ page }) => {
   await page.goto('/getting-started');
   await expect(page.getByRole('link', { name: '@gridwise/react' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/getting-started');
   await expect(page.getByRole('link', { name: '@gridwise/vue' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/vue-gridwise/getting-started');
   await expect(page.getByRole('link', { name: '@gridwise/angular' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/angular-gridwise/getting-started');
+  await expect(page.getByRole('link', { name: '@gridwise/solid' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/solid-gridwise/getting-started');
 });
