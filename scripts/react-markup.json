@@ -1,5 +1,5 @@
 {
-  "react": "aed373c",
+  "react": "c33b8fa",
   "files": {
     "DataGrid.tsx": {
       "classes": [
@@ -273,6 +273,23 @@
     "components/Header/HeaderMenu.tsx": {
       "classes": [
         "filter"
+      ],
+      "data": []
+    },
+    "components/Header/RenameInput.tsx": {
+      "classes": [
+        "bg-dg-bg",
+        "border",
+        "border-dg-accent",
+        "cursor-text",
+        "min-w-0",
+        "outline-none",
+        "px-1",
+        "py-0.5",
+        "rounded",
+        "select-text",
+        "text-dg-text",
+        "w-full"
       ],
       "data": []
     },
@@ -710,8 +727,11 @@
         "disabled:opacity-40",
         "flex",
         "flex-col",
+        "gap-1",
         "gap-2",
+        "grid",
         "hover:bg-dg-hover",
+        "items-center",
         "justify-end",
         "p-2",
         "px-2",
@@ -994,14 +1014,6 @@
         "data-dg-drag-handle"
       ]
     },
-    "features/i18n/locales/en.ts": {
-      "classes": [
-        "collapse",
-        "filter",
-        "grid"
-      ],
-      "data": []
-    },
     "features/menu/CellMenu.tsx": {
       "classes": [],
       "data": [
@@ -1159,6 +1171,17 @@
       ],
       "data": []
     },
+    "features/selection/SelectionSummary.tsx": {
+      "classes": [
+        "dg-selection-summary",
+        "flex",
+        "flex-wrap",
+        "gap-x-4",
+        "justify-end",
+        "px-2"
+      ],
+      "data": []
+    },
     "features/sort/SortIndicator.tsx": {
       "classes": [
         "bg-dg-accent",
@@ -1191,12 +1214,6 @@
         "text-dg-muted",
         "truncate",
         "w-5"
-      ],
-      "data": []
-    },
-    "features/tree/treeData.ts": {
-      "classes": [
-        "dg-tree"
       ],
       "data": []
     },

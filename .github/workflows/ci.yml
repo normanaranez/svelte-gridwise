@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: normanaranez/react-gridwise
-          ref: aed373c71821bd113f3c5a99b9602f905cb6bd45
+          ref: c33b8faf7ba90ffa414a0ec07c02a350473ca8ee
           path: .react-gridwise
       - run: pnpm check:drift
         env:

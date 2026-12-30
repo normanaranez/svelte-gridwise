@@ -41,26 +41,7 @@ const allowed: { file: string; kind: 'classes' | 'data'; svelteOnly?: string[]; 
     svelteOnly: ['ring-2', 'ring-dg-accent'],
     reason: 'the ring on the group chip a dragged chip is over (`GroupChip.svelte`), where React slides the chips aside (D51)',
   },
-  { file: 'features/i18n/locales/en.ts', kind: 'classes', reactOnly: ['collapse', 'filter', 'grid'], reason: 'words of the English strings, not classes; the file is in `@gridwise/core` now' },
-  {
-    file: 'components/Header/RenameInput.svelte',
-    kind: 'classes',
-    svelteOnly: ['w-full', 'min-w-0', 'cursor-text', 'rounded', 'border', 'border-dg-accent', 'bg-dg-bg', 'px-1', 'py-0.5', 'text-dg-text', 'outline-none', 'select-text', 'blur'],
-    reason: 'React\'s `RenameInput.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves (`blur` is an event name)',
-  },
-  {
-    file: 'features/selection/SelectionSummary.svelte',
-    kind: 'classes',
-    svelteOnly: ['dg-selection-summary', 'flex', 'flex-wrap', 'gap-x-4', 'justify-end', 'px-2'],
-    reason: 'React\'s `SelectionSummary.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves',
-  },
-  {
-    file: 'features/filter/ColumnFilter.tsx',
-    kind: 'classes',
-    svelteOnly: ['grid', 'gap-1', 'items-center'],
-    reason: 'React\'s `ColumnFilter.tsx` has the same classes, but is newer than the pinned commit; remove this when the pin moves (`grid` is the name of the built-in filter function)',
-  },
-  { file: 'features/tree/treeData.ts', kind: 'classes', reactOnly: ['dg-tree'], reason: 'the tree column\'s id, not a class; the file is in `@gridwise/core` now' },
+  { file: 'components/Header/RenameInput.tsx', kind: 'classes', svelteOnly: ['blur'], reason: '`blur` is an event name, not a class' },
 ];
 
 function walk(dir: string): string[] {

@@ -4,7 +4,7 @@ Every dependency choice and every intentional difference from `@gridwise/react`,
 [`superpowers/specs/2026-12-22-svelte-port-design.md`](superpowers/specs/2026-12-22-svelte-port-design.md); this file
 records what was decided or found while building it.
 
-Source of truth: `@gridwise/react` 4.7.1 at commit `aed373c` (pinned 2026-12-22; `origin/master` was still `aed373c`
+Source of truth: `@gridwise/react` 4.16.0 at commit `c33b8fa` since 2026-12-30; first 4.7.1 at `aed373c` (pinned 2026-12-22; `origin/master` was still `aed373c`
 that day). Precedent: `@gridwise/vue` 2.7.1 at `f1723be`.
 
 Status of each entry: **decided**, **proposed** (waiting for the user; none left), or **gated** (decided, confirmed by a Phase 1
@@ -182,7 +182,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   objects; nothing deep-proxies or mutates them. The grid updates when `data` is a new array, as in React. In-place
   changes to a `$state` array are not picked up (Q3).
 - **D16 — Drift check** *(decided)*: `scripts/check-core-drift.mjs` and `scripts/core-drift.json` are ported from Vue,
-  with the substitution `@tanstack/react-table` → `@tanstack/svelte-table`, `react: "aed373c"`, and CI checking out
+  with the substitution `@tanstack/react-table` → `@tanstack/svelte-table`, `react: "<the pin>"`, and CI checking out
   React at the pin.
 - **D17 — Warnings say `[svelte-gridwise]`** *(decided)*, as Vue's say `[vue-gridwise]`.
 - **D18 — Release early, publish only on a yes** *(revised 2026-12-24, user)*: the order changed to Step A (first npm
@@ -872,4 +872,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions.** They were types only, as in React before its #99.
 - **The provider's `density` is the density a grid starts with.** The grid's own `initialConfig`, a saved layout and the user's choice win. React does the same since its #99, so the earlier decision to leave it without effect is gone.
 - **Already right here:** Space on a focused header leaves the row selection alone, and the "select all" box keeps its mixed mark. React needed fixes for both; `components/HeaderAndSelectAll` pins them.
-- **The React pin stays where it is.** These fixes are recorded as patches in `scripts/drift/`; moving the pin means reviewing everything React changed since.
+- **The React pin moved** the same day, see the next section.
+
+## The React pin moved to 4.16.0 (user, 2026-12-30)
+
+- **The port follows React at `c33b8fa` (4.16.0)**, before that `aed373c` (4.7.1). Every change to React's library source between the two was compared with this repo. Its features and fixes had been ported as React released them, so no behaviour was missing.
+- **Every React test has a twin.** None was missing.
+- **`markupParity.test.ts` allows fewer differences:** the classes of `RenameInput`, `SelectionSummary` and `ColumnFilter` are in the recording now, and the English texts and the tree column's id are no longer in React's source.
