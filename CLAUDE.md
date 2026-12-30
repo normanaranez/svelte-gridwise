@@ -72,10 +72,11 @@ Run from the repo root unless noted.
 | `pnpm --filter repro-template check` | `svelte-check` of `examples/repro-template` (the bug-report app). Run after `pnpm build` |
 | `pnpm --filter @gridwise/svelte test:pack` | Packs the tarball and installs it into a fresh Vite app and a fresh SvelteKit app (type-check, build, prerender). Run after `pnpm build`; takes 1–2 min |
 | `pnpm check:drift` | Copied React modules and twin tests still match React at the pin; `--write` regenerates the recorded patches |
+| `pnpm check:twins` | Every React test at the pinned commit has a twin here with the same file name and title. A title that names the framework goes in `titles`, a test that can't be ported in `notPorted` with its reason (`scripts/test-twins.json`) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm --filter @gridwise/svelte test:pack && pnpm check:drift`, then `pnpm test:e2e:docker` when UI, keyboard, focus, layout, ARIA or the docs changed.
+**Full check (definition of done):** `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/svelte size && pnpm --filter @gridwise/svelte test:pack && pnpm check:drift && pnpm check:twins`, then `pnpm test:e2e:docker` when UI, keyboard, focus, layout, ARIA or the docs changed.
 
 ## Testing standards
 
