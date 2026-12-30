@@ -22,7 +22,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `docs/DECISIONS.md` | Every dependency choice and every intentional difference from React |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
 | `scripts/check-core-drift.mjs`, `scripts/core-drift.json` | Copied React modules stay in step with React at the pinned commit |
-| `../react-gridwise` | The React source this ports (`@gridwise/react` 4.7.1, commit `aed373c`). **Read-only** |
+| `../react-gridwise` | The React source this ports (`@gridwise/react` 4.16.0, commit `c33b8fa`). **Read-only** |
 | `../vue-gridwise` | The Vue port, the precedent for non-React solutions (`@gridwise/vue` 2.7.1, `f1723be`). **Read-only** |
 | `../core-gridwise` | `@gridwise/core`: the framework-free logic the React, Vue, Svelte and Angular grids share (filters, editing, export, clipboard, saved config, themes, English locale) |
 

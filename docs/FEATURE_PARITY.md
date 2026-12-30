@@ -1,6 +1,8 @@
 # svelte-gridwise — Feature Parity Inventory
 
 Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **4.7.1**, commit **`aed373c`**), read on 2026-12-22.
+The pin moved to **4.16.0** (commit `c33b8fa`) on 2026-12-30: everything React added in between was already ported, release
+by release, and every React test has a twin. The counts below are those of the first inventory.
 Cross-checked against `vue-gridwise` (`@gridwise/vue` 2.7.1, commit `f1723be`, `docs/FEATURE_PARITY.md`) after this
 inventory was built from React. The mechanical tables (props, ref, meta, instance members, source files, tests, e2e,
 pages, examples) were generated from React's source at the pinned commit; everything else was read by hand.

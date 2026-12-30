@@ -1,5 +1,5 @@
 {
-  "react": "aed373c",
+  "react": "c33b8fa",
   "markup": "scripts/react-markup.json",
   "substitutions": [
     [
@@ -10,11 +10,11 @@
   "files": {
     "bench/run.ts": "patch",
     "src/components/layout.ts": "same",
-    "src/core/columns.ts": "patch",
-    "src/core/features.ts": "patch",
+    "src/core/columns.ts": "same",
+    "src/core/features.ts": "same",
     "src/features/grouping/groupSelection.ts": "same",
-    "src/features/grouping/toggleGroup.ts": "patch",
-    "src/features/grouping/useRowGrouping.ts": "patch",
+    "src/features/grouping/toggleGroup.ts": "same",
+    "src/features/grouping/useRowGrouping.ts": "same",
     "src/features/hotkeys/useGridHotkeys.ts": "patch",
     "src/features/persistence/views.ts": "patch",
     "src/features/selection/useRowSelection.ts": "patch",
@@ -32,7 +32,11 @@
     "tests/unit/selectionPerf.test.ts": "patch",
     "tests/unit/useGridConfig.test.ts": "patch",
     "tests/unit/useInfiniteRows.test.ts": "patch",
-    "tests/unit/views.test.ts": "patch"
+    "tests/unit/views.test.ts": "patch",
+    "src/components/ownElement.ts": "same",
+    "src/features/editing/editorKind.ts": "patch",
+    "src/features/filter/conditions.ts": "same",
+    "tests/unit/coreTypes.test.ts": "patch"
   },
   "exempt": {
     "src/index.ts": "Rewritten for Svelte: exports the .svelte component, createDataGrid (D1) and the render helpers (Q5), and grows as each phase ports what React exports (DataGridThemeProvider in Phase 4)."
@@ -50,7 +54,7 @@
     ],
     "files": {
       "apps/docs/src/components/overview/market.ts": "patch",
-      "apps/docs/src/components/overview/overview.css": "patch",
+      "apps/docs/src/components/overview/overview.css": "same",
       "apps/docs/src/examples/columns.ts": "same",
       "apps/docs/src/examples/mockApi.ts": "same",
       "apps/docs/src/examples/toolbar.ts": "same"
