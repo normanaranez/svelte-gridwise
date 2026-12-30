@@ -19,7 +19,7 @@ recommendation on 2026-12-22 ("approve all recommendations"), including the answ
   `elementPlusTheme` preset (a Vue-ecosystem library, asked for by the user for Vue only), `DataGridComponentProps`,
   `DataGridEmits`, `DataGridSlots` (Vue's prop/emit/slot split, which Svelte doesn't have), and keeping both a slot and a
   render-function prop for each render prop (Svelte has one mechanism: snippets). *(decided)*
-- Vue fixes React lacks are not ported unless asked: the theme provider's `density` as a starting density, and dropping a
+- Vue fixes React lacks are not ported unless asked: dropping a
   lifted row when `rowDrag` turns off. React's behaviour is ported, and each case is listed in `FEATURE_PARITY.md`. *(decided)*
 
 ## Dependencies (checked on npm 2026-12-22)
@@ -591,7 +591,7 @@ provider is a component only (`DataGridThemeProvider`, with a `children` snippet
   provider whose props change without re-creating anything. React's semantics are kept where a Svelte port could
   drift: the getters return `undefined` for empty values (React leaves those keys out); the nearest provider replaces
   an outer one with no merging (a React context value); the grid's own `theme`/`colorMode` props win; the provider's
-  `density` stays shadowed by the grid's config density (the "Vue fixes React lacks" rule above, FEATURE_PARITY §2.6). The context is
+  `density` is the density a grid starts with (since 2026-12-30, see the end of this file). The context is
   set while the component initialises, so the server renders the provider's theme on the root (`ssr/theming.test.ts`,
   and `test:pack`'s SvelteKit page prerenders a provider-themed grid); the browser comparison of server HTML with the
   hydrated DOM (D21) covers it since the docs examples use it: `/spikes/hydration`'s grid sits in the docs'
@@ -866,3 +866,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **The menu's rows are worked out, not stored:** what the user picked, else the default, else the usual ones, as long as the menu offers it. So a default of "selected" does nothing while no row is selected.
 - **After "select all" across pages, the selected rows are fetched with `fetchAllForExport`,** minus the unticked ones and those `isRowSelectable` rejects. Not with server grouping or tree data: unticking a group excludes only its loaded rows, so its other rows would end up in the file. Without that function only the loaded rows can be written, as the docs say.
 - **Size limit 158 → 160 kB:** the full bundle is 158.21 kB (rounded up, plus 1 kB).
+
+## React's fixes of 2026-12-30 (user, 2026-12-30)
+
+- **`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions.** They were types only, as in React before its #99.
+- **The provider's `density` is the density a grid starts with.** The grid's own `initialConfig`, a saved layout and the user's choice win. React does the same since its #99, so the earlier decision to leave it without effect is gone.
+- **Already right here:** Space on a focused header leaves the row selection alone, and the "select all" box keeps its mixed mark. React needed fixes for both; `components/HeaderAndSelectAll` pins them.
+- **The React pin stays where it is.** These fixes are recorded as patches in `scripts/drift/`; moving the pin means reviewing everything React changed since.

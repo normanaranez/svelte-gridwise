@@ -73,11 +73,8 @@ describe('DataGridThemeProvider', () => {
     expect(root()).toHaveAttribute('data-dg-density', 'standard');
   });
 
-  // React reads `config.density ?? provider.density`, and the grid's config always has a density ('standard' unless
-  // `initialConfig` sets one), so the provider's density never shows. Kept as React has it (DECISIONS: Vue's
-  // "starting density" fix is not ported).
-  it("the provider's density is shadowed by the grid's config density, as in React", () => {
+  it("the provider's density is the density a grid starts with", () => {
     render(ThemedGrid, { density: 'compact' });
-    expect(root()).toHaveAttribute('data-dg-density', 'standard');
+    expect(root()).toHaveAttribute('data-dg-density', 'compact');
   });
 });
