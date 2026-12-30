@@ -38,6 +38,8 @@ Override a few tokens on top of a preset:
 
 A grid's own `theme` and `colorMode` props win over the provider's, and the nearest provider replaces any outer one. Its props can change: the grids inside follow. Every example on this site sits in one, which is how the site's grid theme and right-to-left settings (in the header, or the menu on smaller screens) reach them.
 
+It also takes `density`: the density each grid starts with. A grid's own `initialConfig`, a saved layout and the user's choice win over it.
+
 ## Class names
 
 For one-off changes, `classNames` adds classes to parts of the grid (`root`, `toolbar`, `header`, `headerCell`, `row`, `cell` and more).

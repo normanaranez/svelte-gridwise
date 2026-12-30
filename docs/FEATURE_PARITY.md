@@ -301,7 +301,7 @@ React: `forwardRef` + `useImperativeHandle`. Svelte (D2): members exported from 
 | --- | --- | --- | --- | --- | --- |
 | `theme` | `ThemeInput` | `src/theme/ThemeProvider.tsx` | `src/theme/ThemeProvider.svelte` | prop | ☑ done + tested (`ThemeProvider.test.ts`: applied, overrides with `base`, grid's prop wins, nearest provider wins, follows changes; `ssr/theming.test.ts`) |
 | `colorMode` | `ColorMode` | same | same | prop | ☑ done + tested (`ThemeProvider.test.ts`, `ssr/theming.test.ts`) |
-| `density` | `Density` | same | same | prop (shadowed by the grid's config density, as in React; Vue's "starting density" fix is not ported unless asked) | ☑ done + tested (`ThemeProvider.test.ts`: shadowed, as in React) |
+| `density` | `Density` | same | same | prop: the density a grid starts with | ☑ done + tested (`ThemeProvider.test.ts`, `ProviderDensity.test.ts`) |
 | `children` | `ReactNode` | same | same | `children` snippet (required, as React's) | ☑ done + tested (`types/svelteProps.test.ts`) |
 
 ---

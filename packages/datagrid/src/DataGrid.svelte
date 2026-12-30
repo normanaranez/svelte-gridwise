@@ -178,8 +178,13 @@
     return cols;
   });
 
+  const themeCtx = useThemeContext();
+  // The provider's density is what a grid starts with; its own `initialConfig`, a saved layout and the user come first.
+  const initialConfig = $derived(themeCtx.density ? { density: themeCtx.density, ...props.initialConfig } : props.initialConfig);
+
   const grid = createDataGrid<TData>(() => ({
     ...props,
+    ...(initialConfig ? { initialConfig } : {}),
     ...(controlledConfig ? { config: controlledConfig } : {}),
     onConfigChange: reportConfig,
     selectionMode,
@@ -189,10 +194,9 @@
 
   /* -------------------------------- theme -------------------------------- */
 
-  const themeCtx = useThemeContext();
   const theme = $derived(resolveTheme(props.theme ?? themeCtx.theme, defaultTheme));
   const colorMode = $derived(props.colorMode ?? themeCtx.colorMode ?? 'light');
-  const density = $derived(grid.config.density ?? themeCtx.density ?? 'standard');
+  const density = $derived(grid.config.density);
   const cssVars = $derived(themeToCssVars(theme, colorMode, density));
   const rowHeight = $derived(props.rowHeight ?? theme.density[density].rowHeight);
   const headerHeight = $derived(theme.density[density].headerHeight);

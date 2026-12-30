@@ -19,6 +19,7 @@ test('the headless entry exports the documented runtime API', () => {
   expect(Object.keys(headless).sort()).toEqual(
     [
       'createDataGrid', 'matchFilter', 'matchText', 'matchNumber', 'matchDate', 'matchSet', 'matchGlobal', 'normalizeFilter',
+      'isColumnFilterValue', 'isFilterEmpty', 'toDayKey', 'toText',
       'isRowSelected', 'toggleRow', 'setRowsSelected', 'selectAllAcrossPages', 'countSelected', 'toTsv', 'parseTsv',
       'toCsv', 'configsEqual', 'CONFIG_VERSION', 'localStorageAdapter', 'sessionStorageAdapter', 'noopStorageAdapter',
       'memoryStorageAdapter', 'ar', 'de', 'en', 'es', 'fr', 'ja', 'TREE_COLUMN_ID',
