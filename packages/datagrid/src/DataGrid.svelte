@@ -1231,7 +1231,8 @@
   setGridUi(ctx);
 
   const isInitialLoading = $derived(data.status === 'loading' && rows.length === 0);
-  const dataRowCount = $derived(grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length)));
+  // Client rows are all here, so count the ones left by search and filters: there `totalCount` is every row.
+  const dataRowCount = $derived(grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups || !data.isServer ? rows.length : (data.totalCount ?? rows.length)));
   // React's banners: offer every row once all loaded rows are ticked and more exist; then say all are selected.
   const selectionBanner = $derived.by((): 'offer' | 'all' | null => {
     const sel = grid.selection.state;
