@@ -1,5 +1,11 @@
 # @gridwise/svelte
 
+## 1.9.1
+
+### Patch Changes
+
+- [#73](https://github.com/normanaranez/svelte-gridwise/pull/73) [`4d3cdf1`](https://github.com/normanaranez/svelte-gridwise/commit/4d3cdf1615746f11a54421c7cfcded47e6e58900) Thanks [@normanaranez](https://github.com/normanaranez)! - `aria-rowcount` now counts the rows left by a search or filter on client data, instead of all rows.
+
 ## 1.9.0
 
 ### Minor Changes
